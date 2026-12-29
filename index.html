@@ -1,0 +1,1084 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0b0f17" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="assets/icon.svg" />
+  <link rel="icon" type="image/png" sizes="192x192" href="assets/icon-192.png" />
+  <link rel="apple-touch-icon" sizes="192x192" href="assets/icon-192.png" />
+  <title>Unified Exam Study Tracker — SSC CGL, Banking &amp; Railways</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Sticky Top Header -->
+    <header class="topbar">
+      <div class="topbar-brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2 2 7l10 5 10-5-10-5Z" />
+            <path d="m2 17 10 5 10-5" />
+            <path d="m2 12 10 5 10-5" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="brand-title">ExamPrep Study Tracker</h1>
+          <p class="brand-subtitle">SSC CGL &bull; Banking &bull; Railways</p>
+        </div>
+      </div>
+
+      <div class="topbar-controls">
+        <button type="button" id="headerSyncPill" class="sync-pill is-off" title="Jump to Google Sheets Sync">
+          <span class="sync-dot" aria-hidden="true"></span>
+          <span id="headerSyncPillText">Sheets: Off</span>
+        </button>
+
+        <a id="headerOpenSheetLink" class="btn btn-secondary btn-sm hidden" href="#" target="_blank" rel="noopener noreferrer" title="Open connected Google Sheet">
+          <span>Open Sheet</span>
+          <svg class="icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
+            <polyline points="15 3 21 3 21 9" />
+            <line x1="10" y1="14" x2="21" y2="3" />
+          </svg>
+        </a>
+
+        <div class="live-clock" aria-live="polite" title="Current local time">
+          <span class="clock-dot" aria-hidden="true"></span>
+          <span id="liveClockText">--:--:--</span>
+          <span class="clock-divider">|</span>
+          <span id="liveDateText">---</span>
+        </div>
+
+        <div class="day-selector-group">
+          <label for="themeSelect" class="sr-only">Color theme</label>
+          <select id="themeSelect" class="select-input select-sm theme-select" aria-label="Select color theme" title="Switch color theme">
+            <option value="midnight">Theme: Midnight</option>
+            <option value="light">Theme: Daylight</option>
+            <option value="ocean">Theme: Ocean</option>
+            <option value="sunset">Theme: Warm Focus</option>
+          </select>
+        </div>
+
+        <div class="day-selector-group">
+          <label for="daySelect" class="sr-only">Preview day of week</label>
+          <select id="daySelect" class="select-input" aria-label="Select day of week">
+            <option value="Monday">Monday (2h)</option>
+            <option value="Tuesday">Tuesday (2h)</option>
+            <option value="Wednesday">Wednesday (2h)</option>
+            <option value="Thursday">Thursday (2h)</option>
+            <option value="Friday">Friday (2h)</option>
+            <option value="Saturday">Saturday (2h)</option>
+            <option value="Sunday">Sunday (6h Power)</option>
+          </select>
+          <button type="button" id="todayBtn" class="btn btn-ghost btn-sm" title="Jump back to today">
+            Today
+          </button>
+        </div>
+
+        <button type="button" id="installPwaBtn" class="btn btn-emerald btn-sm hidden" title="Install as standalone app">
+          Install App
+        </button>
+
+        <button type="button" id="openGuideHeaderBtn" class="btn btn-secondary btn-sm">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+            <polyline points="14 2 14 8 20 8" />
+            <line x1="16" y1="13" x2="8" y2="13" />
+            <line x1="16" y1="17" x2="8" y2="17" />
+          </svg>
+          <span>Sheets Guide</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Preview Banner (only visible when not on today) -->
+    <div id="previewBanner" class="preview-banner hidden" role="status">
+      <div class="preview-banner-text">
+        <span class="badge badge-amber">Preview Mode</span>
+        <span>Viewing <strong id="previewDayLabel">---</strong> (<span id="previewDateLabel">---</span>). Progress and notes for each day are saved independently.</span>
+      </div>
+      <button type="button" id="previewReturnBtn" class="btn btn-ghost btn-sm">Return to Today</button>
+    </div>
+
+    <!-- Summary KPI Strip -->
+    <section class="stats-grid" aria-label="Daily study overview">
+      <article class="stat-card">
+        <span class="stat-label">Active Schedule</span>
+        <div class="stat-value-row">
+          <span id="statDayName" class="stat-value">---</span>
+          <span id="statDayBadge" class="badge badge-indigo">2h Daily</span>
+        </div>
+        <p id="statFocusText" class="stat-hint">Loading core subject...</p>
+      </article>
+
+      <article class="stat-card">
+        <span class="stat-label">Task Progress</span>
+        <div class="stat-value-row">
+          <span id="statProgressCount" class="stat-value">0 / 0</span>
+          <span id="statProgressPct" class="stat-pct">0%</span>
+        </div>
+        <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="statProgressBarTrack">
+          <div id="statProgressBar" class="progress-fill"></div>
+        </div>
+      </article>
+
+      <article class="stat-card">
+        <span class="stat-label">Focus Logged</span>
+        <div class="stat-value-row">
+          <span id="statFocusedMinutes" class="stat-value">0m</span>
+          <span id="statStreakBadge" class="badge badge-emerald">0-day streak</span>
+        </div>
+        <p id="statWeekCompleted" class="stat-hint">Planned: 120m &bull; Week: 0 tasks done</p>
+      </article>
+
+      <article class="stat-card">
+        <span class="stat-label">Daily Study Alarm</span>
+        <div class="stat-value-row">
+          <span id="statAlarmTime" class="stat-value">Off</span>
+          <span id="statNotifBadge" class="badge badge-slate">Notifs: Off</span>
+        </div>
+        <p id="statAlarmHint" class="stat-hint">Set a daily reminder below</p>
+      </article>
+    </section>
+
+    <!-- Exam Countdown Strip (D-Day Tracker) -->
+    <section class="countdown-strip" aria-label="Target exam countdowns">
+      <div class="strip-head">
+        <span class="strip-title">Target Exam Countdowns (D-Day)</span>
+        <button type="button" id="manageExamsBtn" class="btn btn-ghost btn-sm">Manage Exams</button>
+      </div>
+      <div id="examCountdownGrid" class="countdown-grid"></div>
+    </section>
+
+    <!-- Current Affairs Quick Links Bar -->
+    <section class="quicklinks-bar" aria-label="Current affairs quick links">
+      <span class="quicklinks-label">Quick Links</span>
+      <div id="quickLinksList" class="quicklinks-list"></div>
+      <button type="button" id="addQuickLinkBtn" class="quicklink-add-btn" title="Add custom study bookmark">+ Add Link</button>
+    </section>
+
+    <!-- View Navigation Tabs -->
+    <nav class="view-tabs" role="tablist" aria-label="Tracker sections">
+      <button type="button" class="view-tab is-active" data-view="dashboard" role="tab" aria-selected="true">
+        Dashboard
+      </button>
+      <button type="button" class="view-tab" data-view="todo" role="tab" aria-selected="false">
+        To-Do List <span id="tabTodoCount" class="chip-count">0</span>
+      </button>
+      <button type="button" class="view-tab" data-view="mocks" role="tab" aria-selected="false">
+        Mock Tracker <span id="tabMockCount" class="chip-count">0</span>
+      </button>
+      <button type="button" class="view-tab" data-view="ca" role="tab" aria-selected="false">
+        Current Affairs <span id="tabCACount" class="chip-count">0</span>
+      </button>
+      <button type="button" class="view-tab" data-view="revision" role="tab" aria-selected="false">
+        Revision &amp; Heatmap <span id="tabDueCount" class="chip-count">0</span>
+      </button>
+    </nav>
+
+    <!-- Main Responsive 2-Column Workspace (Dashboard Tab) -->
+    <main class="workspace-grid view-panel" id="viewDashboard" role="tabpanel">
+      <!-- Left Column: Schedule, To-Do, Notes, Analytics & Weekly Overview -->
+      <div class="workspace-main">
+        <!-- Active Day Timetable Card -->
+        <section class="card" aria-labelledby="scheduleHeading">
+          <div class="card-header">
+            <div>
+              <h2 id="scheduleHeading" class="card-title">Daily Study Timetable</h2>
+              <p id="scheduleSubtitle" class="card-subtitle">Unified schedule &bull; click Start Timer on any slot</p>
+            </div>
+            <span id="scheduleTotalPill" class="pill pill-indigo">2 Hours Daily</span>
+          </div>
+          <div id="scheduleList" class="schedule-list"></div>
+        </section>
+
+        <!-- Interactive To-Do List Card (anchored here on Dashboard, moved to dedicated To-Do tab on click) -->
+        <div id="todoDashboardAnchor">
+        <section class="card" id="todoSection" aria-labelledby="todoHeading">
+          <div class="card-header">
+            <div>
+              <h2 id="todoHeading" class="card-title">Interactive Daily To-Do List</h2>
+              <p class="card-subtitle">Auto-populated from the active schedule &bull; auto-syncs to Sheets when connected</p>
+            </div>
+            <div class="card-header-actions">
+              <span id="todoRemindersBadge" class="badge badge-amber hidden">0 alerts</span>
+              <button type="button" id="resetScheduleTasksBtn" class="btn btn-ghost btn-sm" title="Restore any deleted default schedule tasks">
+                Reset Defaults
+              </button>
+            </div>
+          </div>
+
+          <form id="addTaskForm" class="add-task-form" autocomplete="off">
+            <label for="customTaskInput" class="sr-only">New custom task</label>
+            <input
+              type="text"
+              id="customTaskInput"
+              class="text-input"
+              placeholder="Add a custom study task (e.g., Revise tables 1–25)..."
+              maxlength="140"
+              required
+            />
+            <label for="customTaskDuration" class="sr-only">Optional duration in minutes</label>
+            <input
+              type="number"
+              id="customTaskDuration"
+              class="text-input duration-input"
+              placeholder="Min"
+              min="1"
+              max="360"
+              step="1"
+              title="Optional timer duration in minutes"
+            />
+            <label for="customTaskReminder" class="sr-only">Optional reminder alarm time</label>
+            <input
+              type="time"
+              id="customTaskReminder"
+              class="text-input reminder-input"
+              title="Optional reminder alarm time for this task"
+            />
+            <label for="customTaskRepeat" class="sr-only">Repeat frequency</label>
+            <select id="customTaskRepeat" class="select-input select-sm repeat-select" title="Repeat this habit automatically">
+              <option value="none">Once</option>
+              <option value="daily">Daily</option>
+              <option value="mon-sat">Mon–Sat</option>
+              <option value="weekdays">Mon–Fri</option>
+              <option value="sunday">Sunday</option>
+            </select>
+            <button type="submit" class="btn btn-primary">
+              <span>Add Task</span>
+            </button>
+          </form>
+
+          <div id="recurringHabitsStrip" class="habits-strip hidden"></div>
+
+          <div class="filter-bar" role="tablist" aria-label="Filter tasks">
+            <button type="button" class="filter-chip is-active" data-filter="all" role="tab" aria-selected="true">
+              All <span id="filterCountAll" class="chip-count">0</span>
+            </button>
+            <button type="button" class="filter-chip" data-filter="pending" role="tab" aria-selected="false">
+              Pending <span id="filterCountPending" class="chip-count">0</span>
+            </button>
+            <button type="button" class="filter-chip" data-filter="completed" role="tab" aria-selected="false">
+              Completed <span id="filterCountCompleted" class="chip-count">0</span>
+            </button>
+            <button type="button" class="filter-chip" data-filter="reminders" role="tab" aria-selected="false">
+              With Alarm <span id="filterCountReminders" class="chip-count">0</span>
+            </button>
+          </div>
+
+          <ul id="todoList" class="todo-list" aria-label="Daily tasks"></ul>
+          <p id="todoEmptyState" class="empty-state hidden">
+            No tasks match this view. Add a custom task above or switch the filter to <strong>All</strong>.
+          </p>
+        </section>
+        </div>
+
+        <!-- Daily Mistake Notebook & Revision Notes -->
+        <section class="card" aria-labelledby="notesHeading">
+          <div class="card-header">
+            <div>
+              <h2 id="notesHeading" class="card-title">Quick Study &amp; Mistake Notes</h2>
+              <p class="card-subtitle">Jot weak formulas, vocab, or mock mistakes &bull; saved per day &amp; synced to Sheets</p>
+            </div>
+            <div class="card-header-actions">
+              <button type="button" id="sendNoteToSrsBtn" class="btn btn-secondary btn-sm" title="Turn this note into a 1–3–7–21 day revision flashcard">
+                + Add to 1–3–7–21 Queue
+              </button>
+              <span id="notesSavedBadge" class="badge badge-slate">Auto-saved</span>
+            </div>
+          </div>
+          <label for="dailyNotesInput" class="sr-only">Daily study and mistake notes</label>
+          <textarea
+            id="dailyNotesInput"
+            class="text-input notes-textarea"
+            rows="3"
+            placeholder="e.g., Confused compound interest shortcut for 3 years; revise 'Abate', 'Cacophony'; revisit Q42 floor puzzle..."
+          ></textarea>
+        </section>
+
+        <!-- Weekly Analytics & Progress Overview -->
+        <section class="card" aria-labelledby="weeklyHeading">
+          <details class="weekly-details" open>
+            <summary class="weekly-summary">
+              <div>
+                <h2 id="weeklyHeading" class="card-title">Weekly Analytics &amp; Timetable Overview</h2>
+                <p class="card-subtitle">7-day completion chart &bull; click any day card to jump straight to it</p>
+              </div>
+              <span class="chevron" aria-hidden="true"></span>
+            </summary>
+
+            <div class="analytics-panel">
+              <div class="analytics-header">
+                <span class="field-label">This Week's Completion Trend</span>
+                <span id="weeklySummaryStat" class="field-hint">0% average completion &bull; 0m focused</span>
+              </div>
+              <div id="weeklyChart" class="weekly-chart" aria-label="Weekly completion bar chart"></div>
+            </div>
+
+            <div id="weeklyOverviewGrid" class="weekly-grid"></div>
+
+            <div class="backup-row">
+              <span class="field-hint">Local data backup &amp; restore:</span>
+              <div class="backup-actions">
+                <button type="button" id="exportCsvBtn" class="btn btn-ghost btn-sm">Export CSV</button>
+                <button type="button" id="exportJsonBtn" class="btn btn-ghost btn-sm">Export JSON</button>
+                <button type="button" id="importJsonBtn" class="btn btn-secondary btn-sm">Import JSON</button>
+                <input type="file" id="importJsonInput" accept=".json,application/json" class="hidden" aria-hidden="true" />
+              </div>
+            </div>
+          </details>
+        </section>
+      </div>
+
+      <!-- Right Column: Sticky Timer, Alerts & Alarm, Real-Time Google Sheets Sync -->
+      <aside class="workspace-side">
+        <!-- Block Countdown Timer Card -->
+        <section class="card timer-card" id="timerCard" aria-labelledby="timerHeading">
+          <div class="card-header">
+            <div>
+              <h2 id="timerHeading" class="card-title">Block Countdown Timer</h2>
+              <p id="timerActiveSlot" class="card-subtitle">Select a schedule slot or start default</p>
+            </div>
+            <span id="timerStateBadge" class="badge badge-slate">Ready</span>
+          </div>
+
+          <div class="pomodoro-mode-bar" role="group" aria-label="Timer mode">
+            <button type="button" class="mode-chip is-active" data-timer-mode="block">Block</button>
+            <button type="button" class="mode-chip" data-timer-mode="pomo25">25/5 Pomo</button>
+            <button type="button" class="mode-chip" data-timer-mode="pomo50">50/10 Deep</button>
+          </div>
+
+          <div id="pomodoroStatusBanner" class="pomo-banner hidden">
+            Focus Phase &bull; Auto-break armed
+          </div>
+
+          <div class="timer-ring-wrap">
+            <svg class="timer-ring" viewBox="0 0 220 220" aria-hidden="true">
+              <circle class="timer-ring-track" cx="110" cy="110" r="96" />
+              <circle id="timerRingProgress" class="timer-ring-progress" cx="110" cy="110" r="96" />
+            </svg>
+            <div class="timer-readout-wrap">
+              <div id="timerDisplay" class="timer-display" aria-live="off">25:00</div>
+              <div id="timerDurationMeta" class="timer-meta">25 min block</div>
+            </div>
+          </div>
+
+          <div class="timer-presets" aria-label="Quick duration presets">
+            <button type="button" class="preset-chip" data-preset="10">10m</button>
+            <button type="button" class="preset-chip" data-preset="25">25m</button>
+            <button type="button" class="preset-chip" data-preset="45">45m</button>
+            <button type="button" class="preset-chip" data-preset="60">60m</button>
+            <button type="button" class="preset-chip" id="timerMinus5Btn" title="Subtract 5 minutes">-5m</button>
+            <button type="button" class="preset-chip" id="timerPlus5Btn" title="Add 5 minutes">+5m</button>
+          </div>
+
+          <div class="timer-controls">
+            <button type="button" id="timerStartBtn" class="btn btn-primary btn-block">Start</button>
+            <button type="button" id="timerPauseBtn" class="btn btn-secondary btn-block" disabled>Pause</button>
+            <button type="button" id="timerResetBtn" class="btn btn-ghost btn-block">Reset</button>
+          </div>
+
+          <div class="timer-footer-opts">
+            <label class="inline-check">
+              <input type="checkbox" id="autoCheckOnCompleteToggle" checked />
+              <span>Auto-check task &amp; log minutes on finish</span>
+            </label>
+            <span class="shortcut-hint">Shortcut: <kbd>Space</kbd> Start/Pause</span>
+          </div>
+        </section>
+
+        <!-- Notification Alerts & Daily Alarm Card -->
+        <section class="card" aria-labelledby="alertsHeading">
+          <div class="card-header">
+            <div>
+              <h2 id="alertsHeading" class="card-title">Alerts &amp; Daily Alarm</h2>
+              <p class="card-subtitle">Browser notification + Web Audio synthesizer</p>
+            </div>
+          </div>
+
+          <div class="control-stack">
+            <div class="notif-row">
+              <div>
+                <p class="field-label">Browser Notifications</p>
+                <p id="notifStatusText" class="field-hint">Checking browser support...</p>
+              </div>
+              <button type="button" id="requestNotifBtn" class="btn btn-secondary btn-sm">
+                Enable Notifications
+              </button>
+            </div>
+
+            <div class="divider"></div>
+
+            <div class="alarm-group">
+              <div class="alarm-header-row">
+                <label for="alarmTimeInput" class="field-label">Daily Scheduled Study Alarm</label>
+                <label class="switch" title="Toggle daily alarm">
+                  <input type="checkbox" id="alarmEnabledToggle" />
+                  <span class="switch-slider"></span>
+                </label>
+              </div>
+
+              <div class="alarm-input-row">
+                <input type="time" id="alarmTimeInput" class="text-input" value="06:30" />
+                <button type="button" id="saveAlarmBtn" class="btn btn-secondary btn-sm">Save Alarm</button>
+              </div>
+
+              <div class="sound-settings-row">
+                <div class="sound-select-wrap">
+                  <label for="alarmSoundSelect" class="field-label-sm">Tone</label>
+                  <select id="alarmSoundSelect" class="select-input select-sm">
+                    <option value="chime">Gentle Chime</option>
+                    <option value="beep">Classic Beep</option>
+                    <option value="bell">Double Bell</option>
+                  </select>
+                </div>
+                <div class="volume-wrap">
+                  <label for="alarmVolumeRange" class="field-label-sm">Vol</label>
+                  <input type="range" id="alarmVolumeRange" min="10" max="100" step="5" value="65" />
+                </div>
+              </div>
+
+              <div class="alarm-footer-row">
+                <p id="alarmStatusText" class="field-hint">Alarm disabled</p>
+                <button type="button" id="testAlarmBtn" class="btn btn-ghost btn-sm">Test Alarm</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Real-Time Google Sheets Sync Card -->
+        <section class="card sync-card" id="syncCard" aria-labelledby="syncHeading">
+          <div class="card-header">
+            <div>
+              <h2 id="syncHeading" class="card-title">Google Sheets Live Sync</h2>
+              <p class="card-subtitle">Connected in code &bull; real-time two-way sync</p>
+            </div>
+            <span id="syncConfigBadge" class="badge badge-slate">Setup Needed</span>
+          </div>
+
+          <div class="control-stack">
+            <div class="sync-toggle-row">
+              <div>
+                <p class="field-label">Real-Time Auto-Sync</p>
+                <p id="autoSyncHint" class="field-hint">Syncs automatically 1.5s after any edit</p>
+              </div>
+              <label class="switch" title="Automatically push changes to Google Sheets">
+                <input type="checkbox" id="autoSyncToggle" checked />
+                <span class="switch-slider"></span>
+              </label>
+            </div>
+
+            <div id="connectedSheetMeta" class="connected-sheet-box hidden">
+              <div class="connected-sheet-info">
+                <span class="connected-sheet-name" id="connectedSheetName">Google Sheet</span>
+                <span class="field-hint" id="connectedSheetStats">Connected</span>
+              </div>
+              <a id="openSheetCardLink" class="btn btn-ghost btn-sm" href="#" target="_blank" rel="noopener noreferrer">
+                Open ↗
+              </a>
+            </div>
+
+            <div class="sync-primary-actions">
+              <button type="button" id="syncSheetsBtn" class="btn btn-emerald btn-block">
+                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+                  <path d="M3 3v5h5" />
+                  <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16" />
+                  <path d="M16 16h5v5" />
+                </svg>
+                <span id="syncBtnLabel">Sync Today's Progress</span>
+              </button>
+            </div>
+
+            <div class="sync-secondary-actions">
+              <button type="button" id="testConnectionBtn" class="btn btn-secondary btn-sm">Test Link</button>
+              <button type="button" id="pullFromSheetBtn" class="btn btn-secondary btn-sm">Pull Sheet</button>
+              <button type="button" id="syncAllWeekBtn" class="btn btn-secondary btn-sm">Sync Week</button>
+            </div>
+
+            <div class="sync-secondary-actions sync-cloud-row">
+              <button type="button" id="pushAppStateBtn" class="btn btn-ghost btn-sm" title="Backup SRS cards, Habits, Exam dates &amp; Links to Sheet AppState tab">Sync Settings</button>
+              <button type="button" id="pullAppStateBtn" class="btn btn-ghost btn-sm" title="Restore SRS cards, Habits, Exam dates &amp; Links from Sheet AppState tab">Restore Settings</button>
+            </div>
+
+            <div id="syncFeedback" class="sync-feedback hidden" role="status" aria-live="polite"></div>
+
+            <details class="payload-preview">
+              <summary>Sync activity log &amp; JSON payload</summary>
+              <ul id="syncActivityList" class="sync-log-list"></ul>
+              <pre id="payloadPreviewCode" class="code-box code-box-sm"></pre>
+            </details>
+
+            <button type="button" id="openGuideBtn" class="btn btn-ghost btn-sm btn-block">
+              View Apps Script v5 (doPost + doGet + RSS) &amp; Setup
+            </button>
+          </div>
+        </section>
+      </aside>
+    </main>
+
+    <!-- Dedicated To-Do List Tab -->
+    <section class="view-panel hidden" id="viewTodo" role="tabpanel" aria-label="Dedicated to-do list">
+      <div class="todo-dedicated-wrap">
+        <div id="todoDedicatedSlot"></div>
+      </div>
+    </section>
+
+    <!-- Mock Test Score & Percentile Tracker Tab -->
+    <section class="view-panel hidden" id="viewMocks" role="tabpanel" aria-label="Mock test score tracker">
+      <!-- Mock Test Portals & Direct Links Strip -->
+      <article class="card mock-links-card" style="margin-bottom:18px;">
+        <div class="card-header" style="margin-bottom:10px;">
+          <div>
+            <h2 class="card-title">Mock Test Portals &amp; Direct Links</h2>
+            <p class="card-subtitle">Launch SSC CGL, Banking &amp; Railways mock tests in one click — add your own test series URLs below</p>
+          </div>
+        </div>
+        <div id="mockLinksList" class="quicklinks-list" style="margin-bottom:10px;"></div>
+        <form id="mockLinkForm" class="mock-link-form" autocomplete="off">
+          <input type="text" id="mockLinkLabelInput" class="text-input" placeholder="Portal / Test name (e.g., SSC Live Mock)" maxlength="36" required />
+          <input type="url" id="mockLinkUrlInput" class="text-input" placeholder="https://testbook.com/..." required />
+          <button type="submit" class="btn btn-primary btn-sm">+ Add Mock Link</button>
+        </form>
+      </article>
+
+      <div class="subview-grid">
+        <article class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Log Mock Test Result</h2>
+              <p class="card-subtitle">Auto-syncs to the separate <code>MockScores</code> tab in Google Sheets</p>
+            </div>
+            <div class="card-header-actions">
+              <button type="button" id="pullMocksBtn" class="btn btn-ghost btn-sm">Pull Mocks</button>
+              <button type="button" id="syncAllMocksBtn" class="btn btn-secondary btn-sm">Sync All</button>
+            </div>
+          </div>
+
+          <form id="mockLogForm" class="mock-form" autocomplete="off">
+            <div>
+              <label for="mockExamSelect" class="field-label-sm">Exam</label>
+              <select id="mockExamSelect" class="select-input">
+                <option value="SSC CGL">SSC CGL</option>
+                <option value="Banking">Banking</option>
+                <option value="Railways">Railways</option>
+              </select>
+            </div>
+            <div>
+              <label for="mockDateInput" class="field-label-sm">Date</label>
+              <input type="date" id="mockDateInput" class="text-input" required />
+            </div>
+            <div class="mock-span-2">
+              <label for="mockTestNameInput" class="field-label-sm">Test Name / Source</label>
+              <input type="text" id="mockTestNameInput" class="text-input" placeholder="e.g., Oliveboard Full Mock #4" maxlength="100" required />
+            </div>
+            <div>
+              <label for="mockScoreInput" class="field-label-sm">Score</label>
+              <input type="number" id="mockScoreInput" class="text-input" step="0.25" placeholder="142.5" required />
+            </div>
+            <div>
+              <label for="mockMaxInput" class="field-label-sm">Max Score</label>
+              <input type="number" id="mockMaxInput" class="text-input" step="1" min="1" value="200" required />
+            </div>
+            <div>
+              <label for="mockAccuracyInput" class="field-label-sm">Accuracy %</label>
+              <input type="number" id="mockAccuracyInput" class="text-input" step="0.1" min="0" max="100" placeholder="88.5" required />
+            </div>
+            <div>
+              <label for="mockPercentileInput" class="field-label-sm">Percentile</label>
+              <input type="number" id="mockPercentileInput" class="text-input" step="0.1" min="0" max="100" placeholder="91.2" required />
+            </div>
+            <div class="mock-span-2">
+              <label for="mockWeakSectionInput" class="field-label-sm">Weak Section / Chapter</label>
+              <input type="text" id="mockWeakSectionInput" class="text-input" placeholder="e.g., Trigonometry &amp; Mensuration" maxlength="120" />
+            </div>
+            <div class="mock-span-2">
+              <label for="mockUrlInput" class="field-label-sm">Direct Mock / Analysis Link (optional)</label>
+              <input type="url" id="mockUrlInput" class="text-input" placeholder="https://..." />
+            </div>
+            <div class="mock-span-2">
+              <button type="submit" class="btn btn-emerald btn-block">Save Mock Score &amp; Sync</button>
+            </div>
+          </form>
+        </article>
+
+        <article class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Score-Trend Line Chart</h2>
+              <p id="mockChartSummary" class="card-subtitle">Log your first mock test to view trends</p>
+            </div>
+            <div class="filter-bar" style="margin:0;">
+              <button type="button" class="filter-chip is-active mock-filter-chip" data-mock-filter="all">All</button>
+              <button type="button" class="filter-chip mock-filter-chip" data-mock-filter="SSC CGL">SSC</button>
+              <button type="button" class="filter-chip mock-filter-chip" data-mock-filter="Banking">Bank</button>
+              <button type="button" class="filter-chip mock-filter-chip" data-mock-filter="Railways">Rail</button>
+            </div>
+          </div>
+          <div id="mockTrendChart" class="mock-chart-box"></div>
+          <div class="mock-kpi-mini-grid">
+            <div class="mini-kpi">
+              <span class="field-label-sm">Avg Score %</span>
+              <strong id="mockAvgScore">—</strong>
+            </div>
+            <div class="mini-kpi">
+              <span class="field-label-sm">Avg Accuracy</span>
+              <strong id="mockAvgAcc">—</strong>
+            </div>
+            <div class="mini-kpi">
+              <span class="field-label-sm">Avg Percentile</span>
+              <strong id="mockAvgPct">—</strong>
+            </div>
+            <div class="mini-kpi">
+              <span class="field-label-sm">Best Score %</span>
+              <strong id="mockBestScore">—</strong>
+            </div>
+          </div>
+        </article>
+      </div>
+
+      <article class="card" style="margin-top:18px;">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Mock Test History</h2>
+            <p class="card-subtitle">Synced with the <code>MockScores</code> sheet tab</p>
+          </div>
+        </div>
+        <div class="table-scroll">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Exam</th>
+                <th>Test Name</th>
+                <th>Score</th>
+                <th>Accuracy</th>
+                <th>Percentile</th>
+                <th>Weak Section</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="mockHistoryBody"></tbody>
+          </table>
+        </div>
+        <p id="mockEmptyState" class="empty-state hidden">No mock tests logged yet. Add your latest Sunday mock above!</p>
+      </article>
+    </section>
+
+    <!-- Spaced-Repetition Queue & Weak-Area Heatmap Tab -->
+    <section class="view-panel hidden" id="viewRevision" role="tabpanel" aria-label="Revision queue and weak area heatmap">
+      <div class="subview-grid">
+        <!-- 1-3-7-21 Spaced Repetition Queue -->
+        <article class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Spaced-Repetition Mistake Queue (1–3–7–21)</h2>
+              <p class="card-subtitle">Mistake cards resurface automatically on Day 1, 3, 7 &amp; 21</p>
+            </div>
+            <span id="srsDueBadge" class="badge badge-amber">0 due today</span>
+          </div>
+
+          <div id="srsReviewBox" class="srs-review-box hidden">
+            <div class="srs-stage-row">
+              <span id="srsCardSubject" class="badge badge-indigo">General</span>
+              <span id="srsCardStage" class="badge badge-amber">Day 1</span>
+            </div>
+            <p id="srsCardFront" class="srs-front"></p>
+            <p id="srsCardBack" class="srs-back hidden"></p>
+            <div class="srs-actions">
+              <button type="button" id="srsRevealBtn" class="btn btn-secondary btn-block">Show Solution / Answer</button>
+              <div id="srsGradeRow" class="srs-grade-row hidden">
+                <button type="button" id="srsAgainBtn" class="btn btn-rose btn-block">Needs Review (Reset 1d)</button>
+                <button type="button" id="srsGoodBtn" class="btn btn-emerald btn-block">Got It (Next Stage)</button>
+              </div>
+            </div>
+          </div>
+
+          <p id="srsAllCaughtUp" class="empty-state">All caught up for today! Add a mistake card below or send one from Quick Mistake Notes.</p>
+
+          <form id="srsAddForm" class="srs-form" autocomplete="off">
+            <input type="text" id="srsFrontInput" class="text-input" placeholder="Question / Mistake / Formula trigger..." required />
+            <input type="text" id="srsBackInput" class="text-input" placeholder="Correct rule / shortcut / answer..." required />
+            <div class="srs-form-row">
+              <select id="srsSubjectInput" class="select-input select-sm">
+                <option value="Quant">Quant</option>
+                <option value="Reasoning">Reasoning</option>
+                <option value="English">English</option>
+                <option value="DI / Adv Math">DI / Adv Math</option>
+                <option value="Puzzles">Puzzles</option>
+                <option value="Science / GK">Science / GK</option>
+                <option value="Current Affairs">Current Affairs</option>
+              </select>
+              <button type="submit" class="btn btn-primary btn-sm">Add to Queue</button>
+            </div>
+          </form>
+
+          <ul id="srsQueueList" class="srs-queue-list"></ul>
+        </article>
+
+        <!-- Subject-Wise Weak Area Heatmap -->
+        <article class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Subject-Wise Weak Area Heatmap</h2>
+              <p class="card-subtitle">Tag tasks on the Dashboard as <strong>S</strong> (Strong), <strong>M</strong> (Medium), or <strong>W</strong> (Weak)</p>
+            </div>
+          </div>
+          <div id="sundayPriorityBanner" class="priority-banner">
+            Tag a few tasks or quizzes to see priority chapters for Sunday Block 2 &amp; Block 3!
+          </div>
+          <div id="weakHeatmapGrid" class="heatmap-grid"></div>
+        </article>
+      </div>
+    </section>
+
+    <!-- Daily Life Current Affairs Tab -->
+    <section class="view-panel hidden" id="viewCA" role="tabpanel" aria-label="Daily life current affairs">
+      <!-- Live Auto-Fetched Daily Current Affairs Feed -->
+      <article class="card ca-live-card" style="margin-bottom:18px;">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Live Daily Current Affairs Feed (Auto-Fetch RSS)</h2>
+            <p id="caFeedMeta" class="card-subtitle">Live official headlines from PIB India, RBI Releases &amp; AIR National via <code>Code.gs</code> v5</p>
+          </div>
+          <div class="card-header-actions">
+            <button type="button" id="caRefreshFeedBtn" class="btn btn-primary btn-sm">Refresh Live News</button>
+          </div>
+        </div>
+        <div class="filter-bar" style="margin-bottom:10px;">
+          <button type="button" class="filter-chip is-active ca-feed-filter" data-feed-source="all">All Sources</button>
+          <button type="button" class="filter-chip ca-feed-filter" data-feed-source="PIB India">PIB India</button>
+          <button type="button" class="filter-chip ca-feed-filter" data-feed-source="RBI Releases">RBI Releases</button>
+          <button type="button" class="filter-chip ca-feed-filter" data-feed-source="AIR National">AIR National</button>
+        </div>
+        <div id="caFeedGrid" class="ca-feed-grid"></div>
+        <p id="caFeedStatus" class="empty-state">
+          Click <strong>Refresh Live News</strong> to load fresh official headlines (requires <code>Code.gs</code> v5 deployed &amp; set in <code>SHEET_CONFIG.scriptUrl</code>).
+        </p>
+      </article>
+
+      <div class="ca-sources-strip">
+        <span class="quicklinks-label">Daily News Sources:</span>
+        <a class="quicklink-chip" href="https://pib.gov.in/" target="_blank" rel="noopener noreferrer">PIB Today ↗</a>
+        <a class="quicklink-chip" href="https://www.rbi.org.in/Scripts/BS_PressReleaseDisplay.aspx" target="_blank" rel="noopener noreferrer">RBI Press ↗</a>
+        <a class="quicklink-chip" href="https://newsonair.gov.in/" target="_blank" rel="noopener noreferrer">AIR News ↗</a>
+        <a class="quicklink-chip" href="https://prsindia.org/" target="_blank" rel="noopener noreferrer">PRS India ↗</a>
+        <button type="button" id="caStartQuizBtn" class="btn btn-secondary btn-sm ca-quiz-launch">
+          Quick CA Quiz
+        </button>
+      </div>
+
+      <div class="subview-grid">
+        <!-- Log Daily CA Form -->
+        <article class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Log Daily Current Affair</h2>
+              <p class="card-subtitle">Auto-syncs to the <code>CurrentAffairs</code> tab in Google Sheets</p>
+            </div>
+            <div class="card-header-actions">
+              <button type="button" id="pullCABtn" class="btn btn-ghost btn-sm">Pull CA</button>
+              <button type="button" id="syncAllCABtn" class="btn btn-secondary btn-sm">Sync All</button>
+            </div>
+          </div>
+
+          <form id="caLogForm" class="mock-form" autocomplete="off">
+            <div>
+              <label for="caDateInput" class="field-label-sm">Date</label>
+              <input type="date" id="caDateInput" class="text-input" required />
+            </div>
+            <div>
+              <label for="caCategorySelect" class="field-label-sm">Category</label>
+              <select id="caCategorySelect" class="select-input">
+                <option value="National News">National News</option>
+                <option value="Banking & Economy">Banking &amp; Economy</option>
+                <option value="Govt Schemes">Govt Schemes</option>
+                <option value="International">International</option>
+                <option value="Sports">Sports</option>
+                <option value="Awards & Honors">Awards &amp; Honors</option>
+                <option value="Science & Tech">Science &amp; Tech</option>
+                <option value="Appointments">Appointments</option>
+                <option value="Summits & Days">Summits &amp; Days</option>
+                <option value="State / Railways">State / Railways</option>
+              </select>
+            </div>
+            <div class="mock-span-2">
+              <label for="caHeadlineInput" class="field-label-sm">Headline / News Point</label>
+              <input type="text" id="caHeadlineInput" class="text-input" placeholder="e.g., RBI keeps repo rate unchanged at MPC review" maxlength="180" required />
+            </div>
+            <div class="mock-span-2">
+              <label for="caKeyFactInput" class="field-label-sm">Exam Key Fact (Minister / HQ / Amount / Theme / Date)</label>
+              <textarea id="caKeyFactInput" class="text-input notes-textarea" rows="2" placeholder="e.g., Repo rate: X%, MPC has 6 members, Governor name, effective date..."></textarea>
+            </div>
+            <div>
+              <label for="caImportanceSelect" class="field-label-sm">Importance</label>
+              <select id="caImportanceSelect" class="select-input">
+                <option value="High">High Priority</option>
+                <option value="Medium" selected>Medium</option>
+                <option value="Normal">Normal</option>
+              </select>
+            </div>
+            <div>
+              <label for="caSourceUrlInput" class="field-label-sm">Source Link (optional)</label>
+              <input type="url" id="caSourceUrlInput" class="text-input" placeholder="https://pib.gov.in/..." />
+            </div>
+            <div class="mock-span-2">
+              <label class="inline-check">
+                <input type="checkbox" id="caAddToSrsCheck" checked />
+                <span>Also add to 1–3–7–21 Spaced-Repetition Queue for revision</span>
+              </label>
+            </div>
+            <div class="mock-span-2">
+              <button type="submit" class="btn btn-emerald btn-block">Save Current Affair &amp; Sync to Sheet</button>
+            </div>
+          </form>
+        </article>
+
+        <!-- Daily CA Stats & Self-Quiz Card -->
+        <article class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Daily Life CA Overview &amp; Quiz</h2>
+              <p class="card-subtitle">Revise saved news anytime — perfect for Sunday Block 3</p>
+            </div>
+            <span id="caSheetSyncBadge" class="badge badge-slate">Ready</span>
+          </div>
+
+          <div class="mock-kpi-mini-grid" style="margin-top:0;margin-bottom:14px;">
+            <div class="mini-kpi">
+              <span class="field-label-sm">Today</span>
+              <strong id="caStatToday">0</strong>
+            </div>
+            <div class="mini-kpi">
+              <span class="field-label-sm">Total Saved</span>
+              <strong id="caStatTotal">0</strong>
+            </div>
+            <div class="mini-kpi">
+              <span class="field-label-sm">High Priority</span>
+              <strong id="caStatHigh">0</strong>
+            </div>
+            <div class="mini-kpi">
+              <span class="field-label-sm">Revised %</span>
+              <strong id="caStatRevised">0%</strong>
+            </div>
+          </div>
+
+          <div id="caQuizBox" class="srs-review-box hidden">
+            <div class="srs-stage-row">
+              <span id="caQuizCategory" class="badge badge-sky">Category</span>
+              <span id="caQuizProgress" class="badge badge-amber">1 / 1</span>
+            </div>
+            <p id="caQuizQuestion" class="srs-front"></p>
+            <p id="caQuizAnswer" class="srs-back hidden"></p>
+            <div class="srs-actions">
+              <button type="button" id="caQuizRevealBtn" class="btn btn-secondary btn-block">Show Key Fact</button>
+              <div id="caQuizNextRow" class="srs-grade-row hidden">
+                <button type="button" id="caQuizCloseBtn" class="btn btn-ghost btn-block">Close Quiz</button>
+                <button type="button" id="caQuizNextBtn" class="btn btn-primary btn-block">Next Question →</button>
+              </div>
+            </div>
+          </div>
+
+          <div id="caQuizIdleState" class="empty-state">
+            Save a few Current Affairs items and click <strong>Quick CA Quiz</strong> to revise them like flashcards!
+          </div>
+
+          <div class="backup-row" style="margin-top:14px;">
+            <span class="field-hint">Sunday revision tools:</span>
+            <div class="backup-actions">
+              <button type="button" id="copyWeeklyCABtn" class="btn btn-ghost btn-sm">Copy Weekly Digest</button>
+              <button type="button" id="exportCACsvBtn" class="btn btn-ghost btn-sm">Export CA CSV</button>
+            </div>
+          </div>
+        </article>
+      </div>
+
+      <!-- CA Filter & Log List -->
+      <article class="card" style="margin-top:18px;">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Current Affairs Log</h2>
+            <p class="card-subtitle">Search, filter &amp; mark revised — every change syncs to <code>CurrentAffairs</code> sheet</p>
+          </div>
+        </div>
+
+        <div class="ca-filter-bar">
+          <input type="search" id="caSearchInput" class="text-input" placeholder="Search headline, scheme, RBI, award, sport..." />
+          <select id="caFilterCategory" class="select-input select-sm">
+            <option value="all">All Categories</option>
+            <option value="National News">National News</option>
+            <option value="Banking & Economy">Banking &amp; Economy</option>
+            <option value="Govt Schemes">Govt Schemes</option>
+            <option value="International">International</option>
+            <option value="Sports">Sports</option>
+            <option value="Awards & Honors">Awards &amp; Honors</option>
+            <option value="Science & Tech">Science &amp; Tech</option>
+            <option value="Appointments">Appointments</option>
+            <option value="Summits & Days">Summits &amp; Days</option>
+            <option value="State / Railways">State / Railways</option>
+          </select>
+          <select id="caFilterPeriod" class="select-input select-sm">
+            <option value="all">All Dates</option>
+            <option value="today">Today</option>
+            <option value="week">Last 7 Days</option>
+            <option value="high">High Priority Only</option>
+            <option value="unrevised">Unrevised Only</option>
+          </select>
+        </div>
+
+        <ul id="caList" class="ca-list"></ul>
+        <p id="caEmptyState" class="empty-state hidden">No current affairs entries match this filter yet.</p>
+      </article>
+    </section>
+  </div>
+
+  <!-- Alarm / Timer Complete Modal -->
+  <div id="alarmModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="alarmModalTitle">
+    <div class="modal-card modal-alarm">
+      <div class="alarm-pulse-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
+          <path d="M13.73 21a2 2 0 0 1-3.46 0" />
+        </svg>
+      </div>
+      <h2 id="alarmModalTitle" class="modal-title">Study Alert!</h2>
+      <p id="alarmModalMessage" class="modal-message">Your countdown timer has finished.</p>
+      <p id="alarmModalMeta" class="modal-meta">--:--</p>
+      <div class="alarm-modal-actions">
+        <button type="button" id="alarmStartTimerBtn" class="btn btn-emerald btn-block hidden">
+          Start Task Timer Now
+        </button>
+        <div class="alarm-modal-row">
+          <button type="button" id="snoozeAlarmBtn" class="btn btn-secondary btn-block">
+            Snooze 5 min
+          </button>
+          <button type="button" id="dismissAlarmBtn" class="btn btn-rose btn-block">
+            Dismiss &amp; Stop
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Task Reminder Time Modal -->
+  <div id="reminderModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="reminderModalTitle">
+    <div class="modal-card modal-reminder">
+      <div class="modal-header">
+        <div>
+          <h2 id="reminderModalTitle" class="modal-title">Task Reminder Alarm</h2>
+          <p id="reminderTaskName" class="card-subtitle">Set an alert time for this task</p>
+        </div>
+        <button type="button" id="closeReminderBtn" class="icon-btn" aria-label="Close reminder dialog">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        </button>
+      </div>
+      <div class="reminder-modal-body">
+        <label for="reminderModalTimeInput" class="field-label">Alert Time (Local Clock)</label>
+        <input type="time" id="reminderModalTimeInput" class="text-input reminder-modal-input" />
+        <p class="field-hint">Rings with your selected Web Audio alarm tone, on-screen alert modal, and browser notification.</p>
+        <div class="reminder-modal-actions">
+          <button type="button" id="clearReminderBtn" class="btn btn-ghost">Remove Alarm</button>
+          <button type="button" id="saveReminderBtn" class="btn btn-primary">Save Reminder</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Google Apps Script Setup Guide Modal -->
+  <div id="guideModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="guideModalTitle">
+    <div class="modal-card modal-guide">
+      <div class="modal-header">
+        <div>
+          <h2 id="guideModalTitle" class="modal-title">Google Sheets Real-Time Sync Setup (v5)</h2>
+          <p class="card-subtitle">StudyLog, MockScores, CurrentAffairs, AppState + Live RSS Feed</p>
+        </div>
+        <button type="button" id="closeGuideBtn" class="icon-btn" aria-label="Close setup guide">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="guide-body">
+        <ol class="guide-steps">
+          <li>Create a new Google Sheet (or open your existing tracker sheet).</li>
+          <li>Click <strong>Extensions &rarr; Apps Script</strong> in the top menu bar.</li>
+          <li>Replace everything in <code>Code.gs</code> with the exact v4 script below and press <code>Ctrl+S</code>.</li>
+          <li>Click <strong>Deploy &rarr; New deployment</strong> (if updating an old script, choose <strong>Manage deployments &rarr; Edit &rarr; New version</strong> so the URL stays the same!).</li>
+          <li>Select <strong>Web app</strong>, set <em>Execute as</em> to <strong>Me</strong>, and <em>Who has access</em> to <strong>Anyone</strong>.</li>
+          <li>Click <strong>Deploy</strong>, authorize access, and copy the generated <code>/exec</code> URL.</li>
+          <li>Paste that URL inside <code>SHEET_CONFIG.scriptUrl</code> (and optionally your Sheet link in <code>SHEET_CONFIG.sheetUrl</code>) at the top of <code>app.js</code>, then refresh — the URL stays hidden from the page UI and auto-sync activates immediately!</li>
+        </ol>
+
+        <div class="code-header">
+          <span class="field-label">Code.gs (Exact v5 Complete Cloud Script)</span>
+          <button type="button" id="copyScriptBtn" class="btn btn-secondary btn-sm">Copy Code</button>
+        </div>
+        <pre id="appsScriptCodeBlock" class="code-box"></pre>
+
+        <p class="field-hint">
+          <strong>What v5 creates automatically:</strong> <code>StudyLog</code>, <code>MockScores</code> (with Mock URL), <code>CurrentAffairs</code>, <code>AppState</code> (SRS, Habits, Exams &amp; Links cross-device sync), <code>Dashboard</code> formulas, delete sync, and live official RSS Current Affairs feed.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Manage Exam Countdowns Modal -->
+  <div id="examModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="examModalTitle">
+    <div class="modal-card modal-reminder">
+      <div class="modal-header">
+        <div>
+          <h2 id="examModalTitle" class="modal-title">Manage Target Exams</h2>
+          <p class="card-subtitle">Track D-Day countdowns right under your header</p>
+        </div>
+        <button type="button" id="closeExamModalBtn" class="icon-btn" aria-label="Close exam manager">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" /></svg>
+        </button>
+      </div>
+      <div class="reminder-modal-body">
+        <form id="examAddForm" class="stack-form">
+          <input type="text" id="examNameInput" class="text-input" placeholder="Exam name (e.g., SSC CGL Tier-1)" maxlength="40" required />
+          <input type="date" id="examDateInput" class="text-input" required />
+          <button type="submit" class="btn btn-primary btn-block">Add / Update Exam</button>
+        </form>
+        <ul id="examManageList" class="manage-list"></ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add Quick Link Modal -->
+  <div id="quickLinkModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="quickLinkModalTitle">
+    <div class="modal-card modal-reminder">
+      <div class="modal-header">
+        <div>
+          <h2 id="quickLinkModalTitle" class="modal-title">Add Quick Study Link</h2>
+          <p class="card-subtitle">Bookmark Current Affairs, PIB, RBI or mock portals</p>
+        </div>
+        <button type="button" id="closeQuickLinkBtn" class="icon-btn" aria-label="Close quick link dialog">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" /></svg>
+        </button>
+      </div>
+      <div class="reminder-modal-body">
+        <form id="quickLinkForm" class="stack-form">
+          <input type="text" id="quickLinkLabelInput" class="text-input" placeholder="Short label (e.g., RBI Releases)" maxlength="28" required />
+          <input type="url" id="quickLinkUrlInput" class="text-input" placeholder="https://..." required />
+          <button type="submit" class="btn btn-primary btn-block">Save Quick Link</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+  <script src="features.js"></script>
+  <script src="current-affairs.js"></script>
+</body>
+</html>

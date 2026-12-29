@@ -1,0 +1,1157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#070b14" />
+  <title>ExamPrep Study Tracker — Interactive 3D Animated README</title>
+  <style>
+    :root {
+      --bg: #070b14;
+      --bg-2: #0d1424;
+      --surface: rgba(18, 25, 42, 0.78);
+      --surface-solid: #12192a;
+      --border: rgba(148, 163, 184, 0.16);
+      --border-glow: rgba(99, 102, 241, 0.45);
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #6366f1;
+      --accent-2: #38bdf8;
+      --emerald: #10b981;
+      --amber: #f59e0b;
+      --rose: #f43f5e;
+      --shadow: 0 24px 60px -20px rgba(0, 0, 0, 0.72);
+      --nav-bg: rgba(7, 11, 20, 0.78);
+      --font-sans: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    :root[data-theme="light"] {
+      color-scheme: light;
+      --bg: #f1f5f9;
+      --bg-2: #e2e8f0;
+      --surface: rgba(255, 255, 255, 0.86);
+      --surface-solid: #ffffff;
+      --border: rgba(15, 23, 42, 0.12);
+      --border-glow: rgba(79, 70, 229, 0.38);
+      --text: #0f172a;
+      --muted: #475569;
+      --accent: #4f46e5;
+      --accent-2: #0284c7;
+      --emerald: #059669;
+      --amber: #d97706;
+      --rose: #e11d48;
+      --shadow: 0 20px 50px -20px rgba(15, 23, 42, 0.18);
+      --nav-bg: rgba(255, 255, 255, 0.82);
+    }
+
+    :root[data-theme="ocean"] {
+      --bg: #041118;
+      --bg-2: #08202b;
+      --surface: rgba(10, 32, 44, 0.82);
+      --surface-solid: #0a202c;
+      --border: rgba(125, 211, 252, 0.16);
+      --border-glow: rgba(14, 165, 233, 0.48);
+      --text: #ecf8ff;
+      --muted: #8eb6c9;
+      --accent: #0ea5e9;
+      --accent-2: #14b8a6;
+      --nav-bg: rgba(4, 17, 24, 0.8);
+    }
+
+    :root[data-theme="sunset"] {
+      --bg: #130e0b;
+      --bg-2: #1e1610;
+      --surface: rgba(31, 23, 18, 0.82);
+      --surface-solid: #1f1712;
+      --border: rgba(251, 191, 36, 0.16);
+      --border-glow: rgba(245, 158, 11, 0.46);
+      --text: #fef3e7;
+      --muted: #c7ad94;
+      --accent: #f59e0b;
+      --accent-2: #f43f5e;
+      --nav-bg: rgba(19, 14, 11, 0.82);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; color-scheme: dark; }
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      color: var(--text);
+      background: var(--bg);
+      overflow-x: hidden;
+      line-height: 1.55;
+      min-height: 100vh;
+    }
+
+    #particleCanvas {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      opacity: 0.65;
+    }
+
+    .ambient-orb {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(90px);
+      z-index: 0;
+      pointer-events: none;
+      opacity: 0.28;
+      animation: orbDrift 14s ease-in-out infinite alternate;
+    }
+    .orb-1 { width: 420px; height: 420px; top: -100px; left: -80px; background: var(--accent); }
+    .orb-2 { width: 380px; height: 380px; bottom: -80px; right: -60px; background: var(--emerald); animation-delay: -6s; }
+    @keyframes orbDrift {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(45px, 35px) scale(1.12); }
+    }
+
+    .page-wrap {
+      position: relative;
+      z-index: 1;
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 18px 20px 64px;
+    }
+
+    /* Sticky Navbar */
+    .navbar {
+      position: sticky;
+      top: 14px;
+      z-index: 40;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding: 11px 16px;
+      border-radius: 16px;
+      background: var(--nav-bg);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      margin-bottom: 28px;
+    }
+
+    .nav-brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      text-decoration: none;
+      color: var(--text);
+    }
+
+    .cube-logo {
+      width: 34px;
+      height: 34px;
+      perspective: 200px;
+      display: grid;
+      place-items: center;
+    }
+
+    .cube-inner {
+      width: 24px;
+      height: 24px;
+      position: relative;
+      transform-style: preserve-3d;
+      animation: spinCube 8s linear infinite;
+    }
+
+    .cube-face {
+      position: absolute;
+      width: 24px;
+      height: 24px;
+      border-radius: 5px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      opacity: 0.85;
+    }
+    .cube-front  { transform: translateZ(12px); }
+    .cube-back   { transform: rotateY(180deg) translateZ(12px); }
+    .cube-right  { transform: rotateY(90deg) translateZ(12px); }
+    .cube-left   { transform: rotateY(-90deg) translateZ(12px); }
+    .cube-top    { transform: rotateX(90deg) translateZ(12px); }
+    .cube-bottom { transform: rotateX(-90deg) translateZ(12px); }
+
+    @keyframes spinCube {
+      0%   { transform: rotateX(0deg) rotateY(0deg); }
+      100% { transform: rotateX(360deg) rotateY(360deg); }
+    }
+
+    .nav-title { font-weight: 800; font-size: 0.98rem; letter-spacing: -0.015em; }
+    .nav-sub { font-size: 0.72rem; color: var(--muted); }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .btn, .select-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 8px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-solid);
+      color: var(--text);
+      font: inherit;
+      font-size: 0.82rem;
+      font-weight: 650;
+      text-decoration: none;
+      cursor: pointer;
+      transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .btn:hover, .select-pill:hover {
+      transform: translateY(-2px);
+      border-color: var(--border-glow);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #fff;
+      border-color: transparent;
+      box-shadow: 0 8px 22px -6px var(--accent);
+    }
+
+    :root[data-theme="sunset"] .btn-primary { color: #1a1106; }
+
+    /* Hero 3D Stage */
+    .hero {
+      display: grid;
+      grid-template-columns: minmax(0, 1.08fr) minmax(300px, 0.92fr);
+      gap: 32px;
+      align-items: center;
+      padding: 26px 0 54px;
+    }
+
+    .pill-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border-glow);
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--accent-2);
+      margin-bottom: 16px;
+    }
+
+    .pulse-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--emerald);
+      box-shadow: 0 0 12px var(--emerald);
+      animation: pulse 1.6s ease-in-out infinite;
+    }
+    @keyframes pulse { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(0.75); opacity: 0.45; } }
+
+    .hero-title {
+      margin: 0 0 14px;
+      font-size: clamp(2.15rem, 4.4vw, 3.6rem);
+      line-height: 1.06;
+      letter-spacing: -0.03em;
+      font-weight: 850;
+    }
+
+    .gradient-text {
+      background: linear-gradient(120deg, var(--accent), var(--accent-2), var(--emerald));
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .hero-desc {
+      margin: 0 0 24px;
+      color: var(--muted);
+      font-size: 1.02rem;
+      max-width: 540px;
+    }
+
+    .hero-cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 22px;
+    }
+
+    .hero-metrics {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+
+    .metric-chip {
+      padding: 10px 14px;
+      border-radius: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(8px);
+    }
+    .metric-num { font-weight: 800; font-size: 1.15rem; font-variant-numeric: tabular-nums; }
+    .metric-label { font-size: 0.72rem; color: var(--muted); }
+
+    /* Interactive 3D Floating Showcase */
+    .stage-3d {
+      perspective: 1100px;
+      display: grid;
+      place-items: center;
+      min-height: 360px;
+    }
+
+    .iso-deck {
+      position: relative;
+      width: 340px;
+      height: 330px;
+      transform-style: preserve-3d;
+      transform: rotateX(18deg) rotateY(-20deg);
+      transition: transform 0.25s ease-out;
+    }
+
+    .iso-layer {
+      position: absolute;
+      border-radius: 18px;
+      padding: 16px;
+      background: var(--surface);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--border-glow);
+      box-shadow: var(--shadow);
+      transform-style: preserve-3d;
+    }
+
+    .layer-back {
+      inset: 0;
+      transform: translateZ(-28px);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .layer-mid {
+      width: 220px;
+      top: -18px;
+      right: -28px;
+      transform: translateZ(38px);
+      animation: floatMid 4.6s ease-in-out infinite;
+    }
+
+    .layer-front {
+      width: 248px;
+      bottom: -14px;
+      left: -26px;
+      transform: translateZ(66px);
+      animation: floatFront 4.1s ease-in-out infinite;
+    }
+
+    @keyframes floatMid {
+      0%, 100% { transform: translateZ(38px) translateY(0); }
+      50% { transform: translateZ(52px) translateY(-10px); }
+    }
+    @keyframes floatFront {
+      0%, 100% { transform: translateZ(66px) translateY(0); }
+      50% { transform: translateZ(78px) translateY(-8px); }
+    }
+
+    .mini-title { font-size: 0.78rem; font-weight: 700; color: var(--accent-2); margin: 0 0 8px; }
+    .mini-bar {
+      height: 10px;
+      border-radius: 999px;
+      background: var(--bg-2);
+      overflow: hidden;
+    }
+    .mini-bar > span {
+      display: block;
+      height: 100%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, var(--accent), var(--emerald));
+      animation: barBreath 3s ease-in-out infinite alternate;
+    }
+    @keyframes barBreath { 0% { width: 58%; } 100% { width: 92%; } }
+
+    .mini-ring-wrap {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .mini-ring {
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      background: conic-gradient(var(--emerald) 0 265deg, var(--bg-2) 265deg 360deg);
+      display: grid;
+      place-items: center;
+      animation: slowSpin 10s linear infinite;
+    }
+    .mini-ring-inner {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: var(--surface-solid);
+      display: grid;
+      place-items: center;
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      font-weight: 700;
+      animation: slowSpinReverse 10s linear infinite;
+    }
+    @keyframes slowSpin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+    @keyframes slowSpinReverse { from { transform: rotate(360deg); } to { transform: rotate(0deg); } }
+
+    /* Sections */
+    .section {
+      margin-bottom: 54px;
+    }
+
+    .section-head {
+      margin-bottom: 22px;
+    }
+    .section-kicker {
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.09em;
+      color: var(--accent-2);
+    }
+    .section-title {
+      margin: 4px 0 6px;
+      font-size: clamp(1.45rem, 2.5vw, 2rem);
+      letter-spacing: -0.02em;
+    }
+    .section-sub {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.94rem;
+    }
+
+    /* 3D Tilt Feature Grid */
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+      perspective: 1000px;
+    }
+
+    .tilt-card {
+      position: relative;
+      padding: 20px;
+      border-radius: 18px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(12px);
+      transform-style: preserve-3d;
+      transition: transform 0.16s ease-out, border-color 0.2s ease, box-shadow 0.2s ease;
+      overflow: hidden;
+    }
+
+    .tilt-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(280px circle at var(--mx, 50%) var(--my, 50%), rgba(99, 102, 241, 0.18), transparent 60%);
+      opacity: 0;
+      transition: opacity 0.2s ease;
+      pointer-events: none;
+    }
+
+    .tilt-card:hover {
+      border-color: var(--border-glow);
+      box-shadow: var(--shadow);
+    }
+    .tilt-card:hover::before { opacity: 1; }
+
+    .tilt-inner {
+      transform: translateZ(20px);
+    }
+
+    .feature-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      font-size: 1.3rem;
+      background: rgba(99, 102, 241, 0.15);
+      border: 1px solid var(--border-glow);
+      margin-bottom: 12px;
+    }
+
+    .tilt-card h3 { margin: 0 0 6px; font-size: 1.02rem; }
+    .tilt-card p { margin: 0; font-size: 0.85rem; color: var(--muted); }
+
+    /* Interactive 3D Weekly Flip Deck */
+    .day-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .day-pill {
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      font: inherit;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .day-pill:hover { color: var(--text); border-color: var(--border-glow); }
+    .day-pill.is-active {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #fff;
+      border-color: transparent;
+    }
+
+    .flip-stage {
+      perspective: 1200px;
+    }
+
+    .flip-card {
+      padding: 24px;
+      border-radius: 20px;
+      background: var(--surface);
+      border: 1px solid var(--border-glow);
+      box-shadow: var(--shadow);
+      transform-style: preserve-3d;
+      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .flip-card.is-flipping {
+      transform: rotateY(18deg) scale(0.985);
+    }
+
+    .flip-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .slots-preview {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+    }
+
+    .slot-box {
+      padding: 14px;
+      border-radius: 13px;
+      background: var(--bg-2);
+      border: 1px solid var(--border);
+    }
+    .slot-time { font-family: var(--font-mono); font-size: 0.74rem; color: var(--accent-2); font-weight: 700; }
+    .slot-name { font-weight: 700; font-size: 0.92rem; margin: 4px 0; }
+    .slot-desc { font-size: 0.78rem; color: var(--muted); margin: 0; }
+
+    /* Animated Architecture Flow */
+    .arch-card {
+      padding: 22px;
+      border-radius: 20px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      overflow-x: auto;
+    }
+
+    .arch-svg { width: 100%; min-width: 720px; height: auto; display: block; }
+    .flow-line { stroke-dasharray: 8 8; animation: dashMove 1.4s linear infinite; }
+    @keyframes dashMove { from { stroke-dashoffset: 32; } to { stroke-dashoffset: 0; } }
+
+    /* Interactive Setup Wizard */
+    .wizard-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.1fr) minmax(280px, 0.9fr);
+      gap: 18px;
+    }
+
+    .panel {
+      padding: 22px;
+      border-radius: 18px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+    }
+
+    .step-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .step-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 11px 12px;
+      border-radius: 12px;
+      background: var(--bg-2);
+      border: 1px solid var(--border);
+      cursor: pointer;
+      transition: border-color 0.15s ease;
+    }
+    .step-item:hover { border-color: var(--border-glow); }
+    .step-item.is-done { opacity: 0.7; border-color: rgba(16, 185, 129, 0.4); }
+    .step-item input { accent-color: var(--emerald); width: 18px; height: 18px; margin-top: 2px; cursor: pointer; }
+    .step-item strong { display: block; font-size: 0.88rem; }
+    .step-item span { font-size: 0.78rem; color: var(--muted); }
+
+    .code-box {
+      margin: 12px 0;
+      padding: 14px;
+      border-radius: 12px;
+      background: #070b14;
+      color: #e2e8f0;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      overflow-x: auto;
+      border: 1px solid var(--border);
+    }
+
+    .reveal {
+      opacity: 0;
+      transform: translateY(24px);
+      transition: opacity 0.55s ease, transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .reveal.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .footer {
+      text-align: center;
+      padding-top: 24px;
+      border-top: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 0.82rem;
+    }
+
+    @media (max-width: 960px) {
+      .hero, .wizard-grid { grid-template-columns: 1fr; }
+      .features-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .stage-3d { min-height: 300px; }
+    }
+
+    @media (max-width: 640px) {
+      .features-grid { grid-template-columns: 1fr; }
+      .iso-deck { width: 280px; height: 290px; }
+      .layer-mid { right: -6px; width: 186px; }
+      .layer-front { left: -6px; width: 215px; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="particleCanvas" aria-hidden="true"></canvas>
+  <div class="ambient-orb orb-1" aria-hidden="true"></div>
+  <div class="ambient-orb orb-2" aria-hidden="true"></div>
+
+  <div class="page-wrap">
+    <!-- Navbar -->
+    <nav class="navbar">
+      <a href="#top" class="nav-brand">
+        <div class="cube-logo" aria-hidden="true">
+          <div class="cube-inner">
+            <span class="cube-face cube-front"></span>
+            <span class="cube-face cube-back"></span>
+            <span class="cube-face cube-right"></span>
+            <span class="cube-face cube-left"></span>
+            <span class="cube-face cube-top"></span>
+            <span class="cube-face cube-bottom"></span>
+          </div>
+        </div>
+        <div>
+          <div class="nav-title">ExamPrep Study Tracker</div>
+          <div class="nav-sub">Interactive 3D GUI README</div>
+        </div>
+      </a>
+
+      <div class="nav-actions">
+        <select id="themeSelect" class="select-pill" aria-label="Choose theme">
+          <option value="midnight">Theme: Midnight</option>
+          <option value="light">Theme: Daylight</option>
+          <option value="ocean">Theme: Ocean</option>
+          <option value="sunset">Theme: Warm Focus</option>
+        </select>
+        <a href="#schedule" class="btn">Timetable</a>
+        <a href="#sync" class="btn">Sync Flow</a>
+        <a href="#setup" class="btn">Setup</a>
+        <a href="index.html" class="btn btn-primary">Launch App &nearr;</a>
+      </div>
+    </nav>
+
+    <!-- 3D Hero Section -->
+    <header class="hero" id="top">
+      <div>
+        <div class="pill-badge">
+          <span class="pulse-dot"></span>
+          <span>v2 &bull; Real-Time Google Sheets &amp; 3D Interactive Docs</span>
+        </div>
+        <h1 class="hero-title">
+          Master <span class="gradient-text">SSC CGL, Banking</span> &amp; Railways in One Space
+        </h1>
+        <p class="hero-desc">
+          A zero-dependency, dark-and-light themed personal study tracker with an auto-rotating weekly timetable, per-task alarm reminders, Web Audio synthesizer, live analytics, and hidden real-time two-way Google Sheets sync.
+        </p>
+        <div class="hero-cta-row">
+          <a href="index.html" class="btn btn-primary">Open Study Tracker &rarr;</a>
+          <a href="#setup" class="btn">2-Minute Setup Guide</a>
+        </div>
+        <div class="hero-metrics">
+          <div class="metric-chip">
+            <div class="metric-num">7 Days</div>
+            <div class="metric-label">Unified Schedule</div>
+          </div>
+          <div class="metric-chip">
+            <div class="metric-num">4 Themes</div>
+            <div class="metric-label">Saved Locally</div>
+          </div>
+          <div class="metric-chip">
+            <div class="metric-num">0 Libs</div>
+            <div class="metric-label">Pure HTML/CSS/JS</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Interactive Mouse-Tilt 3D Isometric Deck -->
+      <div class="stage-3d" id="heroStage">
+        <div class="iso-deck" id="isoDeck">
+          <div class="iso-layer layer-back">
+            <p class="mini-title">DAILY COMMAND CENTER</p>
+            <div style="font-size:0.86rem;font-weight:700;">Tue &bull; Analytical Reasoning</div>
+            <div class="mini-bar"><span style="width:74%"></span></div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px;">
+              <div style="padding:10px;border-radius:10px;background:var(--bg-2);border:1px solid var(--border);">
+                <div style="font-size:0.68rem;color:var(--muted);">Streak</div>
+                <div style="font-weight:800;color:var(--emerald);">12 Days</div>
+              </div>
+              <div style="padding:10px;border-radius:10px;background:var(--bg-2);border:1px solid var(--border);">
+                <div style="font-size:0.68rem;color:var(--muted);">Focus Today</div>
+                <div style="font-weight:800;color:var(--accent-2);">95 min</div>
+              </div>
+            </div>
+            <div style="font-size:0.74rem;color:var(--muted);margin-top:auto;">
+              Move your mouse to tilt this 3D showcase
+            </div>
+          </div>
+
+          <div class="iso-layer layer-mid">
+            <p class="mini-title">BLOCK TIMER</p>
+            <div class="mini-ring-wrap">
+              <div class="mini-ring">
+                <div class="mini-ring-inner">25:00</div>
+              </div>
+              <div>
+                <div style="font-weight:700;font-size:0.84rem;">Current Affairs</div>
+                <div style="font-size:0.72rem;color:var(--emerald);">Auto-check ON</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="iso-layer layer-front">
+            <p class="mini-title" style="color:var(--amber);">TASK REMINDER &amp; SYNC</p>
+            <div style="font-size:0.82rem;font-weight:700;">&#x23F0; 07:30 — Vocab Sprint</div>
+            <div style="font-size:0.72rem;color:var(--muted);margin-top:4px;">
+              <span style="color:var(--emerald);font-weight:700;">&#x25CF; Synced</span> to Google Sheets &bull; Snooze 5m
+            </div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- 3D Tilt Features -->
+    <section class="section reveal" id="features">
+      <div class="section-head">
+        <span class="section-kicker">Core Capabilities</span>
+        <h2 class="section-title">Hover-Interactive 3D Feature Stack</h2>
+        <p class="section-sub">Every feature is engineered for daily exam discipline with zero external dependencies.</p>
+      </div>
+
+      <div class="features-grid">
+        <article class="tilt-card">
+          <div class="tilt-inner">
+            <div class="feature-icon">&#x1F4C5;</div>
+            <h3>Auto-Detect Timetable</h3>
+            <p>Loads today's exact schedule automatically with dropdown preview and Sunday weekly mock rotation (SSC CGL, Banking, Railways).</p>
+          </div>
+        </article>
+        <article class="tilt-card">
+          <div class="tilt-inner">
+            <div class="feature-icon">&#x1F514;</div>
+            <h3>To-Do Reminders &amp; Snooze</h3>
+            <p>Set alarm times on any schedule or custom task. Includes <code>With Alarm</code> filter, 5-minute Snooze, and Start Timer straight from the alert modal.</p>
+          </div>
+        </article>
+        <article class="tilt-card">
+          <div class="tilt-inner">
+            <div class="feature-icon">&#x23F1;</div>
+            <h3>Live Countdown Ring</h3>
+            <p>Accurate <code>Date.now()</code> SVG timer with presets (10/25/45/60m), -5/+5m tweaks, <code>Space</code> shortcut, and automatic focus logging.</p>
+          </div>
+        </article>
+        <article class="tilt-card">
+          <div class="tilt-inner">
+            <div class="feature-icon">&#x1F50A;</div>
+            <h3>Web Audio Alarm Synth</h3>
+            <p>Zero MP3 files. Pick between Gentle Chime, Classic Beep, and Double Bell with live volume slider and Browser Push Notifications.</p>
+          </div>
+        </article>
+        <article class="tilt-card">
+          <div class="tilt-inner">
+            <div class="feature-icon">&#x2601;</div>
+            <h3>Hidden Real-Time Sheet Sync</h3>
+            <p>Apps Script URL lives cleanly in <code>SHEET_CONFIG</code> inside <code>app.js</code> — no URL box shown on the website. Auto-syncs every edit in 1.5s.</p>
+          </div>
+        </article>
+        <article class="tilt-card">
+          <div class="tilt-inner">
+            <div class="feature-icon">&#x1F3A8;</div>
+            <h3>4 Themes &amp; Analytics</h3>
+            <p>Switch between Midnight, Daylight, Ocean, and Warm Focus. Track weekly completion bars, study streak, mistake notes &amp; CSV/JSON backups.</p>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- Interactive 3D Weekly Timetable Flip Deck -->
+    <section class="section reveal" id="schedule">
+      <div class="section-head">
+        <span class="section-kicker">Unified Curriculum</span>
+        <h2 class="section-title">Interactive Weekly Timetable Explorer</h2>
+        <p class="section-sub">Click any weekday to flip the 3D schedule card and preview its exact blocks.</p>
+      </div>
+
+      <div class="day-pills" id="dayPills"></div>
+      <div class="flip-stage">
+        <div class="flip-card" id="flipCard">
+          <div class="flip-head">
+            <div>
+              <h3 id="flipDayTitle" style="margin:0;font-size:1.3rem;">Monday</h3>
+              <p id="flipDaySub" style="margin:2px 0 0;color:var(--muted);font-size:0.84rem;">2 Hours Daily Unified Schedule</p>
+            </div>
+            <span id="flipTotalBadge" class="pill-badge" style="margin:0;">120 mins</span>
+          </div>
+          <div class="slots-preview" id="slotsPreview"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Animated Real-Time Sync Architecture -->
+    <section class="section reveal" id="sync">
+      <div class="section-head">
+        <span class="section-kicker">Cloud Architecture</span>
+        <h2 class="section-title">Animated Google Sheets v2 Live Sync Flow</h2>
+        <p class="section-sub">Automatic 1.5s debounced POST writes, offline retry queue, and two-way GET/JSONP reads.</p>
+      </div>
+
+      <div class="arch-card">
+        <svg class="arch-svg" viewBox="0 0 920 210" role="img" aria-label="Real-time Google Sheets sync architecture">
+          <defs>
+            <linearGradient id="lineGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#6366f1" />
+              <stop offset="50%" stop-color="#38bdf8" />
+              <stop offset="100%" stop-color="#10b981" />
+            </linearGradient>
+          </defs>
+
+          <!-- Flow lines -->
+          <path class="flow-line" d="M 205 100 L 315 100" fill="none" stroke="url(#lineGrad)" stroke-width="3" />
+          <path class="flow-line" d="M 525 82 L 665 62" fill="none" stroke="#10b981" stroke-width="3" />
+          <path class="flow-line" d="M 525 122 L 665 148" fill="none" stroke="#38bdf8" stroke-width="3" />
+          <path class="flow-line" d="M 315 130 L 205 130" fill="none" stroke="#f59e0b" stroke-width="2" opacity="0.8" />
+
+          <!-- Nodes -->
+          <g transform="translate(20, 48)">
+            <rect width="185" height="114" rx="16" fill="var(--bg-2)" stroke="#6366f1" stroke-width="1.8" />
+            <text x="92" y="42" text-anchor="middle" font-size="14" font-weight="700" fill="var(--text)">Study Tracker UI</text>
+            <text x="92" y="65" text-anchor="middle" font-size="11.5" fill="var(--muted)">index.html + app.js</text>
+            <text x="92" y="88" text-anchor="middle" font-size="11" fill="#a5b4fc">Offline Queue &bull; 1.5s</text>
+          </g>
+
+          <g transform="translate(315, 48)">
+            <rect width="210" height="114" rx="16" fill="var(--bg-2)" stroke="#38bdf8" stroke-width="1.8" />
+            <text x="105" y="42" text-anchor="middle" font-size="14" font-weight="700" fill="var(--text)">Apps Script v2</text>
+            <text x="105" y="65" text-anchor="middle" font-size="11.5" fill="var(--muted)">Code.gs (doPost + doGet)</text>
+            <text x="105" y="88" text-anchor="middle" font-size="11" fill="#7dd3fc">LockService &bull; CORS/JSONP</text>
+          </g>
+
+          <g transform="translate(665, 22)">
+            <rect width="230" height="72" rx="14" fill="var(--bg-2)" stroke="#10b981" stroke-width="1.8" />
+            <text x="115" y="32" text-anchor="middle" font-size="13.5" font-weight="700" fill="var(--text)">StudyLog Tab</text>
+            <text x="115" y="52" text-anchor="middle" font-size="11" fill="#6ee7b7">11 cols &bull; Upsert by Date</text>
+          </g>
+
+          <g transform="translate(665, 114)">
+            <rect width="230" height="72" rx="14" fill="var(--bg-2)" stroke="#f59e0b" stroke-width="1.8" />
+            <text x="115" y="32" text-anchor="middle" font-size="13.5" font-weight="700" fill="var(--text)">Dashboard Tab</text>
+            <text x="115" y="52" text-anchor="middle" font-size="11" fill="#fcd34d">Auto Formulas &amp; Focus Hrs</text>
+          </g>
+
+          <!-- Edge Labels -->
+          <text x="260" y="90" text-anchor="middle" font-size="10.5" fill="var(--muted)">POST JSON</text>
+          <text x="260" y="148" text-anchor="middle" font-size="10.5" fill="#fcd34d">GET Pull</text>
+        </svg>
+      </div>
+    </section>
+
+    <!-- Interactive Setup Checklist -->
+    <section class="section reveal" id="setup">
+      <div class="section-head">
+        <span class="section-kicker">Interactive Setup</span>
+        <h2 class="section-title">2-Minute Google Sheets Connection Wizard</h2>
+        <p class="section-sub">Check off each step as you deploy — progress is saved in your browser.</p>
+      </div>
+
+      <div class="wizard-grid">
+        <div class="panel">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+            <strong>Deployment Checklist</strong>
+            <span id="wizardProgress" style="font-size:0.8rem;color:var(--emerald);font-weight:700;">0 / 5 done</span>
+          </div>
+          <div class="step-list" id="wizardSteps"></div>
+        </div>
+
+        <div class="panel">
+          <strong>Hidden Code Config (<code>app.js</code> lines 9–12)</strong>
+          <p style="font-size:0.8rem;color:var(--muted);margin:6px 0 0;">
+            Paste your deployed URLs here so no Apps Script URL input box appears on the website.
+          </p>
+          <pre class="code-box" id="configSnippet">const SHEET_CONFIG = {
+  scriptUrl: "https://script.google.com/macros/s/YOUR_ID/exec",
+  sheetUrl:  "https://docs.google.com/spreadsheets/d/YOUR_SHEET/edit",
+};</pre>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-primary" id="copyConfigBtn">Copy Config Snippet</button>
+            <a href="index.html" class="btn">Launch App &nearr;</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="footer">
+      Unified Exam Study Tracker &bull; SSC CGL, Banking &amp; Railways &bull; Built with pure HTML, CSS &amp; Vanilla JavaScript.
+    </footer>
+  </div>
+
+  <script>
+    (() => {
+      "use strict";
+
+      /* Theme Sync (matches index.html localStorage key) */
+      const THEME_KEY = "examTracker_theme_v1";
+      const META_COLORS = { midnight: "#070b14", light: "#f1f5f9", ocean: "#041118", sunset: "#130e0b" };
+      const themeSelect = document.getElementById("themeSelect");
+
+      function applyTheme(name) {
+        const valid = META_COLORS[name] ? name : "midnight";
+        if (valid === "midnight") document.documentElement.removeAttribute("data-theme");
+        else document.documentElement.setAttribute("data-theme", valid);
+        const meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.setAttribute("content", META_COLORS[valid]);
+        themeSelect.value = valid;
+        try { localStorage.setItem(THEME_KEY, valid); } catch {}
+      }
+      applyTheme((() => { try { return localStorage.getItem(THEME_KEY) || "midnight"; } catch { return "midnight"; } })());
+      themeSelect.addEventListener("change", (e) => applyTheme(e.target.value));
+
+      /* Mouse-Interactive 3D Hero Stage */
+      const heroStage = document.getElementById("heroStage");
+      const isoDeck = document.getElementById("isoDeck");
+      heroStage.addEventListener("pointermove", (e) => {
+        const rect = heroStage.getBoundingClientRect();
+        const x = (e.clientX - rect.left) / rect.width - 0.5;
+        const y = (e.clientY - rect.top) / rect.height - 0.5;
+        isoDeck.style.transform = `rotateX(${18 - y * 22}deg) rotateY(${-20 + x * 28}deg)`;
+      });
+      heroStage.addEventListener("pointerleave", () => {
+        isoDeck.style.transform = "rotateX(18deg) rotateY(-20deg)";
+      });
+
+      /* 3D Tilt Feature Cards */
+      document.querySelectorAll(".tilt-card").forEach((card) => {
+        card.addEventListener("pointermove", (e) => {
+          const r = card.getBoundingClientRect();
+          const px = (e.clientX - r.left) / r.width;
+          const py = (e.clientY - r.top) / r.height;
+          card.style.setProperty("--mx", `${px * 100}%`);
+          card.style.setProperty("--my", `${py * 100}%`);
+          card.style.transform = `rotateX(${(0.5 - py) * 14}deg) rotateY(${(px - 0.5) * 16}deg) translateY(-4px)`;
+        });
+        card.addEventListener("pointerleave", () => {
+          card.style.transform = "rotateX(0deg) rotateY(0deg) translateY(0)";
+        });
+      });
+
+      /* Interactive 3D Weekly Timetable Flip Deck */
+      const TIMETABLE = {
+        Monday: { total: "120 mins (2h)", core: "Arithmetic Quant", coreDesc: "Percentage, Ratio, Profit & Loss, SI/CI, Time & Work", alt: "Speed Math + English Vocab" },
+        Tuesday: { total: "120 mins (2h)", core: "Analytical Reasoning", coreDesc: "Syllogisms, Inequalities, Blood Relations, Coding-Decoding", alt: "Speed Math + Science One-Liners" },
+        Wednesday: { total: "120 mins (2h)", core: "English Language", coreDesc: "Reading Comprehension, Cloze Test, Error Spotting", alt: "Speed Math + English Vocab" },
+        Thursday: { total: "120 mins (2h)", core: "DI & Advanced Math", coreDesc: "30m Banking DI + 30m SSC Geometry/Trig/Algebra", alt: "Speed Math + Science One-Liners" },
+        Friday: { total: "120 mins (2h)", core: "Puzzles & Seating", coreDesc: "Banking-level floor, box, linear, circular puzzles", alt: "Speed Math + English Vocab" },
+        Saturday: { total: "120 mins (2h)", core: "General Science & GK", coreDesc: "NCERT Science + Polity, History, Static GK", alt: "Speed Math + Science One-Liners" },
+        Sunday: {
+          total: "360 mins (6h Power)",
+          sunday: true,
+          blocks: [
+            ["Block 1 • 120m", "Full-Length Mock & Analysis", "Rotates weekly: SSC CGL → Banking → Railways"],
+            ["Block 2 • 120m", "Exam Differentiators", "45m SSC Adv. Math + 45m Bank Mains Puzzles/DI + 30m Railway Science"],
+            ["Block 3 • 120m", "Weekly Consolidation", "60m Weekly CA quiz + 60m mistake notebook re-solving"],
+          ],
+        },
+      };
+
+      const dayPills = document.getElementById("dayPills");
+      const flipCard = document.getElementById("flipCard");
+      const flipDayTitle = document.getElementById("flipDayTitle");
+      const flipDaySub = document.getElementById("flipDaySub");
+      const flipTotalBadge = document.getElementById("flipTotalBadge");
+      const slotsPreview = document.getElementById("slotsPreview");
+
+      function renderDay(day) {
+        document.querySelectorAll(".day-pill").forEach((b) => b.classList.toggle("is-active", b.dataset.day === day));
+        flipCard.classList.add("is-flipping");
+        setTimeout(() => {
+          const info = TIMETABLE[day];
+          flipDayTitle.textContent = day;
+          flipDaySub.textContent = info.sunday ? "6-Hour Power Schedule" : "2 Hours Daily Unified Schedule";
+          flipTotalBadge.textContent = info.total;
+          slotsPreview.innerHTML = "";
+          const blocks = info.sunday
+            ? info.blocks
+            : [
+                ["0:00 – 0:25 • 25m", "Current Affairs & GK", "National news, schemes, banking/economy"],
+                ["0:25 – 1:25 • 60m", info.core, info.coreDesc],
+                ["1:25 – 1:50 • 25m", info.alt, "10m calculation drills + 15m alternating revision"],
+                ["1:50 – 2:00 • 10m", "Sectional Mini-Quiz", "Timed rapid practice quiz"],
+              ];
+          blocks.forEach(([time, name, desc]) => {
+            const box = document.createElement("div");
+            box.className = "slot-box";
+            const t = document.createElement("div"); t.className = "slot-time"; t.textContent = time;
+            const n = document.createElement("div"); n.className = "slot-name"; n.textContent = name;
+            const d = document.createElement("p"); d.className = "slot-desc"; d.textContent = desc;
+            box.append(t, n, d);
+            slotsPreview.appendChild(box);
+          });
+          flipCard.classList.remove("is-flipping");
+        }, 160);
+      }
+
+      Object.keys(TIMETABLE).forEach((day) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "day-pill";
+        btn.dataset.day = day;
+        btn.textContent = day.slice(0, 3);
+        btn.addEventListener("click", () => renderDay(day));
+        dayPills.appendChild(btn);
+      });
+      renderDay(["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"][new Date().getDay()]);
+
+      /* Setup Wizard Checklist */
+      const STEPS = [
+        ["Create Google Sheet", "Make a new spreadsheet for your study tracker."],
+        ["Paste Code.gs v2", "Open Extensions → Apps Script and paste the exact Code.gs file."],
+        ["Deploy as Web App", "Deploy → New deployment → Web app → Execute as Me → Access: Anyone."],
+        ["Add URL in app.js", "Paste the /exec URL inside SHEET_CONFIG in app.js (stays hidden on site)."],
+        ["Open index.html", "Refresh your tracker — live auto-sync and Open Sheet ↗ turn on!"],
+      ];
+      const WIZ_KEY = "examReadme_wizard_v1";
+      let doneSteps = [];
+      try { doneSteps = JSON.parse(localStorage.getItem(WIZ_KEY) || "[]"); } catch { doneSteps = []; }
+      const wizardSteps = document.getElementById("wizardSteps");
+      const wizardProgress = document.getElementById("wizardProgress");
+
+      function renderWizard() {
+        wizardSteps.innerHTML = "";
+        STEPS.forEach(([title, desc], idx) => {
+          const checked = doneSteps.includes(idx);
+          const label = document.createElement("label");
+          label.className = `step-item ${checked ? "is-done" : ""}`;
+          const cb = document.createElement("input");
+          cb.type = "checkbox";
+          cb.checked = checked;
+          cb.addEventListener("change", () => {
+            if (cb.checked && !doneSteps.includes(idx)) doneSteps.push(idx);
+            if (!cb.checked) doneSteps = doneSteps.filter((x) => x !== idx);
+            try { localStorage.setItem(WIZ_KEY, JSON.stringify(doneSteps)); } catch {}
+            renderWizard();
+          });
+          const textWrap = document.createElement("div");
+          const s = document.createElement("strong"); s.textContent = `${idx + 1}. ${title}`;
+          const sp = document.createElement("span"); sp.textContent = desc;
+          textWrap.append(s, sp);
+          label.append(cb, textWrap);
+          wizardSteps.appendChild(label);
+        });
+        wizardProgress.textContent = `${doneSteps.length} / ${STEPS.length} done`;
+      }
+      renderWizard();
+
+      /* Copy Config Button */
+      const copyBtn = document.getElementById("copyConfigBtn");
+      copyBtn.addEventListener("click", async () => {
+        const text = document.getElementById("configSnippet").textContent;
+        try { await navigator.clipboard.writeText(text); } catch {}
+        const prev = copyBtn.textContent;
+        copyBtn.textContent = "Copied!";
+        setTimeout(() => { copyBtn.textContent = prev; }, 1600);
+      });
+
+      /* Scroll Reveal */
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach((en) => { if (en.isIntersecting) en.target.classList.add("is-visible"); });
+      }, { threshold: 0.14 });
+      document.querySelectorAll(".reveal").forEach((el) => observer.observe(el));
+
+      /* Lightweight Ambient 3D Particle Canvas */
+      const canvas = document.getElementById("particleCanvas");
+      const ctx = canvas.getContext("2d");
+      let w = 0, h = 0;
+      const dots = Array.from({ length: 42 }, () => ({
+        x: Math.random(),
+        y: Math.random(),
+        r: Math.random() * 1.9 + 0.7,
+        vx: (Math.random() - 0.5) * 0.00035,
+        vy: (Math.random() - 0.5) * 0.00035,
+      }));
+      function resize() { w = canvas.width = window.innerWidth; h = canvas.height = window.innerHeight; }
+      resize();
+      window.addEventListener("resize", resize);
+      function animate() {
+        ctx.clearRect(0, 0, w, h);
+        const dotColor = getComputedStyle(document.documentElement).getPropertyValue("--accent-2").trim() || "#38bdf8";
+        ctx.fillStyle = dotColor;
+        dots.forEach((d) => {
+          d.x += d.vx; d.y += d.vy;
+          if (d.x < 0 || d.x > 1) d.vx *= -1;
+          if (d.y < 0 || d.y > 1) d.vy *= -1;
+          ctx.globalAlpha = 0.25 + (d.r / 3);
+          ctx.beginPath();
+          ctx.arc(d.x * w, d.y * h, d.r, 0, Math.PI * 2);
+          ctx.fill();
+        });
+        ctx.globalAlpha = 1;
+        requestAnimationFrame(animate);
+      }
+      animate();
+    })();
+  </script>
+</body>
+</html>

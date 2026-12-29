@@ -1,0 +1,143 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 420" width="1200" height="420" role="img" aria-label="Unified Exam Study Tracker 3D Animated Banner">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#070b14" />
+      <stop offset="50%" stop-color="#0f172a" />
+      <stop offset="100%" stop-color="#0b1526" />
+    </linearGradient>
+    <radialGradient id="glowIndigo" cx="25%" cy="25%" r="55%">
+      <stop offset="0%" stop-color="#6366f1" stop-opacity="0.45" />
+      <stop offset="100%" stop-color="#6366f1" stop-opacity="0" />
+    </radialGradient>
+    <radialGradient id="glowEmerald" cx="80%" cy="65%" r="50%">
+      <stop offset="0%" stop-color="#10b981" stop-opacity="0.32" />
+      <stop offset="100%" stop-color="#10b981" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="accentLine" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#6366f1" />
+      <stop offset="50%" stop-color="#38bdf8" />
+      <stop offset="100%" stop-color="#10b981" />
+    </linearGradient>
+    <linearGradient id="cardGlass" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1e293b" stop-opacity="0.95" />
+      <stop offset="100%" stop-color="#0f172a" stop-opacity="0.92" />
+    </linearGradient>
+    <filter id="softGlow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="4" result="blur" />
+      <feMerge>
+        <feMergeNode in="blur" />
+        <feMergeNode in="SourceGraphic" />
+      </feMerge>
+    </filter>
+    <style>
+      .float-slow { animation: floatY 5.5s ease-in-out infinite; }
+      .float-mid { animation: floatY 4.2s ease-in-out infinite reverse; }
+      .float-fast { animation: floatY 3.6s ease-in-out 0.6s infinite; }
+      .spin-ring { transform-origin: 965px 195px; animation: spin 16s linear infinite; }
+      .dash-flow { stroke-dasharray: 8 8; animation: flow 1.8s linear infinite; }
+      .pulse-dot { animation: pulse 2s ease-in-out infinite; }
+      @keyframes floatY {
+        0%, 100% { transform: translateY(0px); }
+        50% { transform: translateY(-10px); }
+      }
+      @keyframes spin {
+        from { transform: rotate(0deg); }
+        to { transform: rotate(360deg); }
+      }
+      @keyframes flow {
+        from { stroke-dashoffset: 32; }
+        to { stroke-dashoffset: 0; }
+      }
+      @keyframes pulse {
+        0%, 100% { opacity: 1; }
+        50% { opacity: 0.4; }
+      }
+    </style>
+  </defs>
+
+  <!-- Background -->
+  <rect width="1200" height="420" rx="22" fill="url(#bgGrad)" />
+  <rect width="1200" height="420" rx="22" fill="url(#glowIndigo)" />
+  <rect width="1200" height="420" rx="22" fill="url(#glowEmerald)" />
+
+  <!-- Subtle perspective grid -->
+  <g stroke="#334155" stroke-opacity="0.22" stroke-width="1">
+    <line x1="0" y1="330" x2="1200" y2="330" />
+    <line x1="0" y1="360" x2="1200" y2="360" />
+    <line x1="0" y1="395" x2="1200" y2="395" />
+    <line x1="200" y1="330" x2="80" y2="420" />
+    <line x1="400" y1="330" x2="340" y2="420" />
+    <line x1="600" y1="330" x2="600" y2="420" />
+    <line x1="800" y1="330" x2="860" y2="420" />
+    <line x1="1000" y1="330" x2="1120" y2="420" />
+  </g>
+
+  <!-- Left Hero Typography -->
+  <g transform="translate(64, 92)">
+    <rect x="0" y="0" width="236" height="32" rx="16" fill="#1e293b" stroke="#6366f1" stroke-opacity="0.6" />
+    <circle class="pulse-dot" cx="18" cy="16" r="5" fill="#10b981" />
+    <text x="32" y="21" font-family="Segoe UI, system-ui, sans-serif" font-size="13" font-weight="600" fill="#a5b4fc">v2 REAL-TIME SHEETS SYNC</text>
+
+    <text x="0" y="88" font-family="Segoe UI, system-ui, sans-serif" font-size="46" font-weight="800" fill="#f8fafc" letter-spacing="-1">
+      ExamPrep
+    </text>
+    <text x="0" y="138" font-family="Segoe UI, system-ui, sans-serif" font-size="46" font-weight="800" fill="url(#accentLine)" letter-spacing="-1">
+      Study Tracker
+    </text>
+    <text x="0" y="176" font-family="Segoe UI, system-ui, sans-serif" font-size="17" fill="#94a3b8">
+      SSC CGL &#x2022; Banking &#x2022; Railways — Unified Daily Command Center
+    </text>
+
+    <!-- Feature chips -->
+    <g transform="translate(0, 206)" font-family="Segoe UI, system-ui, sans-serif" font-size="13" font-weight="600">
+      <rect x="0" y="0" width="128" height="32" rx="8" fill="#1e293b" stroke="#334155" />
+      <text x="64" y="21" text-anchor="middle" fill="#e2e8f0">4 Color Themes</text>
+
+      <rect x="140" y="0" width="136" height="32" rx="8" fill="#1e293b" stroke="#334155" />
+      <text x="208" y="21" text-anchor="middle" fill="#fcd34d">Task Reminders</text>
+
+      <rect x="288" y="0" width="128" height="32" rx="8" fill="#1e293b" stroke="#334155" />
+      <text x="352" y="21" text-anchor="middle" fill="#6ee7b7">Live Sheet Sync</text>
+    </g>
+  </g>
+
+  <!-- Right Isometric 3D Floating Dashboard Stack -->
+  <!-- Connecting animated data line -->
+  <path class="dash-flow" d="M 730 225 C 800 225, 830 195, 895 195" fill="none" stroke="url(#accentLine)" stroke-width="2.5" opacity="0.8" />
+  <path class="dash-flow" d="M 760 300 C 820 300, 860 285, 910 275" fill="none" stroke="#10b981" stroke-width="2" opacity="0.7" />
+
+  <!-- Back 3D card: Weekly Schedule -->
+  <g class="float-slow" transform="translate(650, 74) skewY(-6)">
+    <rect x="0" y="0" width="230" height="165" rx="16" fill="url(#cardGlass)" stroke="#6366f1" stroke-opacity="0.55" stroke-width="1.5" />
+    <text x="20" y="30" font-family="Segoe UI, system-ui, sans-serif" font-size="13" font-weight="700" fill="#a5b4fc">Weekly Schedule</text>
+    <rect x="20" y="48" width="190" height="22" rx="6" fill="#0f172a" />
+    <rect x="26" y="54" width="70" height="10" rx="5" fill="#38bdf8" />
+    <rect x="20" y="79" width="190" height="22" rx="6" fill="#0f172a" />
+    <rect x="26" y="85" width="132" height="10" rx="5" fill="#6366f1" />
+    <rect x="20" y="110" width="190" height="22" rx="6" fill="#0f172a" />
+    <rect x="26" y="116" width="102" height="10" rx="5" fill="#f59e0b" />
+    <rect x="20" y="140" width="120" height="12" rx="6" fill="#10b981" opacity="0.85" />
+  </g>
+
+  <!-- Right 3D card: Countdown Ring -->
+  <g class="float-mid">
+    <g transform="translate(865, 95) skewY(6)">
+      <rect x="0" y="0" width="200" height="196" rx="18" fill="url(#cardGlass)" stroke="#10b981" stroke-opacity="0.55" stroke-width="1.5" />
+      <text x="100" y="30" text-anchor="middle" font-family="Segoe UI, system-ui, sans-serif" font-size="13" font-weight="700" fill="#6ee7b7">Focus Timer</text>
+    </g>
+    <circle cx="965" cy="195" r="52" fill="none" stroke="#1e293b" stroke-width="10" />
+    <circle class="spin-ring" cx="965" cy="195" r="52" fill="none" stroke="url(#accentLine)" stroke-width="10" stroke-linecap="round" stroke-dasharray="220 110" filter="url(#softGlow)" />
+    <text x="965" y="201" text-anchor="middle" font-family="Consolas, monospace" font-size="22" font-weight="700" fill="#f8fafc">25:00</text>
+  </g>
+
+  <!-- Bottom Floating Chip: Live Sync Status -->
+  <g class="float-fast" transform="translate(680, 266) skewY(-3)">
+    <rect x="0" y="0" width="250" height="72" rx="14" fill="url(#cardGlass)" stroke="#38bdf8" stroke-opacity="0.6" stroke-width="1.5" />
+    <circle class="pulse-dot" cx="26" cy="36" r="8" fill="#10b981" filter="url(#softGlow)" />
+    <text x="46" y="32" font-family="Segoe UI, system-ui, sans-serif" font-size="13" font-weight="700" fill="#f8fafc">Google Sheets Live Sync</text>
+    <text x="46" y="51" font-family="Segoe UI, system-ui, sans-serif" font-size="11.5" fill="#7dd3fc">Auto-sync &#x2022; Alarm &#x2022; Offline Queue</text>
+  </g>
+
+  <!-- Subtle outer frame -->
+  <rect x="1" y="1" width="1198" height="418" rx="22" fill="none" stroke="#94a3b8" stroke-opacity="0.18" stroke-width="1.5" />
+</svg>
