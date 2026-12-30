@@ -3,21 +3,25 @@
 <img src="assets/readme-hero.svg" alt="Job Prep — Exam Preparation Workspace" width="100%" />
 
 <h1>Job Prep — Exam Preparation Workspace</h1>
-<p><strong>SSC CGL &bull; Banking &bull; Railways</strong> — A modern, midnight-glassmorphism exam preparation &amp; productivity platform built with pure HTML5, CSS3, Vanilla JavaScript, LocalStorage, Google Sheets sync (<code>Code.gs</code> v6), and offline PWA support.</p>
+<p><strong>SSC CGL &bull; Banking &bull; Railways</strong> — A modern, midnight-glassmorphism exam preparation &amp; productivity platform built with pure HTML5, CSS3, Vanilla JavaScript, LocalStorage, automated Google Sheets sync (<code>Code.gs</code> v7), and offline PWA support.</p>
 
 <p>
-  <a href="index.html"><strong>Launch App &rarr;</strong></a>
+  <a href="https://dilipk2026.github.io/Job-Prep/"><strong>🌐 Open Live App &rarr;</strong></a>
   &nbsp;&bull;&nbsp;
-  <a href="readme-gui.html"><strong>Interactive 3D GUI Guide &rarr;</strong></a>
+  <a href="https://dilipk2026.github.io/Job-Prep/readme-gui.html"><strong>Interactive 3D GUI Guide &rarr;</strong></a>
+  &nbsp;&bull;&nbsp;
+  <a href="index.html"><strong>Local Entry &rarr;</strong></a>
 </p>
 
 <p>
-  <img src="https://img.shields.io/badge/Release-Production%20Ready%20(v18)-10b981?style=for-the-badge" alt="Production Ready v18" />
+  <a href="https://dilipk2026.github.io/Job-Prep/"><img src="https://img.shields.io/badge/Live-GitHub%20Pages-10b981?style=for-the-badge" alt="Live on GitHub Pages" /></a>
+  <img src="https://img.shields.io/badge/Release-v19-06b6d4?style=for-the-badge" alt="Release v19" />
   <img src="https://img.shields.io/badge/Stack-HTML5%20%7C%20CSS3%20%7C%20Vanilla%20JS-22d3ee?style=for-the-badge" alt="Tech Stack" />
   <img src="https://img.shields.io/badge/Sync-Google%20Sheets%20v7-8b5cf6?style=for-the-badge" alt="Google Sheets Sync v7" />
-  <img src="https://img.shields.io/badge/Deploy-GitHub%20Pages-6366f1?style=for-the-badge" alt="GitHub Pages" />
   <img src="https://img.shields.io/badge/Frameworks-Zero-0ea5e9?style=for-the-badge" alt="Zero Frameworks" />
 </p>
+
+<p><strong>Live URL:</strong> <a href="https://dilipk2026.github.io/Job-Prep/">https://dilipk2026.github.io/Job-Prep/</a></p>
 
 </div>
 
@@ -28,7 +32,7 @@
 - **Midnight Glassmorphism UI** — Deep `#080B18` atmospheric canvas with purple, violet, blue & cyan gradients, frosted blur cards (with Safari `-webkit-backdrop-filter` and `@supports` fallback), cursor-tracking glass spotlight, and 4 themes (`Midnight`, `Ocean`, `Sunset`, `Daylight`) plus optional **Auto Day/Night Theme**.
 - **Zero Frameworks & Zero Build Step** — Uses a shared `window.JobPrep` namespace so it works identically on **GitHub Pages**, `localhost`, and direct `file://` URLs (~462 KB total uncompressed across HTML, 19 CSS files, and 36 JS files).
 - **100% Local, Explainable Study Intelligence** — Rule-based **Exam Readiness Score (0–100)**, **Smart Insights**, **Recommendations**, **Personalised Daily Planner**, **Consistency Intelligence**, and **Weak-Topic Detection** computed strictly from your own data (zero external AI calls, zero fabricated metrics).
-- **Cloud Sync & Offline PWA** — Debounced two-way **Google Sheets (`Code.gs` v6)** sync with conflict guard, offline retry queue, `manifest.json`, and Service Worker (`sw.js` `job-prep-v18`) with in-app update toast.
+- **Cloud Sync & Offline PWA** — Automated daily **6:00 AM IST** Current Affairs RSS fetching (6 official PIB/RBI/AIR feeds, 20-col `CurrentAffairs` tab), debounced two-way **Google Sheets (`Code.gs` v7)** sync with `SyncLogs` audit trail, startup hydration (`?action=all`), conflict guard, offline retry queue, `manifest.json`, and Service Worker (`sw.js` `job-prep-v19`) with in-app update toast.
 
 ---
 
@@ -58,8 +62,8 @@
 Job-Prep/
 ├── index.html                        # Production 13-section glassmorphism app (+ SEO / Open Graph meta)
 ├── manifest.json                     # PWA install manifest (#080b18 theme & relative paths)
-├── sw.js                             # Offline Service Worker (job-prep-v18, 62 cached shell assets)
-├── Code.gs                           # Google Apps Script v6 backend (optional SHARED_SECRET + 6 AM trigger)
+├── sw.js                             # Offline Service Worker (job-prep-v19, 62 cached shell assets)
+├── Code.gs                           # Google Apps Script v7 backend (6 AM IST trigger, 7 tabs, optional SHARED_SECRET)
 ├── robots.txt                        # Crawler configuration
 ├── .nojekyll                         # Disables Jekyll processing on GitHub Pages
 ├── readme-gui.html                   # Interactive 3D GUI walkthrough
@@ -81,7 +85,7 @@ Job-Prep/
 │       ├── mock-tests.css / current-affairs.css / revision.css
 │       └── analytics.css / resources.css / intelligence.css
 ├── integrations/
-│   └── google-sheets.js              # Code.gs v6 client (CORS GET/POST + JSONP fallback)
+│   └── google-sheets.js              # Code.gs v7 client (CORS GET/POST + JSONP fallback)
 ├── js/
 │   ├── app.js / navigation.js / storage.js / notifications.js / sync.js / components.js
 │   ├── utils/
@@ -103,7 +107,7 @@ Job-Prep/
 
 ## Architecture & Data Compatibility
 
-- **Real-Time Sync Flow:** `index.html` + `js/sync.js` → debounced `POST` (`no-cors`, `{ entries }` batch for study days, typed payloads for mocks/CA/magazines/`appstate`) → `Code.gs` v6 (`Dashboard`, `StudyLog`, `MockScores`, `CurrentAffairs`, `Magazines`, `AppState`). Read calls use `GET` CORS with automatic JSONP fallback.
+- **Real-Time Sync Flow:** `index.html` + `js/sync.js` → debounced `POST` (`no-cors`, `{ entries }` batch for study days, typed payloads for mocks/CA/magazines/`appstate`) → `Code.gs` v7 (`Dashboard`, `StudyLog`, `MockScores`, `CurrentAffairs`, `Magazines`, `AppState`, `SyncLogs`). Read calls use `GET` CORS (`?action=all | ca | ca_feed | mocks | mags | appstate | get`) with automatic JSONP fallback.
 - **Exam Readiness Formula:** Weighted sum across `Mock Performance (30%)`, `Subject Coverage (20%)`, `Revision Completion (20%)`, `Study Consistency (15%)`, and `Accuracy Improvement (15%)`. Requires at least 2 active signals before showing a composite score; otherwise displays `"Not enough data"`. *(Indicative tracking metric, not a prediction of exam results.)*
 - **Preserved `localStorage` Keys:** All original `examTracker_*` keys are preserved verbatim with non-destructive schema migration (`examTracker_schemaVersion_v7`) and additive keys for newer features (`v8`–`v11`).
 
@@ -155,6 +159,6 @@ Job-Prep/
 
 ## Verification & Local Notes
 
-- **Verified locally:** 411 unique HTML IDs (0 duplicates), 0 unmatched `getElementById` bindings, 36 JS files with balanced delimiters, 59/59 HTML relative refs valid, 62/62 `sw.js` assets valid, valid `manifest.json`, and 0 external AI/tracking references.
+- **Verified locally:** 418 unique HTML IDs (0 duplicates), 0 unmatched `getElementById` bindings, 36 JS files + `Code.gs` v7 with balanced delimiters, 59/59 HTML relative refs valid, 62/62 `sw.js` assets valid, valid `manifest.json`, and 0 external AI/tracking references.
 - **Automated CI:** [`.github/workflows/qa.yml`](.github/workflows/qa.yml) and [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml) run full `node --check` validation on every push to `main`.
 - **Browser Note:** Push notifications, Service Worker registration, and PWA installation require `https://` (GitHub Pages) or `http://localhost`. On `file://`, Web Audio alarms and on-screen modals continue to work.
