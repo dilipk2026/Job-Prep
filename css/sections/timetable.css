@@ -1,0 +1,86 @@
+/**
+ * css/sections/timetable.css — Weekly Calendar & Daily Session Editor
+ */
+
+.day-strip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+  margin-bottom: 18px;
+}
+
+.day-pill {
+  flex: 1;
+  min-width: 96px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 10px 12px;
+  border-radius: var(--r-md);
+  border: 1px solid var(--border-glass);
+  background: var(--bg-surface);
+  color: var(--text-secondary);
+  transition: all var(--t-fast) var(--ease);
+}
+
+.day-pill:hover {
+  border-color: var(--border-glow);
+  color: var(--text-primary);
+}
+
+.day-pill.is-active {
+  background: linear-gradient(135deg, rgba(139, 92, 246, 0.28), rgba(34, 211, 238, 0.16));
+  border-color: rgba(139, 92, 246, 0.55);
+  color: var(--text-primary);
+  box-shadow: 0 8px 24px -10px rgba(124, 58, 237, 0.5);
+}
+
+.day-pill-name {
+  font-size: 0.82rem;
+  font-weight: 650;
+}
+
+.day-pill-date {
+  font-size: 0.7rem;
+  color: var(--text-muted);
+}
+
+.timetable-week-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 14px;
+}
+
+.week-day-col {
+  padding: 14px;
+  border-radius: var(--r-md);
+  border: 1px solid var(--border-glass);
+  background: rgba(148, 163, 184, 0.04);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.week-day-col.is-today {
+  border-color: rgba(34, 211, 238, 0.48);
+  background: rgba(34, 211, 238, 0.06);
+}
+
+.week-slot-chip {
+  padding: 8px 10px;
+  border-radius: var(--r-xs);
+  border-left: 3px solid var(--accent-violet);
+  background: rgba(148, 163, 184, 0.06);
+  font-size: 0.77rem;
+}
+
+.week-slot-chip[data-cat="Current Affairs"] { border-left-color: #22d3ee; }
+.week-slot-chip[data-cat="Core Subject"]    { border-left-color: #8b5cf6; }
+.week-slot-chip[data-cat="Mock Test"]       { border-left-color: #f59e0b; }
+.week-slot-chip[data-cat="Mini-Quiz"]       { border-left-color: #10b981; }
+.week-slot-chip[data-cat="Differentiators"] { border-left-color: #a855f7; }
+.week-slot-chip[data-cat="Consolidation"]   { border-left-color: #10b981; }
+.week-slot-chip[data-cat="Custom"]          { border-left-color: #3b82f6; }

@@ -1,13 +1,13 @@
 {
-  "name": "Unified Exam Study Tracker — SSC CGL, Banking & Railways",
-  "short_name": "ExamPrep Tracker",
-  "description": "Personal study tracker with unified weekly timetable, task reminders, Pomodoro timer, mock score tracker, daily current affairs feed, spaced-repetition queue, weak-area heatmap, and real-time Google Sheets sync.",
+  "name": "Job Prep — Exam Preparation Workspace",
+  "short_name": "Job Prep",
+  "description": "Premium exam preparation & productivity workspace with timetable, tasks, Focus Studio, mock analytics, current affairs, flashcards, spaced repetition, weak-area heatmap, and Google Sheets sync.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait-primary",
-  "background_color": "#0b0f17",
-  "theme_color": "#0b0f17",
+  "background_color": "#080b18",
+  "theme_color": "#080b18",
   "categories": ["education", "productivity"],
   "icons": [
     {

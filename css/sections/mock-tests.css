@@ -1,0 +1,73 @@
+/**
+ * css/sections/mock-tests.css — Mock Test Portals, Score Cards, Chart & Table
+ */
+
+.mock-portals-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.portal-link-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 12px;
+  border-radius: var(--r-pill);
+  border: 1px solid var(--border-glass);
+  background: rgba(59, 130, 246, 0.1);
+  color: var(--blue-text);
+  font-size: 0.79rem;
+  font-weight: 600;
+  transition: all var(--t-fast) var(--ease);
+}
+
+.portal-link-chip:hover {
+  border-color: var(--accent-cyan);
+  background: rgba(34, 211, 238, 0.16);
+}
+
+.svg-chart-wrap {
+  width: 100%;
+  min-height: 220px;
+  overflow-x: auto;
+}
+
+.svg-chart-wrap svg {
+  width: 100%;
+  height: auto;
+  min-width: 360px;
+}
+
+.data-table-wrap {
+  overflow-x: auto;
+}
+
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.83rem;
+}
+
+.data-table th {
+  text-align: left;
+  padding: 10px 12px;
+  color: var(--text-muted);
+  font-size: 0.72rem;
+  font-weight: 650;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  border-bottom: 1px solid var(--border-glass);
+  white-space: nowrap;
+}
+
+.data-table td {
+  padding: 12px;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.08);
+  color: var(--text-primary);
+  vertical-align: middle;
+}
+
+.data-table tbody tr:hover {
+  background: rgba(139, 92, 246, 0.06);
+}

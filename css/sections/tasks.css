@@ -1,0 +1,88 @@
+/**
+ * css/sections/tasks.css — Study Tasks, Habits, Notes & Priority Styling
+ */
+
+.task-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.task-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 13px 15px;
+  border-radius: var(--r-md);
+  border: 1px solid var(--border-glass);
+  background: rgba(148, 163, 184, 0.04);
+  transition: all var(--t-fast) var(--ease);
+}
+
+.task-item:hover {
+  border-color: var(--border-glow);
+  background: rgba(139, 92, 246, 0.07);
+}
+
+.task-item.is-completed {
+  opacity: 0.65;
+}
+
+.task-item.is-completed .task-text {
+  text-decoration: line-through;
+  color: var(--text-muted);
+}
+
+.task-check {
+  width: 20px;
+  height: 20px;
+  margin-top: 2px;
+  accent-color: #8b5cf6;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.task-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.task-text {
+  font-size: 0.9rem;
+  font-weight: 560;
+  color: var(--text-primary);
+  word-break: break-word;
+}
+
+.task-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-top: 6px;
+}
+
+.task-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.habit-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.habit-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 12px;
+  border-radius: var(--r-pill);
+  border: 1px solid var(--border-glass);
+  background: rgba(168, 85, 247, 0.1);
+  font-size: 0.78rem;
+  color: var(--purple-text);
+}

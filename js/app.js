@@ -1,0 +1,261 @@
+/**
+ * js/app.js — Job Prep Master Bootstrapper, Event Bus, Theme, Settings & PWA
+ */
+
+(() => {
+  "use strict";
+
+  const JobPrep = (window.JobPrep = window.JobPrep || {});
+  const { storage, STORAGE_KEYS } = JobPrep;
+
+  const THEME_COLORS = {
+    midnight: "#080b18",
+    ocean: "#04121b",
+    sunset: "#120c16",
+    light: "#eef2ff",
+  };
+
+  JobPrep.applyTheme = function applyTheme(themeName = "midnight", persist = true) {
+    const valid = THEME_COLORS[themeName] ? themeName : "midnight";
+    document.documentElement.setAttribute("data-theme", valid);
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute("content", THEME_COLORS[valid]);
+    if (persist) storage.set(STORAGE_KEYS.theme, valid);
+
+    document.querySelectorAll("[data-theme-choice]").forEach((btn) => {
+      btn.classList.toggle("is-active", btn.dataset.themeChoice === valid);
+    });
+  };
+
+  JobPrep.refreshAll = function refreshAll() {
+    JobPrep.modules.timetable?.render();
+    JobPrep.modules.tasks?.render();
+    JobPrep.modules.focusTimer?.render();
+    JobPrep.modules.mockTests?.render();
+    JobPrep.modules.currentAffairs?.render();
+    JobPrep.modules.revision?.render();
+    JobPrep.modules.flashcards?.render();
+    JobPrep.modules.weakAreas?.render();
+    JobPrep.modules.analytics?.render();
+    JobPrep.modules.resources?.render();
+    JobPrep.modules.dashboard?.render();
+    JobPrep.modules.consistencyEngine?.render();
+    JobPrep.modules.performanceAnalysis?.render();
+    JobPrep.modules.revisionIntelligence?.render();
+    JobPrep.modules.readinessEngine?.render();
+    JobPrep.modules.recommendationEngine?.render();
+    JobPrep.modules.studyPlanner?.render();
+    JobPrep.modules.examCommandCenter?.render();
+    JobPrep.modules.smartInsights?.render();
+    JobPrep.modules.achievements?.render();
+    JobPrep.modules.speedMath?.renderStats();
+    JobPrep.modules.errorLog?.render();
+    JobPrep.modules.studyVault?.render();
+    JobPrep.modules.studyExtras?.render();
+    JobPrep.navigation?.updateBadges();
+    JobPrep.notifications?.updateUI();
+  };
+
+  function initSettings() {
+    const profile = storage.getJSON(STORAGE_KEYS.profile, { name: "Achiever", examGoal: "SSC CGL • Banking • Railways" });
+    const nameIn = document.getElementById("setProfileName");
+    const goalIn = document.getElementById("setProfileGoal");
+    if (nameIn) nameIn.value = profile.name || "Achiever";
+    if (goalIn) goalIn.value = profile.examGoal || "";
+
+    document.getElementById("setProfileForm")?.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const updated = {
+        name: (nameIn?.value || "Achiever").trim() || "Achiever",
+        examGoal: (goalIn?.value || "").trim(),
+      };
+      storage.setJSON(STORAGE_KEYS.profile, updated);
+      JobPrep.sync?.syncAppState({ silent: true });
+      JobPrep.emit("data:changed");
+      JobPrep.components.showToast("Profile updated!", "success");
+    });
+
+    document.querySelectorAll("[data-theme-choice]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        JobPrep.applyTheme(btn.dataset.themeChoice, true);
+        JobPrep.components.showToast(`Theme switched to ${btn.dataset.themeChoice}.`, "info");
+      });
+    });
+
+    document.getElementById("topbarThemeBtn")?.addEventListener("click", () => {
+      const order = ["midnight", "ocean", "sunset", "light"];
+      const current = document.documentElement.getAttribute("data-theme") || "midnight";
+      const next = order[(order.indexOf(current) + 1) % order.length];
+      JobPrep.applyTheme(next, true);
+      JobPrep.components.showToast(`Theme: ${next}`, "info");
+    });
+
+    document.getElementById("topbarNotifBtn")?.addEventListener("click", () => {
+      JobPrep.navigation.switchView("settings");
+    });
+
+    // Auto-Dark / Scheduled Theme (Daylight 07:00–19:00, Midnight 19:00–07:00)
+    const autoThemeToggle = document.getElementById("setAutoThemeToggle");
+    const applyScheduledTheme = () => {
+      if (storage.get(STORAGE_KEYS.autoTheme) !== "1") return;
+      const hr = new Date().getHours();
+      JobPrep.applyTheme(hr >= 7 && hr < 19 ? "light" : "midnight", false);
+    };
+    if (autoThemeToggle) {
+      autoThemeToggle.checked = storage.get(STORAGE_KEYS.autoTheme) === "1";
+      autoThemeToggle.addEventListener("change", () => {
+        storage.set(STORAGE_KEYS.autoTheme, autoThemeToggle.checked ? "1" : "0");
+        if (autoThemeToggle.checked) applyScheduledTheme();
+        JobPrep.components.showToast(`Auto day/night theme ${autoThemeToggle.checked ? "enabled" : "off"}.`, "info");
+      });
+    }
+    applyScheduledTheme();
+    window.setInterval(applyScheduledTheme, 60000);
+
+    // First-Run Onboarding Setup
+    const openOnboarding = () => JobPrep.components.openModal("onboardingModal");
+    document.getElementById("rerunOnboardingBtn")?.addEventListener("click", openOnboarding);
+    document.getElementById("onboardingForm")?.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const name = document.getElementById("obNameInput").value.trim() || "Achiever";
+      const exam = document.getElementById("obExamSelect").value;
+      const examDate = document.getElementById("obDateInput").value;
+      storage.setJSON(STORAGE_KEYS.profile, { name, examGoal: exam });
+      if (examDate) {
+        const exams = JobPrep.modules.dashboard?.getExams() || [];
+        exams.unshift({ id: JobPrep.utils.uid("exam"), name: exam, date: examDate });
+        storage.setJSON(STORAGE_KEYS.exams, exams.slice(0, 6));
+      }
+      storage.set(STORAGE_KEYS.onboarded, "1");
+      JobPrep.components.closeModal("onboardingModal");
+      JobPrep.emit("data:changed");
+      JobPrep.components.showToast(`Welcome aboard, ${name}! Workspace ready.`, "success");
+    });
+    if (!storage.get(STORAGE_KEYS.onboarded) && !storage.get(STORAGE_KEYS.profile)) {
+      window.setTimeout(openOnboarding, 650);
+    }
+  }
+
+  function initShortcuts() {
+    document.addEventListener("keydown", (e) => {
+      const tag = (document.activeElement && document.activeElement.tagName) || "";
+      const typing = ["INPUT", "TEXTAREA", "SELECT"].includes(tag);
+
+      if (e.key === "Escape") {
+        document.querySelectorAll(".modal-backdrop:not(.hidden)").forEach((m) => m.classList.add("hidden"));
+        JobPrep.modules.focusTimer?.closeZen();
+        JobPrep.modules.studyExtras?.closeExamSim();
+        JobPrep.notifications?.dismissAlert();
+        document.body.classList.remove("mobile-drawer-open");
+        return;
+      }
+
+      if (typing) return;
+
+      if (e.code === "Space" && JobPrep.navigation.activeView === "focus") {
+        e.preventDefault();
+        JobPrep.modules.focusTimer?.toggle();
+      }
+
+      if (e.key.toLowerCase() === "f" && !e.ctrlKey && !e.metaKey && !e.altKey) {
+        const zen = document.getElementById("zenOverlay");
+        if (zen && zen.classList.contains("hidden")) JobPrep.modules.focusTimer?.openZen();
+        else JobPrep.modules.focusTimer?.closeZen();
+      }
+    });
+  }
+
+  function initPWA() {
+    if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")) {
+      navigator.serviceWorker.register("./sw.js").then((reg) => {
+        const showUpdateToast = () => {
+          const box = document.getElementById("toastContainer");
+          if (!box || document.getElementById("pwaUpdateToast")) return;
+          const t = document.createElement("div");
+          t.className = "toast is-success";
+          t.id = "pwaUpdateToast";
+          t.innerHTML = `<span class="toast-dot"></span><span>New Job Prep update ready!</span><button type="button" class="btn btn-primary btn-sm" id="pwaReloadBtn" style="margin-left:auto;">Reload</button>`;
+          box.appendChild(t);
+          document.getElementById("pwaReloadBtn")?.addEventListener("click", () => window.location.reload());
+        };
+        if (reg.waiting) showUpdateToast();
+        reg.addEventListener("updatefound", () => {
+          const worker = reg.installing;
+          if (!worker) return;
+          worker.addEventListener("statechange", () => {
+            if (worker.state === "installed" && navigator.serviceWorker.controller) showUpdateToast();
+          });
+        });
+      }).catch(() => {});
+    }
+    let deferredPrompt = null;
+    const installBtn = document.getElementById("pwaInstallBtn");
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      installBtn?.classList.remove("hidden");
+    });
+    installBtn?.addEventListener("click", async () => {
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt();
+      await deferredPrompt.userChoice;
+      deferredPrompt = null;
+      installBtn.classList.add("hidden");
+    });
+  }
+
+  let initialized = false;
+  JobPrep.init = function init() {
+    if (initialized) return; // Guard against duplicate listener initialization
+    initialized = true;
+
+    storage.migrateIfNeeded();
+    JobPrep.applyTheme(storage.get(STORAGE_KEYS.theme, "midnight"), false);
+    JobPrep.components.initGlassSpotlight();
+    JobPrep.components.initModalDismiss();
+
+    // Central reactive refresh on any mutation across modules
+    JobPrep.on("data:changed", () => JobPrep.refreshAll());
+
+    JobPrep.modules.timetable?.init();
+    JobPrep.modules.tasks?.init();
+    JobPrep.modules.focusTimer?.init();
+    JobPrep.modules.mockTests?.init();
+    JobPrep.modules.currentAffairs?.init();
+    JobPrep.modules.revision?.init();
+    JobPrep.modules.flashcards?.init();
+    JobPrep.modules.weakAreas?.init();
+    JobPrep.modules.analytics?.init();
+    JobPrep.modules.resources?.init();
+    JobPrep.modules.dashboard?.init();
+    JobPrep.modules.consistencyEngine?.init();
+    JobPrep.modules.performanceAnalysis?.init();
+    JobPrep.modules.revisionIntelligence?.init();
+    JobPrep.modules.readinessEngine?.init();
+    JobPrep.modules.recommendationEngine?.init();
+    JobPrep.modules.studyPlanner?.init();
+    JobPrep.modules.examCommandCenter?.init();
+    JobPrep.modules.smartInsights?.init();
+    JobPrep.modules.achievements?.init();
+    JobPrep.modules.speedMath?.init();
+    JobPrep.modules.errorLog?.init();
+    JobPrep.modules.cbtQuiz?.init();
+    JobPrep.modules.commandPalette?.init();
+    JobPrep.modules.studyVault?.init();
+    JobPrep.modules.studyExtras?.init();
+    document.getElementById("printWeeklyBtn")?.addEventListener("click", () => window.print());
+
+    JobPrep.notifications?.init();
+    JobPrep.sync?.init();
+    JobPrep.navigation?.init();
+    initSettings();
+    initShortcuts();
+    initPWA();
+  };
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", JobPrep.init);
+  } else {
+    JobPrep.init();
+  }
+})();

@@ -187,10 +187,12 @@
     }
 
     function switchView(viewName) {
-      document.querySelectorAll(".view-tab").forEach((t) => {
+      document.querySelectorAll(".view-tab, .mobile-nav-btn").forEach((t) => {
         const active = t.dataset.view === viewName;
         t.classList.toggle("is-active", active);
-        t.setAttribute("aria-selected", String(active));
+        if (t.classList.contains("view-tab")) {
+          t.setAttribute("aria-selected", String(active));
+        }
       });
 
       // Move single live #todoSection cleanly between Dashboard and dedicated To-Do tab
@@ -211,9 +213,12 @@
       if (viewName === "mocks") { renderMockLinks(); renderMocks(); }
       if (viewName === "ca" && window.ExamTrackerCA) window.ExamTrackerCA.render();
       if (viewName === "revision") { renderSrs(); renderHeatmap(); }
+      if (window.innerWidth <= 640) {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
     }
 
-    document.querySelectorAll(".view-tab").forEach((tab) => {
+    document.querySelectorAll(".view-tab, .mobile-nav-btn").forEach((tab) => {
       tab.addEventListener("click", () => switchView(tab.dataset.view));
     });
 

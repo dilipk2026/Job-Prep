@@ -1,0 +1,384 @@
+/* -------------------------------------------------------------------------- */
+/*  responsive.css — Complete Multi-Device Compatibility Layer                */
+/*  Smartphone (360–640px) • Tablet (641–1120px) • Laptop • Wide Desktop      */
+/* -------------------------------------------------------------------------- */
+
+html,
+body {
+  overflow-x: clip;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Mobile bottom nav hidden on Tablet, Laptop & Desktop */
+.mobile-bottom-nav {
+  display: none;
+}
+
+/* Wide Desktop (>= 1600px) — generous balanced canvas */
+@media (min-width: 1600px) {
+  .app-shell {
+    max-width: 1580px;
+    padding: 20px 32px 64px;
+  }
+
+  .workspace-grid {
+    grid-template-columns: minmax(0, 1.6fr) minmax(380px, 0.88fr);
+    gap: 22px;
+  }
+
+  .card {
+    padding: 24px;
+  }
+}
+
+/* Laptop (1121px – 1599px) — crisp above-the-fold command center */
+@media (min-width: 1121px) and (max-width: 1599px) {
+  .app-shell {
+    max-width: 1380px;
+  }
+
+  .bento-kpis .stat-card {
+    padding: 12px 14px;
+  }
+}
+
+/* Tablet Portrait & Landscape (641px – 1120px) */
+@media (min-width: 641px) and (max-width: 1120px) {
+  .app-shell {
+    padding: 14px 18px 56px;
+  }
+
+  .topbar {
+    position: static;
+    gap: 10px;
+  }
+
+  .topbar-controls {
+    width: 100%;
+    justify-content: flex-start;
+  }
+
+  .bento-overview {
+    grid-template-columns: 1fr;
+  }
+
+  .bento-kpis.stats-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .workspace-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .workspace-side {
+    position: static;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    align-items: start;
+  }
+
+  .sync-card {
+    grid-column: 1 / -1;
+  }
+
+  .subview-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .add-task-form {
+    grid-template-columns: minmax(0, 1fr) 68px 118px 104px auto;
+  }
+}
+
+/* Smartphone (<= 640px) — native app-like ergonomics */
+@media (max-width: 640px) {
+  .app-shell {
+    padding: 10px 10px calc(86px + env(safe-area-inset-bottom, 0px));
+  }
+
+  /* Hide duplicated top dock — bottom thumb nav takes over! */
+  .nav-dock-row {
+    display: none;
+  }
+
+  .mobile-bottom-nav {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 60;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 2px;
+    padding: 6px 6px calc(6px + env(safe-area-inset-bottom, 0px));
+    background: var(--topbar-bg);
+    backdrop-filter: blur(22px) saturate(160%);
+    -webkit-backdrop-filter: blur(22px) saturate(160%);
+    border-top: 1px solid rgba(255, 255, 255, 0.14);
+    box-shadow: 0 -10px 30px -12px rgba(0, 0, 0, 0.65);
+  }
+
+  :root[data-theme="light"] .mobile-bottom-nav {
+    border-top-color: rgba(15, 23, 42, 0.12);
+    box-shadow: 0 -8px 24px -14px rgba(15, 23, 42, 0.16);
+  }
+
+  .mobile-nav-btn {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    min-height: 50px;
+    padding: 5px 2px;
+    border: 0;
+    border-radius: 12px;
+    background: transparent;
+    color: var(--text-secondary);
+    font: inherit;
+    font-size: 0.66rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background-color 0.15s ease, color 0.15s ease;
+  }
+
+  .mobile-nav-btn .mnav-icon {
+    font-size: 1.12rem;
+    line-height: 1;
+  }
+
+  .mobile-nav-btn.is-active {
+    background: var(--indigo-soft);
+    color: var(--indigo-text);
+  }
+
+  /* Compact non-overlapping mobile header */
+  .topbar {
+    position: static;
+    padding: 11px 12px;
+    gap: 10px;
+    border-radius: 16px;
+  }
+
+  .topbar-brand {
+    width: 100%;
+    justify-content: flex-start;
+  }
+
+  .topbar-controls {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 7px;
+  }
+
+  .live-clock {
+    grid-column: 1 / -1;
+    width: 100%;
+    justify-content: center;
+  }
+
+  .day-selector-group {
+    grid-column: 1 / -1;
+    width: 100%;
+  }
+
+  .day-selector-group .select-input {
+    width: 100%;
+  }
+
+  .topbar-controls > .btn,
+  .topbar-controls > a.btn,
+  .sync-pill {
+    width: 100%;
+    justify-content: center;
+    min-height: 38px;
+  }
+
+  /* Prevent iOS Safari zoom on input focus */
+  input[type="text"],
+  input[type="url"],
+  input[type="number"],
+  input[type="search"],
+  input[type="time"],
+  input[type="date"],
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+
+  /* Comfortable touch targets */
+  .btn,
+  .filter-chip,
+  .preset-chip,
+  .mode-chip,
+  .ambient-chip {
+    min-height: 38px;
+  }
+
+  .conf-btn {
+    padding: 5px 8px;
+    font-size: 0.72rem;
+  }
+
+  .todo-checkbox {
+    width: 22px;
+    height: 22px;
+  }
+
+  /* Single-column readable forms & cards */
+  .add-task-form {
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .add-task-form #customTaskInput,
+  .add-task-form button[type="submit"] {
+    grid-column: 1 / -1;
+  }
+
+  .mock-form,
+  .mock-link-form,
+  .ca-filter-bar,
+  .sync-secondary-actions,
+  .timer-controls,
+  .zen-controls,
+  .alarm-modal-row,
+  .srs-grade-row {
+    grid-template-columns: 1fr;
+  }
+
+  .mock-span-2 {
+    grid-column: 1;
+  }
+
+  .timer-presets {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .ambient-chips {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .mock-kpi-mini-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .bento-kpis.stats-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .bento-kpis .stat-card {
+    padding: 11px 12px;
+  }
+
+  .bento-kpis .stat-value {
+    font-size: 1.08rem;
+  }
+
+  .bento-side-stack .countdown-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .quicklinks-bar {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    border-radius: 14px;
+  }
+
+  .quicklinks-bar::-webkit-scrollbar {
+    display: none;
+  }
+
+  .quicklinks-list {
+    flex-wrap: nowrap;
+  }
+
+  .quicklink-chip,
+  .quicklink-add-btn {
+    flex-shrink: 0;
+  }
+
+  .todo-item {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+
+  .todo-item-actions {
+    justify-content: flex-end;
+    flex-wrap: wrap;
+  }
+
+  .card {
+    padding: 14px;
+    border-radius: 16px;
+  }
+
+  .card-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+
+  .modal-card {
+    max-height: 92dvh;
+    overflow-y: auto;
+  }
+
+  .zen-glass-card {
+    padding: 20px 16px;
+    border-radius: 20px;
+  }
+
+  .zen-ring-shell {
+    width: 196px;
+    height: 196px;
+  }
+
+  .zen-timer-display {
+    font-size: 2.5rem;
+  }
+
+  /* Keep toast cleanly above mobile bottom navigation */
+  .toast {
+    left: 12px;
+    right: 12px;
+    bottom: calc(76px + env(safe-area-inset-bottom, 0px));
+    max-width: none;
+  }
+}
+
+/* Very small phones (<= 380px, e.g. iPhone SE) */
+@media (max-width: 380px) {
+  .bento-kpis.stats-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .mobile-nav-btn {
+    font-size: 0.61rem;
+  }
+}
+
+/* Short landscape phones — prevent Zen mode clipping */
+@media (max-height: 620px) {
+  .zen-ring-shell {
+    width: 155px;
+    height: 155px;
+    margin-bottom: 10px;
+  }
+
+  .zen-timer-display {
+    font-size: 2rem;
+  }
+
+  .zen-glass-card {
+    padding: 14px 18px;
+    max-height: 94dvh;
+    overflow-y: auto;
+  }
+}

@@ -1,0 +1,241 @@
+/**
+ * js/modules/dashboard.js — Dashboard Welcome Hero, Daily Goal, KPIs & Widgets
+ */
+
+(() => {
+  "use strict";
+
+  const JobPrep = (window.JobPrep = window.JobPrep || {});
+  const { storage, STORAGE_KEYS, utils } = JobPrep;
+  const dateU = utils.date;
+  const esc = utils.escapeHtml;
+
+  const QUOTES = [
+    "Consistency beats intensity — win your study block today.",
+    "One focused hour beats four distracted ones.",
+    "Every mock mistake you fix today is +2 marks in the real exam.",
+    "Don't wait for motivation. Start the timer for 5 minutes.",
+    "Small daily gains compound into a selection letter.",
+    "Close extra tabs. Pick one block. Finish it completely.",
+  ];
+
+  const RANKS = [
+    { min: 0, name: "Aspirant" },
+    { min: 150, name: "Contender" },
+    { min: 400, name: "Scholar" },
+    { min: 800, name: "Strategist" },
+    { min: 1400, name: "Topper" },
+    { min: 2200, name: "AIR Ranker" },
+  ];
+
+  const DEFAULT_EXAMS = [
+    { id: "exam_ssc", name: "SSC CGL Tier-1", date: dateU.offsetDateISO(120) },
+    { id: "exam_bank", name: "IBPS PO Prelims", date: dateU.offsetDateISO(150) },
+    { id: "exam_rail", name: "RRB NTPC CBT-1", date: dateU.offsetDateISO(180) },
+  ];
+
+  const GOAL_CIRC = 2 * Math.PI * 48;
+  let quoteIdx = Math.floor(Date.now() / 86400000) % QUOTES.length;
+
+  const dashboard = {
+    getExams() {
+      const e = storage.getJSON(STORAGE_KEYS.exams, null);
+      if (Array.isArray(e) && e.length > 0) return e;
+      storage.setJSON(STORAGE_KEYS.exams, DEFAULT_EXAMS);
+      return DEFAULT_EXAMS;
+    },
+
+    computeXP() {
+      let doneTasks = 0;
+      storage.keysWithPrefix(STORAGE_KEYS.tasksPrefix).forEach((k) => {
+        const list = storage.getJSON(k, []);
+        if (Array.isArray(list)) doneTasks += list.filter((t) => t && t.completed).length;
+      });
+      let focusMins = 0;
+      storage.keysWithPrefix(STORAGE_KEYS.focusPrefix).forEach((k) => {
+        focusMins += Math.max(0, Number(storage.get(k, "0")) || 0);
+      });
+      const mocks = (storage.getJSON(STORAGE_KEYS.mocks, []) || []).length;
+      const ca = (storage.getJSON(STORAGE_KEYS.currentAffairs, []) || []).length;
+      return doneTasks * 20 + focusMins * 2 + mocks * 60 + ca * 10;
+    },
+
+    render() {
+      const tasks = JobPrep.modules.tasks ? JobPrep.modules.tasks.getTasks() : [];
+      const done = tasks.filter((t) => t && t.completed).length;
+      const total = tasks.length;
+      const pct = total ? Math.round((done / total) * 100) : 0;
+      const focusMins = JobPrep.modules.focusTimer ? JobPrep.modules.focusTimer.getTodayFocusMinutes() : 0;
+      const streak = JobPrep.modules.analytics ? JobPrep.modules.analytics.getStreak() : 0;
+
+      const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = String(v); };
+
+      // Profile greeting
+      const profile = storage.getJSON(STORAGE_KEYS.profile, { name: "Achiever" });
+      const name = (profile && profile.name) || "Achiever";
+      set("heroGreetingName", name);
+      set("topbarProfileName", name);
+      const avatar = document.getElementById("topbarAvatar");
+      if (avatar) avatar.textContent = name.charAt(0).toUpperCase();
+
+      // XP & Rank
+      const xp = this.computeXP();
+      let rank = RANKS[0];
+      let nextMin = RANKS[1].min;
+      RANKS.forEach((r, idx) => {
+        if (xp >= r.min) {
+          rank = r;
+          nextMin = RANKS[idx + 1] ? RANKS[idx + 1].min : xp + 500;
+        }
+      });
+      const level = Math.floor(xp / 150) + 1;
+      const xpPct = Math.min(100, Math.round(((xp - rank.min) / Math.max(1, nextMin - rank.min)) * 100));
+      set("heroRankBadge", `Lvl ${level} • ${rank.name}`);
+      set("heroXpText", `${xp} XP`);
+      set("topbarProfileRank", `Lvl ${level} • ${rank.name}`);
+      const xpBar = document.getElementById("heroXpFill");
+      if (xpBar) xpBar.style.width = `${xpPct}%`;
+
+      // Daily Goal Ring
+      const ring = document.getElementById("goalRingFill");
+      if (ring) {
+        ring.style.strokeDasharray = `${GOAL_CIRC}`;
+        ring.style.strokeDashoffset = `${GOAL_CIRC * (1 - pct / 100)}`;
+      }
+      set("goalRingPct", `${pct}%`);
+      set("goalSummaryText", `${done} of ${total} tasks completed today`);
+
+      // KPIs
+      set("kpiDailyPct", `${pct}%`);
+      set("kpiStudyHours", `${(focusMins / 60).toFixed(1)}h`);
+      set("kpiStudyMinsHint", `${focusMins} minutes focused today`);
+      set("kpiTasksRatio", `${done} / ${total}`);
+      set("kpiStreakVal", `${streak}d`);
+      set("topbarStreakVal", `${streak}`);
+
+      // Quote
+      set("heroQuoteText", `"${QUOTES[quoteIdx]}"`);
+
+      // Upcoming Exams
+      const examsEl = document.getElementById("dashExamsList");
+      if (examsEl) {
+        examsEl.innerHTML = this.getExams()
+          .map((ex) => {
+            const d = dateU.daysUntil(ex.date);
+            return `
+              <div class="exam-pill-card">
+                <span class="exam-days">${d > 0 ? `${d}d` : (d === 0 ? "TODAY" : "Passed")}</span>
+                <span class="exam-name">${esc(ex.name)}</span>
+                <span class="exam-date">${esc(ex.date)}</span>
+              </div>`;
+          })
+          .join("");
+      }
+
+      // Today's schedule preview
+      const schedEl = document.getElementById("dashTodaySchedule");
+      if (schedEl && JobPrep.modules.timetable) {
+        const day = dateU.getDayName(new Date());
+        const sched = JobPrep.modules.timetable.getScheduleForDay(day, new Date());
+        schedEl.innerHTML = sched.slots
+          .slice(0, 5)
+          .map((s) => {
+            const linked = tasks.find((t) => t && (t.slotId === s.id || t.id === `sched_${s.id}`));
+            const isDone = Boolean(linked && linked.completed);
+            return `
+              <div class="schedule-row${isDone ? " is-done" : ""}">
+                <div class="schedule-row-main">
+                  <div class="schedule-row-title">${esc(s.title)}</div>
+                  <div class="schedule-row-meta">
+                    <span class="badge ${s.badge || "badge-purple"}">${esc(s.category)}</span>
+                    <span>${esc(s.timeRange)}</span>
+                  </div>
+                </div>
+                <button type="button" class="btn btn-secondary btn-sm" data-dash-start="${esc(s.title)}" data-dash-min="${Number(s.durationMin) || 25}">Start</button>
+              </div>`;
+          })
+          .join("");
+      }
+
+      // Subject performance summary
+      const subjEl = document.getElementById("dashSubjectPerf");
+      if (subjEl) {
+        const scores = JobPrep.modules.weakAreas ? JobPrep.modules.weakAreas.computeScores().slice(0, 4) : [];
+        subjEl.innerHTML = scores
+          .map(([subj, weight]) => {
+            const readiness = Math.max(25, 100 - weight * 9);
+            const cls = readiness >= 80 ? "emerald" : (readiness >= 55 ? "cyan" : "amber");
+            return `
+              <div class="subject-perf-row">
+                <div class="subject-perf-meta"><span>${esc(subj)}</span><span class="text-muted">${readiness}% ready</span></div>
+                <div class="progress-track"><div class="progress-fill ${cls}" style="width:${readiness}%"></div></div>
+              </div>`;
+          })
+          .join("");
+      }
+
+      JobPrep.modules.analytics?.render();
+    },
+
+    renderExamManageList() {
+      const el = document.getElementById("examManageList");
+      if (!el) return;
+      el.innerHTML = this.getExams()
+        .map(
+          (ex) => `
+          <div class="sync-log-item">
+            <span><strong>${esc(ex.name)}</strong> • ${esc(ex.date)}</span>
+            <button type="button" class="icon-btn danger" data-exam-del="${esc(ex.id)}" title="Delete">✕</button>
+          </div>`
+        )
+        .join("");
+    },
+
+    init() {
+      this.render();
+
+      document.getElementById("heroNextQuoteBtn")?.addEventListener("click", () => {
+        quoteIdx = (quoteIdx + 1) % QUOTES.length;
+        this.render();
+      });
+
+      document.getElementById("dashTodaySchedule")?.addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-dash-start]");
+        if (!btn) return;
+        JobPrep.modules.focusTimer?.startWithMinutes(Number(btn.dataset.dashMin) || 25, btn.dataset.dashStart);
+        JobPrep.navigation.switchView("focus");
+      });
+
+      document.getElementById("manageExamsBtn")?.addEventListener("click", () => {
+        this.renderExamManageList();
+        JobPrep.components.openModal("examModal");
+      });
+
+      document.getElementById("examAddForm")?.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const name = document.getElementById("examNameInput").value.trim();
+        const date = document.getElementById("examDateInput").value;
+        if (!name || !date) return;
+        const list = this.getExams();
+        list.push({ id: utils.uid("exam"), name, date });
+        storage.setJSON(STORAGE_KEYS.exams, list);
+        e.target.reset();
+        this.renderExamManageList();
+        this.render();
+        JobPrep.components.showToast(`Added exam countdown: ${name}`, "success");
+      });
+
+      document.getElementById("examManageList")?.addEventListener("click", (e) => {
+        const del = e.target.closest("[data-exam-del]");
+        if (!del) return;
+        const list = this.getExams().filter((x) => x.id !== del.dataset.examDel);
+        storage.setJSON(STORAGE_KEYS.exams, list);
+        this.renderExamManageList();
+        this.render();
+      });
+    },
+  };
+
+  JobPrep.modules = JobPrep.modules || {};
+  JobPrep.modules.dashboard = dashboard;
+})();

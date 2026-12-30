@@ -1,0 +1,198 @@
+/**
+ * css/sections/intelligence.css — Stage 4 Smart Study Intelligence Glass UI
+ */
+
+.readiness-layout {
+  display: grid;
+  grid-template-columns: 180px minmax(0, 1fr);
+  gap: 24px;
+  align-items: center;
+}
+
+@media (max-width: 680px) {
+  .readiness-layout {
+    grid-template-columns: 1fr;
+    justify-items: center;
+  }
+}
+
+.readiness-ring-shell {
+  position: relative;
+  width: 164px;
+  height: 164px;
+  flex-shrink: 0;
+}
+
+.readiness-ring-shell svg {
+  width: 164px;
+  height: 164px;
+  transform: rotate(-90deg);
+}
+
+.readiness-ring-track {
+  fill: none;
+  stroke: rgba(148, 163, 184, 0.16);
+  stroke-width: 12;
+}
+
+.readiness-ring-fill {
+  fill: none;
+  stroke: url(#jpFocusGrad);
+  stroke-width: 12;
+  stroke-linecap: round;
+  transition: stroke-dashoffset 0.7s var(--ease);
+}
+
+.readiness-ring-center {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+.readiness-score-num {
+  font-size: 2.1rem;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.readiness-score-label {
+  font-size: 0.7rem;
+  color: var(--text-muted);
+  margin-top: 4px;
+}
+
+.readiness-cats {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.readiness-disclaimer {
+  margin-top: 12px;
+  padding: 9px 12px;
+  border-radius: var(--r-sm);
+  border: 1px solid rgba(148, 163, 184, 0.16);
+  background: rgba(148, 163, 184, 0.05);
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+/* Insights & Recommendations */
+.insight-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.insight-item {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 13px 15px;
+  border-radius: var(--r-md);
+  border: 1px solid var(--border-glass);
+  background: rgba(148, 163, 184, 0.04);
+}
+
+.insight-item.is-high { border-left: 3px solid var(--rose); }
+.insight-item.is-warn { border-left: 3px solid var(--amber); }
+.insight-item.is-good { border-left: 3px solid var(--emerald); }
+.insight-item.is-info { border-left: 3px solid var(--accent-cyan); }
+
+/* Heatmap severity colors (Red / Orange / Yellow / Green) */
+.heatmap-tile.lvl-critical {
+  background: rgba(244, 63, 94, 0.18);
+  border-color: rgba(244, 63, 94, 0.48);
+}
+.heatmap-tile.lvl-improve {
+  background: rgba(249, 115, 22, 0.16);
+  border-color: rgba(249, 115, 22, 0.44);
+}
+.heatmap-tile.lvl-moderate {
+  background: rgba(234, 179, 8, 0.14);
+  border-color: rgba(234, 179, 8, 0.38);
+}
+.heatmap-tile.lvl-strong {
+  background: rgba(16, 185, 129, 0.14);
+  border-color: rgba(16, 185, 129, 0.36);
+}
+
+/* Planner timeline blocks */
+.planner-block {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: var(--r-md);
+  border: 1px solid var(--border-glass);
+  background: rgba(148, 163, 184, 0.05);
+}
+
+.planner-block.is-break {
+  background: rgba(34, 211, 238, 0.07);
+  border-style: dashed;
+  border-color: rgba(34, 211, 238, 0.3);
+}
+
+.planner-time {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  color: var(--cyan-text);
+  white-space: nowrap;
+}
+
+/* Achievements Badges */
+.badges-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+  gap: 12px;
+}
+
+.badge-card {
+  padding: 14px;
+  border-radius: var(--r-md);
+  border: 1px solid var(--border-glass);
+  background: rgba(148, 163, 184, 0.04);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  opacity: 0.56;
+  transition: all var(--t-fast) var(--ease);
+}
+
+.badge-card.is-unlocked {
+  opacity: 1;
+  border-color: rgba(139, 92, 246, 0.45);
+  background: linear-gradient(145deg, rgba(139, 92, 246, 0.16), rgba(34, 211, 238, 0.08));
+}
+
+.badge-icon {
+  font-size: 1.35rem;
+}
+
+/* Exam Command Center checklist */
+.checklist-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 11px;
+  border-radius: var(--r-sm);
+  border: 1px solid var(--border-glass);
+  background: rgba(148, 163, 184, 0.04);
+  font-size: 0.85rem;
+}
+
+.workload-bars {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 8px;
+  align-items: end;
+  height: 110px;
+}

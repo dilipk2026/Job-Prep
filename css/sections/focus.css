@@ -1,0 +1,164 @@
+/**
+ * css/sections/focus.css — Focus Studio, Animated Pomodoro Ring, Ambient & Zen
+ */
+
+.focus-hero-card {
+  padding: 30px 26px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 20px;
+  background: radial-gradient(circle at 50% 25%, rgba(124, 58, 237, 0.18), transparent 65%), var(--bg-surface);
+}
+
+.focus-ring-shell {
+  position: relative;
+  width: 256px;
+  height: 256px;
+}
+
+.focus-ring-shell svg {
+  width: 256px;
+  height: 256px;
+  transform: rotate(-90deg);
+}
+
+.focus-ring-track {
+  fill: none;
+  stroke: rgba(148, 163, 184, 0.14);
+  stroke-width: 11;
+}
+
+.focus-ring-progress {
+  fill: none;
+  stroke: url(#jpFocusGrad);
+  stroke-width: 11;
+  stroke-linecap: round;
+  filter: drop-shadow(0 0 12px rgba(124, 58, 237, 0.55));
+  transition: stroke-dashoffset 0.5s linear;
+}
+
+.focus-clock-center {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.focus-display {
+  font-size: 3.15rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+.focus-state-label {
+  font-size: 0.78rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--cyan-text);
+}
+
+.focus-controls-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+
+.ambient-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 9px;
+}
+
+.ambient-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 42px;
+  border-radius: var(--r-sm);
+  border: 1px solid var(--border-glass);
+  background: rgba(148, 163, 184, 0.05);
+  color: var(--text-secondary);
+  font-size: 0.83rem;
+  font-weight: 600;
+  transition: all var(--t-fast) var(--ease);
+}
+
+.ambient-btn:hover {
+  color: var(--text-primary);
+  border-color: var(--border-glow);
+}
+
+.ambient-btn.is-active {
+  background: linear-gradient(135deg, rgba(139, 92, 246, 0.28), rgba(34, 211, 238, 0.18));
+  border-color: rgba(34, 211, 238, 0.52);
+  color: var(--text-primary);
+}
+
+.history-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 240px;
+  overflow-y: auto;
+}
+
+.history-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: var(--r-sm);
+  background: rgba(148, 163, 184, 0.05);
+  font-size: 0.81rem;
+}
+
+/* Full-screen Zen Focus Room */
+.zen-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-zen);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background:
+    radial-gradient(ellipse 65% 55% at 50% 25%, rgba(124, 58, 237, 0.26), transparent 65%),
+    radial-gradient(ellipse 50% 45% at 80% 80%, rgba(34, 211, 238, 0.16), transparent 60%),
+    rgba(5, 7, 18, 0.94);
+  -webkit-backdrop-filter: blur(26px);
+  backdrop-filter: blur(26px);
+}
+
+.zen-card {
+  width: 100%;
+  max-width: 520px;
+  padding: 30px;
+  border-radius: var(--r-xl);
+  border: 1px solid var(--border-glow);
+  background: rgba(15, 22, 44, 0.65);
+  box-shadow: var(--shadow-modal), 0 0 60px -20px rgba(124, 58, 237, 0.55);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+  text-align: center;
+}
+
+.zen-top {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}

@@ -1,0 +1,65 @@
+/**
+ * css/sections/current-affairs.css — Modern News Cards, Live RSS & Quiz
+ */
+
+.ca-feed-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 14px;
+}
+
+.ca-card {
+  padding: 16px;
+  border-radius: var(--r-md);
+  border: 1px solid var(--border-glass);
+  background: rgba(148, 163, 184, 0.04);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  transition: all var(--t-fast) var(--ease);
+}
+
+.ca-card:hover {
+  border-color: var(--border-glow);
+  transform: translateY(-2px);
+}
+
+.ca-headline {
+  font-size: 0.92rem;
+  font-weight: 650;
+  line-height: 1.38;
+  color: var(--text-primary);
+}
+
+.ca-fact {
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+  line-height: 1.48;
+}
+
+.ca-card-foot {
+  margin-top: auto;
+  padding-top: 8px;
+  border-top: 1px solid rgba(148, 163, 184, 0.1);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.ca-filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.ca-filter-bar .input {
+  flex: 1;
+  min-width: 220px;
+}
+
+.ca-filter-bar .select {
+  width: auto;
+  min-width: 140px;
+}

@@ -1,17 +1,68 @@
-const CACHE_NAME = "examprep-tracker-v5";
+const CACHE_NAME = "job-prep-v18";
 const ASSETS = [
   "./",
   "./index.html",
-  "./styles.css",
-  "./app.js",
-  "./features.js",
-  "./current-affairs.js",
   "./manifest.json",
+  "./css/reset.css",
+  "./css/variables.css",
+  "./css/global.css",
+  "./css/glassmorphism.css",
+  "./css/layout.css",
+  "./css/components.css",
+  "./css/animations.css",
+  "./css/responsive.css",
+  "./css/sections/dashboard.css",
+  "./css/sections/timetable.css",
+  "./css/sections/tasks.css",
+  "./css/sections/focus.css",
+  "./css/sections/mock-tests.css",
+  "./css/sections/current-affairs.css",
+  "./css/sections/revision.css",
+  "./css/sections/analytics.css",
+  "./css/sections/resources.css",
+  "./css/sections/intelligence.css",
+  "./css/print.css",
+  "./js/utils/helpers.js",
+  "./js/utils/date-utils.js",
+  "./js/utils/chart-utils.js",
+  "./js/storage.js",
+  "./js/components.js",
+  "./integrations/google-sheets.js",
+  "./js/sync.js",
+  "./js/notifications.js",
+  "./js/navigation.js",
+  "./js/modules/timetable.js",
+  "./js/modules/tasks.js",
+  "./js/modules/focus-timer.js",
+  "./js/modules/mock-tests.js",
+  "./js/modules/current-affairs.js",
+  "./js/modules/revision.js",
+  "./js/modules/flashcards.js",
+  "./js/modules/weak-areas.js",
+  "./js/modules/analytics.js",
+  "./js/modules/resources.js",
+  "./js/modules/dashboard.js",
+  "./js/modules/consistency-engine.js",
+  "./js/modules/performance-analysis.js",
+  "./js/modules/revision-intelligence.js",
+  "./js/modules/readiness-engine.js",
+  "./js/modules/recommendation-engine.js",
+  "./js/modules/study-planner.js",
+  "./js/modules/exam-command-center.js",
+  "./js/modules/smart-insights.js",
+  "./js/modules/achievements.js",
+  "./js/modules/speed-math.js",
+  "./js/modules/error-log.js",
+  "./js/modules/cbt-quiz.js",
+  "./js/modules/command-palette.js",
+  "./js/modules/study-vault.js",
+  "./js/modules/study-extras.js",
+  "./js/app.js",
   "./assets/icon.svg",
   "./assets/icon-192.png",
   "./assets/icon-512.png",
-  "./readme-gui.html",
   "./assets/readme-hero.svg",
+  "./readme-gui.html",
 ];
 
 self.addEventListener("install", (event) => {
@@ -34,8 +85,8 @@ self.addEventListener("fetch", (event) => {
   const req = event.request;
   if (req.method !== "GET") return;
   const url = new URL(req.url);
-
   if (url.origin !== self.location.origin) return;
+  if (url.search && url.search.includes("action=")) return;
 
   event.respondWith(
     caches.match(req).then((cached) => {

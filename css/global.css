@@ -1,0 +1,90 @@
+/**
+ * css/global.css — Midnight Atmospheric Canvas, Typography & Scrollbars
+ */
+
+body {
+  font-family: var(--font-sans);
+  color: var(--text-primary);
+  background-color: var(--bg-midnight);
+  background-image:
+    radial-gradient(ellipse 60% 45% at 8% 0%, var(--orb-1), transparent 62%),
+    radial-gradient(ellipse 52% 45% at 92% 6%, var(--orb-2), transparent 60%),
+    radial-gradient(ellipse 55% 42% at 52% 100%, var(--orb-3), transparent 64%);
+  background-attachment: fixed;
+  position: relative;
+}
+
+/* Subtle decorative dot grid overlay for SaaS depth */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: var(--z-bg);
+  background-image: radial-gradient(rgba(148, 163, 184, 0.08) 1px, transparent 1px);
+  background-size: 28px 28px;
+  mask-image: radial-gradient(ellipse 75% 75% at 50% 40%, #000 35%, transparent 100%);
+}
+
+:root[data-theme="light"] body::before {
+  background-image: radial-gradient(rgba(15, 23, 42, 0.055) 1px, transparent 1px);
+}
+
+/* Typography helpers */
+h1,
+h2,
+h3,
+h4 {
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+}
+
+code,
+pre,
+.mono {
+  font-family: var(--font-mono);
+}
+
+.text-gradient {
+  background: var(--grad-primary);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.text-muted {
+  color: var(--text-muted);
+}
+
+.text-secondary {
+  color: var(--text-secondary);
+}
+
+/* Smooth thin scrollbars */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.22);
+  border-radius: var(--r-pill);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(139, 92, 246, 0.45);
+}
+
+/* Confetti canvas */
+.confetti-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+  z-index: var(--z-toast);
+}

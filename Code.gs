@@ -1,5 +1,11 @@
 /**
- * Unified Exam Study Tracker — Google Apps Script Web App (v5 Complete Cloud Suite)
+ * Unified Exam Study Tracker — Google Apps Script Web App (v6 Complete Cloud Suite)
+ *
+ * Security (Optional): Set SHARED_SECRET below to a random phrase and pass
+ * `?token=...` / `payload.token` if you want to restrict public `/exec` access.
+ *
+ * Optional morning automation (6 AM Daily Digest):
+ *  Apps Script -> Triggers -> Add Trigger -> autoFetchDailyCAToSheet -> Time-driven -> Day timer -> 6am-7am
  *
  * Tabs auto-created & formatted:
  *  - Dashboard:      Live formula summary (Study, Mocks, Current Affairs)
@@ -18,10 +24,12 @@
  *  Add a time-driven trigger for autoFetchDailyCAToSheet() in Apps Script Triggers
  *  to auto-log fresh PIB/AIR/RBI headlines every morning!
  */
+const SHARED_SECRET = ''; // Leave blank for open URL compatibility; set a string to lock endpoints.
 
 const SHEET_NAME = 'StudyLog';
 const MOCK_SHEET_NAME = 'MockScores';
 const CA_SHEET_NAME = 'CurrentAffairs';
+const MAG_SHEET_NAME = 'Magazines';
 const APP_STATE_SHEET = 'AppState';
 const DASHBOARD_NAME = 'Dashboard';
 
@@ -58,11 +66,23 @@ const CA_HEADERS = [
   'CA ID',
   'Date',
   'Category',
+  'Language',
   'Headline',
   'Key Fact / Exam Note',
   'Source URL',
   'Importance',
   'Revised',
+  'Synced At'
+];
+
+const MAG_HEADERS = [
+  'Mag ID',
+  'Title',
+  'Month / Year',
+  'Exam',
+  'Language',
+  'Publisher',
+  'PDF / Read URL',
   'Synced At'
 ];
 
@@ -112,7 +132,21 @@ function getOrCreateCASheet_() {
     const r = sheet.getRange(1, 1, 1, CA_HEADERS.length);
     r.setValues([CA_HEADERS]).setFontWeight('bold').setBackground('#0369a1').setFontColor('#f8fafc').setHorizontalAlignment('left');
     sheet.setFrozenRows(1);
-    const w = [140, 105, 145, 290, 320, 200, 95, 85, 180];
+    const w = [140, 105, 145, 95, 290, 320, 200, 95, 85, 180];
+    for (let i = 0; i < w.length; i++) sheet.setColumnWidth(i + 1, w[i]);
+  }
+  return sheet;
+}
+
+function getOrCreateMagSheet_() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  let sheet = ss.getSheetByName(MAG_SHEET_NAME);
+  if (!sheet) sheet = ss.insertSheet(MAG_SHEET_NAME);
+  if (sheet.getLastRow() === 0 || sheet.getLastColumn() < MAG_HEADERS.length) {
+    const r = sheet.getRange(1, 1, 1, MAG_HEADERS.length);
+    r.setValues([MAG_HEADERS]).setFontWeight('bold').setBackground('#0f766e').setFontColor('#f8fafc').setHorizontalAlignment('left');
+    sheet.setFrozenRows(1);
+    const w = [140, 250, 130, 120, 100, 150, 260, 180];
     for (let i = 0; i < w.length; i++) sheet.setColumnWidth(i + 1, w[i]);
   }
   return sheet;
@@ -229,12 +263,26 @@ function caRowToObject_(rowValues, displayDate) {
     id: String(rowValues[0] || '').trim(),
     date: displayDate || String(rowValues[1] || '').trim(),
     category: String(rowValues[2] || '').trim(),
-    headline: String(rowValues[3] || '').trim(),
-    keyFact: String(rowValues[4] || '').trim(),
-    sourceUrl: String(rowValues[5] || '').trim(),
-    importance: String(rowValues[6] || 'Medium').trim(),
-    revised: String(rowValues[7] || '').toLowerCase() === 'yes',
-    syncedAt: String(rowValues[8] || '')
+    language: String(rowValues[3] || 'English').trim(),
+    headline: String(rowValues[4] || '').trim(),
+    keyFact: String(rowValues[5] || '').trim(),
+    sourceUrl: String(rowValues[6] || '').trim(),
+    importance: String(rowValues[7] || 'Medium').trim(),
+    revised: String(rowValues[8] || '').toLowerCase() === 'yes',
+    syncedAt: String(rowValues[9] || '')
+  };
+}
+
+function magRowToObject_(rowValues) {
+  return {
+    id: String(rowValues[0] || '').trim(),
+    title: String(rowValues[1] || '').trim(),
+    monthYear: String(rowValues[2] || '').trim(),
+    exam: String(rowValues[3] || 'UPSC / IAS').trim(),
+    language: String(rowValues[4] || 'English').trim(),
+    publisher: String(rowValues[5] || '').trim(),
+    url: String(rowValues[6] || '').trim(),
+    syncedAt: String(rowValues[7] || '')
   };
 }
 
@@ -325,13 +373,14 @@ function upsertCARow_(caSheet, item) {
   const id = String(item.id || ('ca_' + Date.now())).trim();
   const date = String(item.date || '').trim();
   const category = String(item.category || 'National News').trim();
+  const language = String(item.language || 'English').trim();
   const headline = String(item.headline || '').trim();
   const keyFact = String(item.keyFact || '').trim();
   const sourceUrl = String(item.sourceUrl || '').trim();
   const importance = String(item.importance || 'Medium').trim();
   const revised = item.revised ? 'Yes' : 'No';
   const syncedAt = new Date().toISOString();
-  const rowValues = [id, date, category, headline, keyFact, sourceUrl, importance, revised, syncedAt];
+  const rowValues = [id, date, category, language, headline, keyFact, sourceUrl, importance, revised, syncedAt];
 
   const lastRow = caSheet.getLastRow();
   let existingRow = -1;
@@ -347,6 +396,33 @@ function upsertCARow_(caSheet, item) {
   }
   caSheet.appendRow(rowValues);
   return { action: 'appended', row: caSheet.getLastRow(), id: id };
+}
+
+function upsertMagRow_(magSheet, mag) {
+  const id = String(mag.id || ('mag_' + Date.now())).trim();
+  const title = String(mag.title || '').trim();
+  const monthYear = String(mag.monthYear || '').trim();
+  const exam = String(mag.exam || 'UPSC / IAS').trim();
+  const language = String(mag.language || 'English').trim();
+  const publisher = String(mag.publisher || '').trim();
+  const url = String(mag.url || '').trim();
+  const syncedAt = new Date().toISOString();
+  const rowValues = [id, title, monthYear, exam, language, publisher, url, syncedAt];
+
+  const lastRow = magSheet.getLastRow();
+  let existingRow = -1;
+  if (lastRow > 1) {
+    const ids = magSheet.getRange(2, 1, lastRow - 1, 1).getDisplayValues();
+    for (let i = 0; i < ids.length; i++) {
+      if (String(ids[i][0]).trim() === id) { existingRow = i + 2; break; }
+    }
+  }
+  if (existingRow !== -1) {
+    magSheet.getRange(existingRow, 1, 1, rowValues.length).setValues([rowValues]);
+    return { action: 'updated', row: existingRow, id: id };
+  }
+  magSheet.appendRow(rowValues);
+  return { action: 'appended', row: magSheet.getLastRow(), id: id };
 }
 
 function upsertAppStateKey_(sheet, key, valueObj) {
@@ -474,12 +550,26 @@ function doPost(e) {
   try {
     const raw = (e && e.postData && e.postData.contents) ? e.postData.contents : '{}';
     const payload = JSON.parse(raw);
+    if (SHARED_SECRET && String(payload.token || '') !== SHARED_SECRET) {
+      return respond_({ status: 'error', message: 'Unauthorized token' }, null);
+    }
     const ss = SpreadsheetApp.getActiveSpreadsheet();
     const sheet = getOrCreateStudySheet_();
     const mockSheet = getOrCreateMockSheet_();
     const caSheet = getOrCreateCASheet_();
+    const magSheet = getOrCreateMagSheet_();
     const appStateSheet = getOrCreateAppStateSheet_();
     getOrCreateDashboard_();
+
+    if (payload.type === 'mag' && payload.mag) {
+      const mRes = upsertMagRow_(magSheet, payload.mag);
+      return respond_({ status: 'ok', type: 'mag', action: mRes.action, row: mRes.row, id: mRes.id }, null);
+    }
+
+    if (payload.type === 'mag_delete' && payload.id) {
+      const removed = deleteRowById_(magSheet, 1, payload.id);
+      return respond_({ status: 'ok', type: 'mag_delete', removed: removed, id: payload.id }, null);
+    }
 
     if (payload.type === 'appstate' && payload.data && typeof payload.data === 'object') {
       const keys = Object.keys(payload.data);
@@ -534,7 +624,7 @@ function doPost(e) {
     }
 
     const result = upsertRow_(sheet, payload);
-    return respond_({ status: 'ok', action: result.action, row: result.row, date: result.date, syncedAt: result.syncedAt, spreadsheetUrl: ss.getUrl(), spreadsheetName: ss.getName() }, null);
+    return respond_({ status: 'ok', action: result.action, row: result.row, date: result.date, syncedAt: result.syncedAt, spreadsheetName: ss.getName() }, null);
   } catch (err) {
     return respond_({ status: 'error', message: err.message }, null);
   } finally {
@@ -548,16 +638,30 @@ function doGet(e) {
   const callback = String(params.callback || '').trim();
 
   try {
+    if (SHARED_SECRET && String(params.token || '') !== SHARED_SECRET) {
+      return respond_({ status: 'error', message: 'Unauthorized token' }, callback);
+    }
     const ss = SpreadsheetApp.getActiveSpreadsheet();
     const sheet = getOrCreateStudySheet_();
     const mockSheet = getOrCreateMockSheet_();
     const caSheet = getOrCreateCASheet_();
+    const magSheet = getOrCreateMagSheet_();
     const appStateSheet = getOrCreateAppStateSheet_();
     getOrCreateDashboard_();
 
     const totalDaysLogged = Math.max(0, sheet.getLastRow() - 1);
     const totalMocksLogged = Math.max(0, mockSheet.getLastRow() - 1);
     const totalCALogged = Math.max(0, caSheet.getLastRow() - 1);
+
+    if (action === 'mags') {
+      const mags = [];
+      const ml = magSheet.getLastRow();
+      if (ml > 1) {
+        const vals = magSheet.getRange(2, 1, ml - 1, MAG_HEADERS.length).getValues();
+        for (let i = 0; i < vals.length; i++) mags.push(magRowToObject_(vals[i]));
+      }
+      return respond_({ status: 'ok', mags: mags }, callback);
+    }
 
     if (action === 'ca_feed') {
       const force = String(params.refresh || '') === '1';
@@ -566,7 +670,7 @@ function doGet(e) {
     }
 
     if (action === 'appstate') {
-      return respond_({ status: 'ok', data: readAllAppState_(appStateSheet), spreadsheetUrl: ss.getUrl(), spreadsheetName: ss.getName() }, callback);
+      return respond_({ status: 'ok', data: readAllAppState_(appStateSheet), spreadsheetName: ss.getName() }, callback);
     }
 
     if (action === 'ca') {
@@ -578,7 +682,7 @@ function doGet(e) {
         for (let i = 0; i < vals.length; i++) items.push(caRowToObject_(vals[i], String(dDates[i][0]).trim()));
         items.sort(function(a, b) { return a.date < b.date ? 1 : (a.date > b.date ? -1 : 0); });
       }
-      return respond_({ status: 'ok', totalCALogged: totalCALogged, items: items, spreadsheetUrl: ss.getUrl(), spreadsheetName: ss.getName() }, callback);
+      return respond_({ status: 'ok', totalCALogged: totalCALogged, items: items, spreadsheetName: ss.getName() }, callback);
     }
 
     if (action === 'mocks') {
@@ -590,7 +694,7 @@ function doGet(e) {
         for (let i = 0; i < vals.length; i++) mocks.push(mockRowToObject_(vals[i], String(dDates[i][0]).trim()));
         mocks.sort(function(a, b) { return a.date < b.date ? 1 : (a.date > b.date ? -1 : 0); });
       }
-      return respond_({ status: 'ok', totalMocksLogged: totalMocksLogged, mocks: mocks, spreadsheetUrl: ss.getUrl(), spreadsheetName: ss.getName() }, callback);
+      return respond_({ status: 'ok', totalMocksLogged: totalMocksLogged, mocks: mocks, spreadsheetName: ss.getName() }, callback);
     }
 
     if (action === 'get' && params.date) {
@@ -601,11 +705,11 @@ function doGet(e) {
         const values = sheet.getRange(2, 1, lastRow - 1, HEADERS.length).getValues();
         for (let i = 0; i < displayDates.length; i++) {
           if (String(displayDates[i][0]).trim() === targetDate) {
-            return respond_({ status: 'ok', found: true, entry: rowToObject_(values[i], String(displayDates[i][0]).trim()), spreadsheetUrl: ss.getUrl(), spreadsheetName: ss.getName() }, callback);
+            return respond_({ status: 'ok', found: true, entry: rowToObject_(values[i], String(displayDates[i][0]).trim()), spreadsheetName: ss.getName() }, callback);
           }
         }
       }
-      return respond_({ status: 'ok', found: false, date: targetDate, spreadsheetUrl: ss.getUrl(), spreadsheetName: ss.getName() }, callback);
+      return respond_({ status: 'ok', found: false, date: targetDate, spreadsheetName: ss.getName() }, callback);
     }
 
     if (action === 'recent') {
@@ -618,15 +722,14 @@ function doGet(e) {
         for (let i = 0; i < values.length; i++) entries.push(rowToObject_(values[i], String(displayDates[i][0]).trim()));
         entries.sort(function(a, b) { return a.date < b.date ? 1 : (a.date > b.date ? -1 : 0); });
       }
-      return respond_({ status: 'ok', totalDaysLogged: totalDaysLogged, totalMocksLogged: totalMocksLogged, totalCALogged: totalCALogged, entries: entries.slice(0, limit), spreadsheetUrl: ss.getUrl(), spreadsheetName: ss.getName() }, callback);
+      return respond_({ status: 'ok', totalDaysLogged: totalDaysLogged, totalMocksLogged: totalMocksLogged, totalCALogged: totalCALogged, entries: entries.slice(0, limit), spreadsheetName: ss.getName() }, callback);
     }
 
     return respond_({
       status: 'ok',
-      version: 5,
-      message: 'Real-time Study Tracker Web App v5 (StudyLog + MockScores + CurrentAffairs + AppState + Live RSS) is connected.',
+      version: 6,
+      message: 'Real-time Study Tracker Web App v6 (StudyLog + MockScores + CurrentAffairs + Magazines + AppState + Live RSS) is connected.',
       spreadsheetName: ss.getName(),
-      spreadsheetUrl: ss.getUrl(),
       sheetName: SHEET_NAME,
       totalDaysLogged: totalDaysLogged,
       totalMocksLogged: totalMocksLogged,

@@ -1,0 +1,330 @@
+/**
+ * css/sections/dashboard.css — Dashboard Hero, Daily Goal Card, KPIs & Widgets
+ */
+
+.dashboard-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(300px, 1fr);
+  gap: 18px;
+  margin-bottom: 18px;
+}
+
+.welcome-card {
+  padding: 26px 28px;
+  background: var(--grad-surface-glow), var(--bg-surface);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 18px;
+}
+
+.hero-welcome-title {
+  font-size: 1.95rem;
+  font-weight: 780;
+  line-height: 1.18;
+  margin-bottom: 6px;
+}
+
+.hero-welcome-sub {
+  font-size: 0.94rem;
+  color: var(--text-secondary);
+  max-width: 52ch;
+}
+
+.hero-quote-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 14px;
+  border-radius: var(--r-sm);
+  background: rgba(8, 11, 24, 0.42);
+  border: 1px solid var(--border-glass);
+  font-size: 0.81rem;
+  color: var(--text-secondary);
+  font-style: italic;
+}
+
+:root[data-theme="light"] .hero-quote-line {
+  background: rgba(241, 245, 249, 0.72);
+}
+
+.hero-xp-row {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.hero-xp-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+/* Prominent Daily Goal Card */
+.daily-goal-card {
+  padding: 22px 24px;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  background: linear-gradient(145deg, rgba(124, 58, 237, 0.16), rgba(34, 211, 238, 0.08)), var(--bg-surface);
+}
+
+.goal-ring-wrap {
+  position: relative;
+  width: 118px;
+  height: 118px;
+  flex-shrink: 0;
+}
+
+.goal-ring-wrap svg {
+  width: 118px;
+  height: 118px;
+  transform: rotate(-90deg);
+}
+
+.goal-ring-track {
+  fill: none;
+  stroke: rgba(148, 163, 184, 0.16);
+  stroke-width: 10;
+}
+
+.goal-ring-fill {
+  fill: none;
+  stroke: url(#jpRingGrad);
+  stroke-width: 10;
+  stroke-linecap: round;
+  transition: stroke-dashoffset 0.65s var(--ease);
+}
+
+.goal-ring-center {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.goal-ring-pct {
+  font-size: 1.48rem;
+  font-weight: 780;
+  color: var(--text-primary);
+  line-height: 1;
+}
+
+.goal-ring-label {
+  font-size: 0.68rem;
+  color: var(--text-muted);
+  margin-top: 3px;
+}
+
+.goal-copy {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* 4-KPI Row */
+.kpi-card {
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.kpi-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.kpi-label {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.kpi-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+}
+
+.kpi-icon svg {
+  width: 17px;
+  height: 17px;
+}
+
+.kpi-value {
+  font-size: 1.55rem;
+  font-weight: 780;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+.kpi-hint {
+  font-size: 0.76rem;
+  color: var(--text-muted);
+}
+
+/* Upcoming Exams Countdown List */
+.countdown-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: 12px;
+}
+
+.exam-pill-card {
+  padding: 14px 16px;
+  border-radius: var(--r-md);
+  background: rgba(148, 163, 184, 0.05);
+  border: 1px solid var(--border-glass);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.exam-days {
+  font-size: 1.38rem;
+  font-weight: 780;
+  background: var(--grad-primary);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.exam-name {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.exam-date {
+  font-size: 0.74rem;
+  color: var(--text-muted);
+}
+
+/* Mini Focus Timer inside Dashboard */
+.mini-timer-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  text-align: center;
+}
+
+.mini-timer-clock {
+  font-size: 2.35rem;
+  font-weight: 780;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
+
+/* Quick Actions Grid */
+.quick-actions-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.quick-action-tile {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 13px;
+  border-radius: var(--r-md);
+  border: 1px solid var(--border-glass);
+  background: rgba(148, 163, 184, 0.05);
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  text-align: left;
+  transition: all var(--t-fast) var(--ease);
+}
+
+.quick-action-tile:hover {
+  transform: translateY(-1px);
+  border-color: var(--border-glow);
+  background: rgba(139, 92, 246, 0.14);
+}
+
+.quick-action-tile svg {
+  width: 17px;
+  height: 17px;
+  color: var(--cyan-text);
+  flex-shrink: 0;
+}
+
+/* Subject Performance Bars */
+.subject-perf-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.subject-perf-row {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.subject-perf-meta {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.82rem;
+}
+
+/* Compact Schedule Row (used on Dashboard & Timetable) */
+.schedule-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 13px 14px;
+  border-radius: var(--r-md);
+  border: 1px solid var(--border-glass);
+  background: rgba(148, 163, 184, 0.04);
+  transition: all var(--t-fast) var(--ease);
+}
+
+.schedule-row:hover {
+  border-color: var(--border-glow);
+  background: rgba(139, 92, 246, 0.08);
+}
+
+.schedule-row.is-done {
+  opacity: 0.68;
+}
+
+.schedule-row.is-done .schedule-row-title {
+  text-decoration: line-through;
+}
+
+.schedule-row-main {
+  min-width: 0;
+  flex: 1;
+}
+
+.schedule-row-title {
+  font-size: 0.89rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.schedule-row-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 3px;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
