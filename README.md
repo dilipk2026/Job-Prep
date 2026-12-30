@@ -14,7 +14,7 @@
 <p>
   <img src="https://img.shields.io/badge/Release-Production%20Ready%20(v18)-10b981?style=for-the-badge" alt="Production Ready v18" />
   <img src="https://img.shields.io/badge/Stack-HTML5%20%7C%20CSS3%20%7C%20Vanilla%20JS-22d3ee?style=for-the-badge" alt="Tech Stack" />
-  <img src="https://img.shields.io/badge/Sync-Google%20Sheets%20v6-8b5cf6?style=for-the-badge" alt="Google Sheets Sync v6" />
+  <img src="https://img.shields.io/badge/Sync-Google%20Sheets%20v7-8b5cf6?style=for-the-badge" alt="Google Sheets Sync v7" />
   <img src="https://img.shields.io/badge/Deploy-GitHub%20Pages-6366f1?style=for-the-badge" alt="GitHub Pages" />
   <img src="https://img.shields.io/badge/Frameworks-Zero-0ea5e9?style=for-the-badge" alt="Zero Frameworks" />
 </p>
@@ -123,19 +123,22 @@ Job-Prep/
 
 ---
 
-## Google Sheets Setup (`Code.gs` v6)
+## Google Sheets Setup (`Code.gs` v7 — Automated 6:00 AM IST)
 
 <details>
-<summary><strong>Click to expand step-by-step setup</strong></summary>
+<summary><strong>Click to expand step-by-step setup &amp; authorization</strong></summary>
 
 1. Open your Google Sheet → **Extensions → Apps Script**.
 2. Replace `Code.gs` with [`Code.gs`](Code.gs) from this repository and save (`Ctrl + S`).
-3. *(Optional Security)* Set `SHARED_SECRET` near the top of `Code.gs` if you want token protection on your `/exec` URL.
-4. *(Optional 6 AM News Digest)* Go to **Triggers → Add Trigger → `autoFetchDailyCAToSheet` → Time-driven → Day timer → 6am–7am**.
+3. **Run `setupDailyTrigger()` once** from the Apps Script toolbar and authorize access:
+   - Sets spreadsheet timezone to **`Asia/Kolkata`**.
+   - Auto-creates/preserves **`Dashboard`**, **`StudyLog`**, **`MockScores`**, **`CurrentAffairs` (20 columns)**, **`Magazines`**, **`AppState`**, and **`SyncLogs`**.
+   - Installs a **single non-duplicate daily 6:00 AM IST trigger** for `autoFetchDailyCAToSheet()`.
+4. *(Optional Security)* Set `SHARED_SECRET` near the top of `Code.gs` if you want token protection on your `/exec` URL.
 5. Deploy:
    - **Existing deployment:** **Deploy → Manage deployments → Edit → Version: New version → Deploy** (keeps the same `/exec` URL).
    - **New deployment:** **Deploy → New deployment → Web app → Execute as: Me → Who has access: Anyone → Deploy**.
-6. Ensure `SHEET_CONFIG.scriptUrl` in [`integrations/google-sheets.js`](integrations/google-sheets.js) points to your deployed `/exec` URL.
+6. Verify `SHEET_CONFIG.scriptUrl` in [`integrations/google-sheets.js`](integrations/google-sheets.js) matches your `/exec` URL.
 
 </details>
 

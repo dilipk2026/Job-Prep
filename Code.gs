@@ -1,36 +1,38 @@
 /**
- * Unified Exam Study Tracker — Google Apps Script Web App (v6 Complete Cloud Suite)
+ * Job Prep — Google Apps Script Web App Backend (v7 Automated Suite)
  *
- * Security (Optional): Set SHARED_SECRET below to a random phrase and pass
- * `?token=...` / `payload.token` if you want to restrict public `/exec` access.
+ * Spreadsheet Timezone: Asia/Kolkata (IST)
  *
- * Optional morning automation (6 AM Daily Digest):
- *  Apps Script -> Triggers -> Add Trigger -> autoFetchDailyCAToSheet -> Time-driven -> Day timer -> 6am-7am
+ * Sheets auto-created & preserved:
+ *  - Dashboard      : Live formula summary
+ *  - StudyLog       : Daily study progress, focus minutes, notes & task JSON
+ *  - MockScores     : Mock test scores, accuracy %, percentile, weak section & URL
+ *  - CurrentAffairs : 20-col automated daily CA news, takeaways, quiz & read/bookmark status
+ *  - Magazines      : Monthly free CA PDF library
+ *  - AppState       : Cross-device preferences, SRS cards, habits, exams, links & profile
+ *  - SyncLogs       : Operation audit log for automated & manual sync events
  *
- * Tabs auto-created & formatted:
- *  - Dashboard:      Live formula summary (Study, Mocks, Current Affairs)
- *  - StudyLog:       Daily progress, focus minutes, notes & task state JSON
- *  - MockScores:     Mock scores, accuracy %, percentile, weak section & Mock URL
- *  - CurrentAffairs: Daily life current affairs log (headline, key fact, category, priority, source)
- *  - AppState:       Cross-device cloud sync for SRS cards, Habits, Exam dates, Quick Links & Mock Links
+ * Setup (run once in Apps Script editor):
+ *  1. Paste this script into Extensions -> Apps Script -> Code.gs and Save.
+ *  2. Run `setupDailyTrigger()` once from the Run menu and authorize access.
+ *     -> Sets timezone to Asia/Kolkata, creates all sheets, and installs a single
+ *        idempotent daily 6:00 AM IST trigger for `autoFetchDailyCAToSheet()`.
+ *  3. Deploy -> Manage deployments -> Edit -> Version: New version -> Deploy
+ *     (Web App, Execute as: Me, Who has access: Anyone).
  *
- * Endpoints:
- *  - doPost(e): Supports study upsert, batch study, mock upsert/batch/delete,
- *               ca upsert/batch/delete, and appstate save.
- *  - doGet(e):  ?action=ping | get | recent | mocks | ca | appstate | ca_feed (live RSS!)
- *               Supports CORS JSON and optional safe JSONP callback fallback.
- *
- * Optional morning automation:
- *  Add a time-driven trigger for autoFetchDailyCAToSheet() in Apps Script Triggers
- *  to auto-log fresh PIB/AIR/RBI headlines every morning!
+ * Optional Security:
+ *  Set SHARED_SECRET to lock all GET/POST calls to requests passing `?token=...` / `payload.token`.
  */
-const SHARED_SECRET = ''; // Leave blank for open URL compatibility; set a string to lock endpoints.
+
+const SHARED_SECRET = '';
+const APP_TIMEZONE = 'Asia/Kolkata';
 
 const SHEET_NAME = 'StudyLog';
 const MOCK_SHEET_NAME = 'MockScores';
 const CA_SHEET_NAME = 'CurrentAffairs';
 const MAG_SHEET_NAME = 'Magazines';
 const APP_STATE_SHEET = 'AppState';
+const SYNC_LOG_SHEET = 'SyncLogs';
 const DASHBOARD_NAME = 'Dashboard';
 
 const HEADERS = [
@@ -63,16 +65,26 @@ const MOCK_HEADERS = [
 ];
 
 const CA_HEADERS = [
-  'CA ID',
-  'Date',
-  'Category',
-  'Language',
+  'ID',
+  'Published Date',
+  'Fetch Date',
   'Headline',
-  'Key Fact / Exam Note',
+  'Summary',
+  'Detailed Explanation',
+  'Category',
+  'Source Name',
   'Source URL',
-  'Importance',
-  'Revised',
-  'Synced At'
+  'Important Facts',
+  'Exam Relevance',
+  'Key Takeaways',
+  'Quiz Questions',
+  'Quiz Answers',
+  'Explanation',
+  'Difficulty',
+  'Is Important',
+  'Is Bookmarked',
+  'Read Status',
+  'Last Updated'
 ];
 
 const MAG_HEADERS = [
@@ -88,213 +100,296 @@ const MAG_HEADERS = [
 
 const APP_STATE_HEADERS = ['Key', 'JSON Value', 'Updated At'];
 
-const CA_RSS_FEEDS = [
-  { source: 'PIB India', category: 'Govt Schemes', url: 'https://pib.gov.in/RssMain.aspx?ModId=6&Lang=1&Regid=3' },
-  { source: 'RBI Releases', category: 'Banking & Economy', url: 'https://www.rbi.org.in/pressreleases_rss.xml' },
-  { source: 'AIR National', category: 'National News', url: 'https://newsonair.gov.in/National_rss.aspx' }
+const SYNC_LOG_HEADERS = [
+  'Sync ID',
+  'Operation',
+  'Sheet Name',
+  'Record ID',
+  'Status',
+  'Error Message',
+  'Timestamp'
 ];
+
+// Official Indian government / public-broadcaster RSS feeds (verifiable sources only)
+const CA_RSS_FEEDS = [
+  { source: 'PIB India', defaultCategory: 'Government Schemes', url: 'https://pib.gov.in/RssMain.aspx?ModId=6&Lang=1&Regid=3' },
+  { source: 'RBI Releases', defaultCategory: 'Economy & Banking', url: 'https://www.rbi.org.in/pressreleases_rss.xml' },
+  { source: 'AIR National', defaultCategory: 'National News', url: 'https://newsonair.gov.in/National_rss.aspx' },
+  { source: 'AIR Business', defaultCategory: 'Economy & Banking', url: 'https://newsonair.gov.in/Business_rss.aspx' },
+  { source: 'AIR International', defaultCategory: 'International News', url: 'https://newsonair.gov.in/International_rss.aspx' },
+  { source: 'AIR Sports', defaultCategory: 'Sports', url: 'https://newsonair.gov.in/Sports_rss.aspx' }
+];
+
+/* ============================== HELPERS ============================== */
+
+function ensureTimezone_(ss) {
+  try {
+    if (ss.getSpreadsheetTimeZone() !== APP_TIMEZONE) {
+      ss.setSpreadsheetTimeZone(APP_TIMEZONE);
+    }
+  } catch (err) { /* ignore permission limits */ }
+}
+
+function nowIST_(fmt) {
+  return Utilities.formatDate(new Date(), APP_TIMEZONE, fmt || 'yyyy-MM-dd HH:mm:ss');
+}
+
+function todayIST_() {
+  return Utilities.formatDate(new Date(), APP_TIMEZONE, 'yyyy-MM-dd');
+}
+
+function stripHtml_(str) {
+  return String(str || '').replace(/<[^>]*>/g, ' ').replace(/&nbsp;/gi, ' ').replace(/&amp;/gi, '&').replace(/\s+/g, ' ').trim();
+}
+
+function normalizeUrl_(rawUrl) {
+  const u = String(rawUrl || '').trim().toLowerCase();
+  if (!u) return '';
+  return u.split('#')[0].replace(/[?&](utm_[^=]+|ref|fbclid)=[^&]*/gi, '').replace(/\/+$/, '');
+}
+
+function hashKey_(text) {
+  const bytes = Utilities.computeDigest(Utilities.DigestAlgorithm.MD5, String(text || ''));
+  return bytes.map(function (b) {
+    const v = (b < 0 ? b + 256 : b).toString(16);
+    return v.length === 1 ? '0' + v : v;
+  }).join('').slice(0, 14);
+}
+
+function makeStableArticleId_(url, headline, pubDate) {
+  const normUrl = normalizeUrl_(url);
+  if (normUrl) return 'ca_' + hashKey_(normUrl);
+  return 'ca_' + hashKey_(String(headline || '').trim().toLowerCase() + '|' + String(pubDate || ''));
+}
+
+function categorizeHeadline_(title, summary, fallback) {
+  const t = (String(title || '') + ' ' + String(summary || '')).toLowerCase();
+  if (/\b(rbi|repo rate|gdp|inflation|sebi|nabard|bank|fiscal|budget|gst|forex|imf|world bank|rupee|economy|monetary|cpi|wpi)\b/.test(t)) return 'Economy & Banking';
+  if (/\b(scheme|yojana|mission|abhiyan|pm-|pradhan mantri|portal|subsidy|cabinet approves|launch(?:es|ed)? .* scheme)\b/.test(t)) return 'Government Schemes';
+  if (/\b(appoint(?:ed|ment)|takes charge|named as|chief justice|governor|chairman|director general|ceo|md of|president of)\b/.test(t)) return 'Appointments';
+  if (/\b(award|honour|honor|prize|padma|nobel|bharat ratna|booker|oscar|medal|laureate|receives)\b/.test(t)) return 'Awards & Honours';
+  if (/\b(defence|defense|drdo|isro defence|missile|navy|army|air force|exercise|ins |hal |rafale|submarine|border)\b/.test(t)) return 'Defence';
+  if (/\b(isro|satellite|pslv|gslv|ai |quantum|space|nasa|rocket|tech|cyber|semiconductor|5g|supercomputer|genome)\b/.test(t)) return 'Science & Technology';
+  if (/\b(climate|environment|cop\d+|tiger|wildlife|forest|carbon|solar|renewable|biodiversity|wetland|ramsar|green hydrogen)\b/.test(t)) return 'Environment';
+  if (/\b(cricket|hockey|chess|olympic|badminton|tennis|football|asian games|world cup|championship|grand prix|athlete)\b/.test(t)) return 'Sports';
+  if (/\b(index|report|ranking|ranked|survey|economic survey|global .* index|nfhs|census)\b/.test(t)) return 'Reports & Indexes';
+  if (/\b(day is observed|national .* day|world .* day|international day|observed on|theme for)\b/.test(t)) return 'Important Days';
+  if (/\b(un |united nations|g20|g7|brics|sco|asean|bilateral|summit|treaty|foreign minister|embassy|israel|ukraine|us |china|japan)\b/.test(t)) return 'International News';
+  return fallback || 'National News';
+}
+
+function getExamRelevance_(category) {
+  const map = {
+    'Economy & Banking': 'Banking, SSC CGL, UPSC',
+    'Government Schemes': 'UPSC, SSC, State PSC, Banking',
+    'Appointments': 'SSC, Banking, Railways',
+    'Awards & Honours': 'SSC, Railways, Banking',
+    'Defence': 'UPSC, CDS/NDA, SSC, Railways',
+    'Science & Technology': 'UPSC, SSC, Railways',
+    'Environment': 'UPSC, State PSC, SSC',
+    'Sports': 'SSC, Railways, Banking',
+    'Reports & Indexes': 'UPSC, Banking, SSC',
+    'Important Days': 'SSC, Railways, State Exams',
+    'International News': 'UPSC, Banking, SSC',
+    'National News': 'UPSC, SSC, Railways, State Exams'
+  };
+  return map[category] || 'UPSC, SSC, Banking, Railways';
+}
+
+/* ============================== SHEETS SETUP ============================== */
+
+function ensureHeader_(sheet, headers, bgHex) {
+  if (sheet.getLastRow() === 0 || sheet.getLastColumn() < headers.length) {
+    sheet.getRange(1, 1, 1, headers.length)
+      .setValues([headers])
+      .setFontWeight('bold')
+      .setBackground(bgHex)
+      .setFontColor('#f8fafc')
+      .setHorizontalAlignment('left');
+    sheet.setFrozenRows(1);
+  }
+}
 
 function getOrCreateStudySheet_() {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
-  let sheet = ss.getSheetByName(SHEET_NAME);
-  if (!sheet) sheet = ss.insertSheet(SHEET_NAME);
-  if (sheet.getLastRow() === 0 || sheet.getLastColumn() < HEADERS.length) {
-    const r = sheet.getRange(1, 1, 1, HEADERS.length);
-    r.setValues([HEADERS]).setFontWeight('bold').setBackground('#1e293b').setFontColor('#f8fafc').setHorizontalAlignment('left');
-    sheet.setFrozenRows(1);
-    const w = [110, 100, 120, 100, 110, 115, 130, 340, 260, 180, 185];
-    for (let i = 0; i < w.length; i++) sheet.setColumnWidth(i + 1, w[i]);
-    sheet.getRange('E2:E1000').setNumberFormat('0%');
-  }
-  return sheet;
+  let s = ss.getSheetByName(SHEET_NAME);
+  if (!s) s = ss.insertSheet(SHEET_NAME);
+  ensureHeader_(s, HEADERS, '#1e293b');
+  return s;
 }
 
 function getOrCreateMockSheet_() {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
-  let sheet = ss.getSheetByName(MOCK_SHEET_NAME);
-  if (!sheet) sheet = ss.insertSheet(MOCK_SHEET_NAME);
-  if (sheet.getLastRow() === 0 || sheet.getLastColumn() < MOCK_HEADERS.length) {
-    const r = sheet.getRange(1, 1, 1, MOCK_HEADERS.length);
-    r.setValues([MOCK_HEADERS]).setFontWeight('bold').setBackground('#312e81').setFontColor('#f8fafc').setHorizontalAlignment('left');
-    sheet.setFrozenRows(1);
-    const w = [140, 105, 110, 190, 80, 90, 90, 95, 95, 175, 220, 180];
-    for (let i = 0; i < w.length; i++) sheet.setColumnWidth(i + 1, w[i]);
-    sheet.getRange('G2:I1000').setNumberFormat('0.0"%"');
-  }
-  return sheet;
+  let s = ss.getSheetByName(MOCK_SHEET_NAME);
+  if (!s) s = ss.insertSheet(MOCK_SHEET_NAME);
+  ensureHeader_(s, MOCK_HEADERS, '#312e81');
+  return s;
 }
 
 function getOrCreateCASheet_() {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
-  let sheet = ss.getSheetByName(CA_SHEET_NAME);
-  if (!sheet) sheet = ss.insertSheet(CA_SHEET_NAME);
-  if (sheet.getLastRow() === 0 || sheet.getLastColumn() < CA_HEADERS.length) {
-    const r = sheet.getRange(1, 1, 1, CA_HEADERS.length);
-    r.setValues([CA_HEADERS]).setFontWeight('bold').setBackground('#0369a1').setFontColor('#f8fafc').setHorizontalAlignment('left');
-    sheet.setFrozenRows(1);
-    const w = [140, 105, 145, 95, 290, 320, 200, 95, 85, 180];
-    for (let i = 0; i < w.length; i++) sheet.setColumnWidth(i + 1, w[i]);
-  }
-  return sheet;
+  let s = ss.getSheetByName(CA_SHEET_NAME);
+  if (!s) s = ss.insertSheet(CA_SHEET_NAME);
+  ensureHeader_(s, CA_HEADERS, '#0369a1');
+  return s;
 }
 
 function getOrCreateMagSheet_() {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
-  let sheet = ss.getSheetByName(MAG_SHEET_NAME);
-  if (!sheet) sheet = ss.insertSheet(MAG_SHEET_NAME);
-  if (sheet.getLastRow() === 0 || sheet.getLastColumn() < MAG_HEADERS.length) {
-    const r = sheet.getRange(1, 1, 1, MAG_HEADERS.length);
-    r.setValues([MAG_HEADERS]).setFontWeight('bold').setBackground('#0f766e').setFontColor('#f8fafc').setHorizontalAlignment('left');
-    sheet.setFrozenRows(1);
-    const w = [140, 250, 130, 120, 100, 150, 260, 180];
-    for (let i = 0; i < w.length; i++) sheet.setColumnWidth(i + 1, w[i]);
-  }
-  return sheet;
+  let s = ss.getSheetByName(MAG_SHEET_NAME);
+  if (!s) s = ss.insertSheet(MAG_SHEET_NAME);
+  ensureHeader_(s, MAG_HEADERS, '#0f766e');
+  return s;
 }
 
 function getOrCreateAppStateSheet_() {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
-  let sheet = ss.getSheetByName(APP_STATE_SHEET);
-  if (!sheet) sheet = ss.insertSheet(APP_STATE_SHEET);
-  if (sheet.getLastRow() === 0 || sheet.getLastColumn() < APP_STATE_HEADERS.length) {
-    const r = sheet.getRange(1, 1, 1, APP_STATE_HEADERS.length);
-    r.setValues([APP_STATE_HEADERS]).setFontWeight('bold').setBackground('#4c1d95').setFontColor('#f8fafc').setHorizontalAlignment('left');
-    sheet.setFrozenRows(1);
-    sheet.setColumnWidth(1, 160);
-    sheet.setColumnWidth(2, 520);
-    sheet.setColumnWidth(3, 185);
-  }
-  return sheet;
+  let s = ss.getSheetByName(APP_STATE_SHEET);
+  if (!s) s = ss.insertSheet(APP_STATE_SHEET);
+  ensureHeader_(s, APP_STATE_HEADERS, '#4c1d95');
+  return s;
+}
+
+function getOrCreateSyncLogSheet_() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  let s = ss.getSheetByName(SYNC_LOG_SHEET);
+  if (!s) s = ss.insertSheet(SYNC_LOG_SHEET);
+  ensureHeader_(s, SYNC_LOG_HEADERS, '#334155');
+  return s;
 }
 
 function getOrCreateDashboard_() {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
-  let dash = ss.getSheetByName(DASHBOARD_NAME);
-  if (!dash) dash = ss.insertSheet(DASHBOARD_NAME, 0);
-  if (dash.getLastRow() < 26) {
-    dash.clear();
-    const rows = [
-      ['Unified Exam Study Tracker — Live Dashboard', ''],
-      ['Exams', 'SSC CGL • Banking • Railways'],
-      ['', ''],
-      ['Study Metric', 'Value'],
-      ['Total Days Logged', '=COUNTA(' + SHEET_NAME + '!A2:A)'],
-      ['Total Tasks Completed', '=SUM(' + SHEET_NAME + '!C2:C)'],
-      ['Total Tasks Planned', '=SUM(' + SHEET_NAME + '!D2:D)'],
-      ['Overall Completion %', '=IF(B7=0,0,B6/B7)'],
-      ['Average Daily Completion %', '=IF(B5=0,0,AVERAGE(' + SHEET_NAME + '!E2:E))'],
-      ['Total Focus Minutes', '=SUM(' + SHEET_NAME + '!F2:F)'],
-      ['Total Focus Hours', '=ROUND(B10/60,1)'],
-      ['Best Daily Focus (min)', '=IF(B5=0,0,MAX(' + SHEET_NAME + '!F2:F))'],
-      ['Last Synced Study Entry', '=IF(B5=0,"—",MAX(' + SHEET_NAME + '!A2:A))'],
-      ['', ''],
-      ['Mock Test Metric', 'Value'],
-      ['Total Mocks Logged', '=COUNTA(' + MOCK_SHEET_NAME + '!A2:A)'],
-      ['Average Mock Score %', '=IF(B16=0,0,AVERAGE(' + MOCK_SHEET_NAME + '!G2:G))'],
-      ['Best Mock Score %', '=IF(B16=0,0,MAX(' + MOCK_SHEET_NAME + '!G2:G))'],
-      ['Average Accuracy %', '=IF(B16=0,0,AVERAGE(' + MOCK_SHEET_NAME + '!H2:H))'],
-      ['Average Percentile', '=IF(B16=0,0,AVERAGE(' + MOCK_SHEET_NAME + '!I2:I))'],
-      ['', ''],
-      ['Current Affairs Metric', 'Value'],
-      ['Total CA Saved', '=COUNTA(' + CA_SHEET_NAME + '!A2:A)'],
-      ['High-Priority CA', '=COUNTIF(' + CA_SHEET_NAME + '!G2:G,"High")'],
-      ['CA Revised', '=COUNTIF(' + CA_SHEET_NAME + '!H2:H,"Yes")'],
-      ['CA Revised %', '=IF(B23=0,0,B25/B23)']
-    ];
-    dash.getRange(1, 1, rows.length, 2).setValues(rows);
-    dash.getRange('A1:B1').merge().setFontSize(14).setFontWeight('bold').setBackground('#312e81').setFontColor('#f8fafc');
-    dash.getRange('A2:B2').merge().setFontColor('#475569').setFontStyle('italic');
-    dash.getRange('A4:B4').setFontWeight('bold').setBackground('#1e293b').setFontColor('#f8fafc');
-    dash.getRange('A15:B15').setFontWeight('bold').setBackground('#0f766e').setFontColor('#f8fafc');
-    dash.getRange('A22:B22').setFontWeight('bold').setBackground('#0369a1').setFontColor('#f8fafc');
-    dash.getRange('B8:B9').setNumberFormat('0.0%');
-    dash.getRange('B13').setNumberFormat('yyyy-mm-dd');
-    dash.getRange('B17:B20').setNumberFormat('0.0"%"');
-    dash.getRange('B26').setNumberFormat('0.0%');
-    dash.setColumnWidth(1, 260);
-    dash.setColumnWidth(2, 170);
+  let d = ss.getSheetByName(DASHBOARD_NAME);
+  if (!d) d = ss.insertSheet(DASHBOARD_NAME);
+  if (d.getLastRow() === 0) {
+    d.getRange(1, 1, 7, 2).setValues([
+      ['Job Prep — Live Dashboard (v7)', 'Value'],
+      ['Days Logged (StudyLog)', '=MAX(0,COUNTA(StudyLog!A:A)-1)'],
+      ['Total Study Minutes', '=SUM(StudyLog!F2:F)'],
+      ['Mock Tests Logged', '=MAX(0,COUNTA(MockScores!A:A)-1)'],
+      ['Current Affairs Logged', '=MAX(0,COUNTA(CurrentAffairs!A:A)-1)'],
+      ['Magazines Saved', '=MAX(0,COUNTA(Magazines!A:A)-1)'],
+      ['Last Sync Event', '=IF(COUNTA(SyncLogs!G:G)>1,INDEX(SyncLogs!G:G,COUNTA(SyncLogs!G:G)),"None")']
+    ]);
+    d.getRange(1, 1, 1, 2).setFontWeight('bold').setBackground('#0f172a').setFontColor('#f8fafc');
+    d.setColumnWidth(1, 260);
+    d.setColumnWidth(2, 220);
   }
-  return dash;
+  return d;
 }
 
-function rowToObject_(rowValues, displayDate) {
-  let tasks = null;
-  const rawJson = String(rowValues[9] || '').trim();
-  if (rawJson) {
-    try {
-      const parsed = JSON.parse(rawJson);
-      if (Array.isArray(parsed)) tasks = parsed;
-    } catch (err) { tasks = null; }
+function logSyncOperation(operation, sheetName, recordId, status, errorMsg) {
+  try {
+    const s = getOrCreateSyncLogSheet_();
+    const id = 'syn_' + Date.now() + '_' + Math.floor(Math.random() * 1000);
+    s.appendRow([id, String(operation || ''), String(sheetName || ''), String(recordId || ''), String(status || 'ok'), String(errorMsg || ''), nowIST_()]);
+    // Trim SyncLogs softly when very large (> 500 rows)
+    const last = s.getLastRow();
+    if (last > 550) s.deleteRows(2, last - 500);
+  } catch (err) { /* avoid cascading failures */ }
+}
+
+/* ============================== ROW MAPPERS ============================== */
+
+function rowToObject_(r, displayDate) {
+  return {
+    date: displayDate || String(r[0] || ''),
+    day: String(r[1] || ''),
+    completedCount: Number(r[2]) || 0,
+    totalCount: Number(r[3]) || 0,
+    studyMinutes: Number(r[5]) || 0,
+    mockExam: String(r[6] || ''),
+    tasksSummary: String(r[7] || ''),
+    notes: String(r[8] || ''),
+    tasksJson: String(r[9] || '[]'),
+    lastSyncedAt: String(r[10] || '')
+  };
+}
+
+function mockRowToObject_(r, displayDate) {
+  return {
+    id: String(r[0] || ''),
+    date: displayDate || String(r[1] || ''),
+    exam: String(r[2] || ''),
+    testName: String(r[3] || ''),
+    score: Number(r[4]) || 0,
+    maxScore: Math.max(1, Number(r[5]) || 200),
+    accuracy: Number(r[7]) || 0,
+    percentile: Number(r[8]) || 0,
+    weakSection: String(r[9] || ''),
+    mockUrl: String(r[10] || ''),
+    syncedAt: String(r[11] || '')
+  };
+}
+
+function caRowToObject_(r, displayDate) {
+  // Support both legacy 10-col rows and new 20-col rows safely
+  if (r.length < 15 || !String(r[7] || '').trim() && /^https?:\/\//i.test(String(r[6] || ''))) {
+    return {
+      id: String(r[0] || ''),
+      date: displayDate || String(r[1] || ''),
+      publishedDate: displayDate || String(r[1] || ''),
+      fetchDate: displayDate || String(r[1] || ''),
+      category: String(r[2] || 'National News'),
+      language: String(r[3] || 'English'),
+      headline: String(r[4] || ''),
+      summary: String(r[5] || ''),
+      keyFact: String(r[5] || ''),
+      source: 'Saved Note',
+      sourceUrl: String(r[6] || ''),
+      importance: String(r[7] || 'Medium'),
+      revised: String(r[8] || '').toLowerCase() === 'yes',
+      read: false,
+      bookmarked: false,
+      lastUpdated: String(r[9] || '')
+    };
   }
   return {
-    date: displayDate || String(rowValues[0] || '').trim(),
-    day: String(rowValues[1] || '').trim(),
-    completedCount: Number(rowValues[2]) || 0,
-    totalCount: Number(rowValues[3]) || 0,
-    completionPct: totalPctNumber_(rowValues[2], rowValues[3]),
-    studyMinutes: Number(rowValues[5]) || 0,
-    mockExam: String(rowValues[6] || '').trim(),
-    tasksSummary: String(rowValues[7] || ''),
-    notes: String(rowValues[8] || ''),
-    tasks: tasks,
-    lastSyncedAt: String(rowValues[10] || '')
+    id: String(r[0] || ''),
+    date: displayDate || String(r[1] || ''),
+    publishedDate: displayDate || String(r[1] || ''),
+    fetchDate: String(r[2] || ''),
+    headline: String(r[3] || ''),
+    summary: String(r[4] || ''),
+    keyFact: String(r[4] || ''),
+    detailedExplanation: String(r[5] || ''),
+    category: String(r[6] || 'National News'),
+    source: String(r[7] || ''),
+    sourceUrl: String(r[8] || ''),
+    importantFacts: String(r[9] || ''),
+    examRelevance: String(r[10] || ''),
+    keyTakeaways: String(r[11] || ''),
+    quizQuestions: String(r[12] || ''),
+    quizAnswers: String(r[13] || ''),
+    explanation: String(r[14] || ''),
+    difficulty: String(r[15] || 'Medium'),
+    importance: String(r[16] || '').toLowerCase() === 'yes' ? 'High' : 'Medium',
+    bookmarked: String(r[17] || '').toLowerCase() === 'yes',
+    read: String(r[18] || '').toLowerCase() === 'yes',
+    revised: String(r[18] || '').toLowerCase() === 'yes',
+    lastUpdated: String(r[19] || '')
   };
 }
 
-function mockRowToObject_(rowValues, displayDate) {
+function magRowToObject_(r) {
   return {
-    id: String(rowValues[0] || '').trim(),
-    date: displayDate || String(rowValues[1] || '').trim(),
-    exam: String(rowValues[2] || '').trim(),
-    testName: String(rowValues[3] || '').trim(),
-    score: Number(rowValues[4]) || 0,
-    maxScore: Number(rowValues[5]) || 100,
-    scorePct: Number(rowValues[6]) || 0,
-    accuracy: Number(rowValues[7]) || 0,
-    percentile: Number(rowValues[8]) || 0,
-    weakSection: String(rowValues[9] || '').trim(),
-    mockUrl: String(rowValues[10] || '').trim(),
-    syncedAt: String(rowValues[11] || '')
+    id: String(r[0] || ''),
+    title: String(r[1] || ''),
+    monthYear: String(r[2] || ''),
+    exam: String(r[3] || ''),
+    language: String(r[4] || 'English'),
+    publisher: String(r[5] || ''),
+    url: String(r[6] || ''),
+    syncedAt: String(r[7] || '')
   };
 }
 
-function caRowToObject_(rowValues, displayDate) {
-  return {
-    id: String(rowValues[0] || '').trim(),
-    date: displayDate || String(rowValues[1] || '').trim(),
-    category: String(rowValues[2] || '').trim(),
-    language: String(rowValues[3] || 'English').trim(),
-    headline: String(rowValues[4] || '').trim(),
-    keyFact: String(rowValues[5] || '').trim(),
-    sourceUrl: String(rowValues[6] || '').trim(),
-    importance: String(rowValues[7] || 'Medium').trim(),
-    revised: String(rowValues[8] || '').toLowerCase() === 'yes',
-    syncedAt: String(rowValues[9] || '')
-  };
-}
-
-function magRowToObject_(rowValues) {
-  return {
-    id: String(rowValues[0] || '').trim(),
-    title: String(rowValues[1] || '').trim(),
-    monthYear: String(rowValues[2] || '').trim(),
-    exam: String(rowValues[3] || 'UPSC / IAS').trim(),
-    language: String(rowValues[4] || 'English').trim(),
-    publisher: String(rowValues[5] || '').trim(),
-    url: String(rowValues[6] || '').trim(),
-    syncedAt: String(rowValues[7] || '')
-  };
-}
-
-function totalPctNumber_(done, total) {
-  const t = Number(total) || 0;
-  const d = Number(done) || 0;
-  return t > 0 ? Math.round((d / t) * 100) : 0;
-}
+/* ============================== UPSERTS ============================== */
 
 function deleteRowById_(sheet, idColIndex, targetId) {
   const lastRow = sheet.getLastRow();
-  if (lastRow <= 1 || !targetId) return false;
+  if (lastRow <= 1) return false;
   const ids = sheet.getRange(2, idColIndex, lastRow - 1, 1).getDisplayValues();
   for (let i = ids.length - 1; i >= 0; i--) {
     if (String(ids[i][0]).trim() === String(targetId).trim()) {
@@ -306,148 +401,190 @@ function deleteRowById_(sheet, idColIndex, targetId) {
 }
 
 function upsertRow_(sheet, data) {
-  const date = String(data.date || '').trim();
-  if (!date) throw new Error('Missing date field');
+  const date = String(data.date || todayIST_()).trim();
   const day = String(data.day || '').trim();
-  const completedCount = Number(data.completedCount) || 0;
-  const totalCount = Number(data.totalCount) || 0;
-  const completionRatio = totalCount > 0 ? completedCount / totalCount : 0;
-  const studyMinutes = Math.max(0, Math.round(Number(data.studyMinutes) || 0));
-  const mockExam = String(data.mockExam || '').trim();
+  const done = Number(data.completedCount) || 0;
+  const total = Number(data.totalCount) || 0;
+  const pct = total > 0 ? done / total : 0;
+  const studyMin = Number(data.studyMinutes) || 0;
+  const mockExam = String(data.mockExam || '');
   const tasksSummary = String(data.tasksSummary || '');
   const notes = String(data.notes || '');
-  const tasksJson = typeof data.tasksJson === 'string'
-    ? data.tasksJson
-    : (Array.isArray(data.tasks) ? JSON.stringify(data.tasks) : '');
-  const syncedAt = new Date().toISOString();
-  const rowValues = [date, day, completedCount, totalCount, completionRatio, studyMinutes, mockExam, tasksSummary, notes, tasksJson, syncedAt];
+  const tasksJson = typeof data.tasksJson === 'string' ? data.tasksJson : JSON.stringify(data.tasksJson || []);
+  const syncedAt = nowIST_();
+  const vals = [date, day, done, total, pct, studyMin, mockExam, tasksSummary, notes, tasksJson, syncedAt];
 
-  const lastRow = sheet.getLastRow();
-  let existingRow = -1;
-  if (lastRow > 1) {
-    const dates = sheet.getRange(2, 1, lastRow - 1, 1).getDisplayValues();
+  const last = sheet.getLastRow();
+  if (last > 1) {
+    const dates = sheet.getRange(2, 1, last - 1, 1).getDisplayValues();
     for (let i = 0; i < dates.length; i++) {
-      if (String(dates[i][0]).trim() === date) { existingRow = i + 2; break; }
+      if (String(dates[i][0]).trim() === date) {
+        sheet.getRange(i + 2, 1, 1, vals.length).setValues([vals]);
+        return { action: 'updated', row: i + 2, date: date, syncedAt: syncedAt };
+      }
     }
   }
-  if (existingRow !== -1) {
-    sheet.getRange(existingRow, 1, 1, rowValues.length).setValues([rowValues]);
-    return { action: 'updated', row: existingRow, date: date, syncedAt: syncedAt };
-  }
-  sheet.appendRow(rowValues);
+  sheet.appendRow(vals);
   return { action: 'appended', row: sheet.getLastRow(), date: date, syncedAt: syncedAt };
 }
 
 function upsertMockRow_(mockSheet, mock) {
   const id = String(mock.id || ('mock_' + Date.now())).trim();
-  const date = String(mock.date || '').trim();
-  const exam = String(mock.exam || '').trim();
+  const date = String(mock.date || todayIST_()).trim();
+  const exam = String(mock.exam || 'SSC CGL').trim();
   const testName = String(mock.testName || '').trim();
   const score = Number(mock.score) || 0;
-  const maxScore = Math.max(1, Number(mock.maxScore) || 100);
-  const scorePct = Math.round((score / maxScore) * 1000) / 10;
-  const accuracy = Number(mock.accuracy) || 0;
-  const percentile = Number(mock.percentile) || 0;
-  const weakSection = String(mock.weakSection || '').trim();
-  const mockUrl = String(mock.mockUrl || '').trim();
-  const syncedAt = new Date().toISOString();
-  const rowValues = [id, date, exam, testName, score, maxScore, scorePct, accuracy, percentile, weakSection, mockUrl, syncedAt];
+  const maxScore = Math.max(1, Number(mock.maxScore) || 200);
+  const scorePct = Number(((score / maxScore) * 100).toFixed(1));
+  const acc = Number(mock.accuracy) || 0;
+  const perc = Number(mock.percentile) || 0;
+  const weak = String(mock.weakSection || '');
+  const mockUrl = String(mock.mockUrl || '');
+  const syncedAt = nowIST_();
+  const vals = [id, date, exam, testName, score, maxScore, scorePct, acc, perc, weak, mockUrl, syncedAt];
 
-  const lastRow = mockSheet.getLastRow();
-  let existingRow = -1;
-  if (lastRow > 1) {
-    const ids = mockSheet.getRange(2, 1, lastRow - 1, 1).getDisplayValues();
+  const last = mockSheet.getLastRow();
+  if (last > 1) {
+    const ids = mockSheet.getRange(2, 1, last - 1, 1).getDisplayValues();
     for (let i = 0; i < ids.length; i++) {
-      if (String(ids[i][0]).trim() === id) { existingRow = i + 2; break; }
+      if (String(ids[i][0]).trim() === id) {
+        mockSheet.getRange(i + 2, 1, 1, vals.length).setValues([vals]);
+        return { action: 'updated', row: i + 2, id: id };
+      }
     }
   }
-  if (existingRow !== -1) {
-    mockSheet.getRange(existingRow, 1, 1, rowValues.length).setValues([rowValues]);
-    return { action: 'updated', row: existingRow, id: id };
-  }
-  mockSheet.appendRow(rowValues);
+  mockSheet.appendRow(vals);
   return { action: 'appended', row: mockSheet.getLastRow(), id: id };
 }
 
-function upsertCARow_(caSheet, item) {
-  const id = String(item.id || ('ca_' + Date.now())).trim();
-  const date = String(item.date || '').trim();
-  const category = String(item.category || 'National News').trim();
-  const language = String(item.language || 'English').trim();
+function saveCurrentAffairs(caSheet, item, preserveUserFlags) {
+  const pubDate = String(item.publishedDate || item.date || todayIST_()).trim();
+  const fetchDate = String(item.fetchDate || todayIST_()).trim();
   const headline = String(item.headline || '').trim();
-  const keyFact = String(item.keyFact || '').trim();
-  const sourceUrl = String(item.sourceUrl || '').trim();
-  const importance = String(item.importance || 'Medium').trim();
-  const revised = item.revised ? 'Yes' : 'No';
-  const syncedAt = new Date().toISOString();
-  const rowValues = [id, date, category, language, headline, keyFact, sourceUrl, importance, revised, syncedAt];
+  if (!headline) return { action: 'skipped', reason: 'empty headline' };
 
-  const lastRow = caSheet.getLastRow();
+  const sourceUrl = String(item.sourceUrl || '').trim();
+  const normUrl = normalizeUrl_(sourceUrl);
+  const id = String(item.id || makeStableArticleId_(sourceUrl, headline, pubDate)).trim();
+  const summary = String(item.summary || item.keyFact || '').trim();
+  const detailed = String(item.detailedExplanation || summary).trim();
+  const category = String(item.category || categorizeHeadline_(headline, summary, 'National News')).trim();
+  const sourceName = String(item.source || item.sourceName || 'Manual Entry').trim();
+  const impFacts = String(item.importantFacts || '').trim();
+  const relevance = String(item.examRelevance || getExamRelevance_(category)).trim();
+  const takeaways = String(item.keyTakeaways || '').trim();
+  const qText = String(item.quizQuestions || '').trim();
+  const qAns = String(item.quizAnswers || '').trim();
+  const qExp = String(item.explanation || '').trim();
+  const diff = String(item.difficulty || 'Medium').trim();
+  const isImportant = (item.importance === 'High' || item.isImportant) ? 'Yes' : 'No';
+  const isBookmarked = item.bookmarked ? 'Yes' : 'No';
+  const readStatus = (item.read || item.revised) ? 'Yes' : 'No';
+  const updatedAt = nowIST_();
+
+  const last = caSheet.getLastRow();
   let existingRow = -1;
-  if (lastRow > 1) {
-    const ids = caSheet.getRange(2, 1, lastRow - 1, 1).getDisplayValues();
-    for (let i = 0; i < ids.length; i++) {
-      if (String(ids[i][0]).trim() === id) { existingRow = i + 2; break; }
+  let existingData = null;
+
+  if (last > 1) {
+    const rows = caSheet.getRange(2, 1, last - 1, CA_HEADERS.length).getValues();
+    for (let i = 0; i < rows.length; i++) {
+      const rId = String(rows[i][0] || '').trim();
+      const rHeadline = String(rows[i][3] || '').trim().toLowerCase();
+      const rUrl = normalizeUrl_(rows[i][8]);
+      if (rId === id || (normUrl && rUrl === normUrl) || rHeadline === headline.toLowerCase()) {
+        existingRow = i + 2;
+        existingData = rows[i];
+        break;
+      }
     }
   }
+
+  const finalBookmarked = (preserveUserFlags && existingData) ? String(existingData[17] || isBookmarked) : isBookmarked;
+  const finalRead = (preserveUserFlags && existingData) ? String(existingData[18] || readStatus) : readStatus;
+
+  const vals = [
+    existingData ? String(existingData[0]) : id,
+    pubDate,
+    fetchDate,
+    headline,
+    summary,
+    detailed,
+    category,
+    sourceName,
+    sourceUrl,
+    impFacts,
+    relevance,
+    takeaways,
+    qText,
+    qAns,
+    qExp,
+    diff,
+    isImportant,
+    finalBookmarked,
+    finalRead,
+    updatedAt
+  ];
+
   if (existingRow !== -1) {
-    caSheet.getRange(existingRow, 1, 1, rowValues.length).setValues([rowValues]);
-    return { action: 'updated', row: existingRow, id: id };
+    if (preserveUserFlags) {
+      // Do not overwrite existing user-edited entries during automated RSS refresh
+      return { action: 'duplicate', row: existingRow, id: vals[0] };
+    }
+    caSheet.getRange(existingRow, 1, 1, vals.length).setValues([vals]);
+    return { action: 'updated', row: existingRow, id: vals[0] };
   }
-  caSheet.appendRow(rowValues);
-  return { action: 'appended', row: caSheet.getLastRow(), id: id };
+  caSheet.appendRow(vals);
+  return { action: 'appended', row: caSheet.getLastRow(), id: vals[0] };
 }
 
 function upsertMagRow_(magSheet, mag) {
   const id = String(mag.id || ('mag_' + Date.now())).trim();
-  const title = String(mag.title || '').trim();
-  const monthYear = String(mag.monthYear || '').trim();
-  const exam = String(mag.exam || 'UPSC / IAS').trim();
-  const language = String(mag.language || 'English').trim();
-  const publisher = String(mag.publisher || '').trim();
-  const url = String(mag.url || '').trim();
-  const syncedAt = new Date().toISOString();
-  const rowValues = [id, title, monthYear, exam, language, publisher, url, syncedAt];
-
-  const lastRow = magSheet.getLastRow();
-  let existingRow = -1;
-  if (lastRow > 1) {
-    const ids = magSheet.getRange(2, 1, lastRow - 1, 1).getDisplayValues();
+  const vals = [
+    id,
+    String(mag.title || '').trim(),
+    String(mag.monthYear || '').trim(),
+    String(mag.exam || 'UPSC / IAS').trim(),
+    String(mag.language || 'English').trim(),
+    String(mag.publisher || '').trim(),
+    String(mag.url || '').trim(),
+    nowIST_()
+  ];
+  const last = magSheet.getLastRow();
+  if (last > 1) {
+    const ids = magSheet.getRange(2, 1, last - 1, 1).getDisplayValues();
     for (let i = 0; i < ids.length; i++) {
-      if (String(ids[i][0]).trim() === id) { existingRow = i + 2; break; }
+      if (String(ids[i][0]).trim() === id) {
+        magSheet.getRange(i + 2, 1, 1, vals.length).setValues([vals]);
+        return { action: 'updated', row: i + 2, id: id };
+      }
     }
   }
-  if (existingRow !== -1) {
-    magSheet.getRange(existingRow, 1, 1, rowValues.length).setValues([rowValues]);
-    return { action: 'updated', row: existingRow, id: id };
-  }
-  magSheet.appendRow(rowValues);
+  magSheet.appendRow(vals);
   return { action: 'appended', row: magSheet.getLastRow(), id: id };
 }
 
 function upsertAppStateKey_(sheet, key, valueObj) {
-  const nowIso = new Date().toISOString();
+  const nowStr = nowIST_();
   const jsonStr = typeof valueObj === 'string' ? valueObj : JSON.stringify(valueObj);
-  const lastRow = sheet.getLastRow();
-  let existingRow = -1;
-  if (lastRow > 1) {
-    const keys = sheet.getRange(2, 1, lastRow - 1, 1).getDisplayValues();
+  const last = sheet.getLastRow();
+  if (last > 1) {
+    const keys = sheet.getRange(2, 1, last - 1, 1).getDisplayValues();
     for (let i = 0; i < keys.length; i++) {
-      if (String(keys[i][0]).trim() === key) { existingRow = i + 2; break; }
+      if (String(keys[i][0]).trim() === key) {
+        sheet.getRange(i + 2, 1, 1, 3).setValues([[key, jsonStr, nowStr]]);
+        return;
+      }
     }
   }
-  if (existingRow !== -1) {
-    sheet.getRange(existingRow, 1, 1, 3).setValues([[key, jsonStr, nowIso]]);
-  } else {
-    sheet.appendRow([key, jsonStr, nowIso]);
-  }
+  sheet.appendRow([key, jsonStr, nowStr]);
 }
 
 function readAllAppState_(sheet) {
   const result = {};
-  const lastRow = sheet.getLastRow();
-  if (lastRow <= 1) return result;
-  const rows = sheet.getRange(2, 1, lastRow - 1, 2).getValues();
+  const last = sheet.getLastRow();
+  if (last <= 1) return result;
+  const rows = sheet.getRange(2, 1, last - 1, 2).getValues();
   for (let i = 0; i < rows.length; i++) {
     const k = String(rows[i][0] || '').trim();
     if (!k) continue;
@@ -457,13 +594,11 @@ function readAllAppState_(sheet) {
   return result;
 }
 
-function stripHtml_(str) {
-  return String(str || '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
-}
+/* ============================== RSS AUTOMATION ============================== */
 
 function fetchLiveCAFeed_(forceRefresh) {
   const cache = CacheService.getScriptCache();
-  const cacheKey = 'examprep_ca_feed_v5';
+  const cacheKey = 'jobprep_ca_feed_v7';
   if (!forceRefresh) {
     const cached = cache.get(cacheKey);
     if (cached) {
@@ -471,8 +606,10 @@ function fetchLiveCAFeed_(forceRefresh) {
     }
   }
 
+  const seenKeys = {};
   const items = [];
   const errors = [];
+
   for (let f = 0; f < CA_RSS_FEEDS.length; f++) {
     const feed = CA_RSS_FEEDS[f];
     try {
@@ -482,67 +619,181 @@ function fetchLiveCAFeed_(forceRefresh) {
         continue;
       }
       const xml = XmlService.parse(resp.getContentText());
-      const root = xml.getRootElement();
-      const channel = root.getChild('channel');
+      const channel = xml.getRootElement().getChild('channel');
       if (!channel) continue;
       const entries = channel.getChildren('item');
-      const take = Math.min(8, entries.length);
+      const take = Math.min(10, entries.length);
+
       for (let i = 0; i < take; i++) {
         const entry = entries[i];
-        const title = stripHtml_(entry.getChildText('title'));
-        const summary = stripHtml_(entry.getChildText('description')).slice(0, 220);
+        const headline = stripHtml_(entry.getChildText('title'));
+        const summary = stripHtml_(entry.getChildText('description')).slice(0, 320);
         const link = String(entry.getChildText('link') || '').trim();
         const pubRaw = String(entry.getChildText('pubDate') || '').trim();
-        let dateIso = Utilities.formatDate(new Date(), Session.getScriptTimeZone() || 'Asia/Kolkata', 'yyyy-MM-dd');
+        let pubDate = todayIST_();
         if (pubRaw) {
           const parsed = new Date(pubRaw);
-          if (!isNaN(parsed.getTime())) {
-            dateIso = Utilities.formatDate(parsed, Session.getScriptTimeZone() || 'Asia/Kolkata', 'yyyy-MM-dd');
-          }
+          if (!isNaN(parsed.getTime())) pubDate = Utilities.formatDate(parsed, APP_TIMEZONE, 'yyyy-MM-dd');
         }
-        if (title) {
-          items.push({
-            id: 'feed_' + f + '_' + i + '_' + dateIso,
-            date: dateIso,
-            source: feed.source,
-            category: feed.category,
-            headline: title,
-            keyFact: summary,
-            sourceUrl: link
-          });
-        }
+        if (!headline) continue;
+
+        const id = makeStableArticleId_(link, headline, pubDate);
+        if (seenKeys[id]) continue;
+        seenKeys[id] = true;
+
+        const category = categorizeHeadline_(headline, summary, feed.defaultCategory);
+        items.push({
+          id: id,
+          date: pubDate,
+          publishedDate: pubDate,
+          fetchDate: todayIST_(),
+          source: feed.source,
+          category: category,
+          headline: headline,
+          summary: summary,
+          keyFact: summary,
+          examRelevance: getExamRelevance_(category),
+          sourceUrl: link
+        });
       }
     } catch (err) {
       errors.push(feed.source + ': ' + err.message);
     }
   }
 
+  items.sort(function (a, b) { return a.date < b.date ? 1 : (a.date > b.date ? -1 : 0); });
   const out = { items: items, errors: errors, fetchedAt: new Date().toISOString() };
   try {
-    const serialized = JSON.stringify(out);
-    if (serialized.length < 95000) cache.put(cacheKey, serialized, 1800); // 30 mins
-  } catch (err) { /* ignore cache size */ }
+    const json = JSON.stringify(out);
+    if (json.length < 95000) cache.put(cacheKey, json, 1800);
+  } catch (err) { /* ignore cache limit */ }
   return out;
 }
 
-/** Optional: Run daily via Apps Script Time-Driven Trigger to auto-log top headlines */
+/**
+ * Scheduled Daily Automation — Runs automatically every day at 6:00 AM IST.
+ * Deduplicates articles, preserves existing user read/bookmark states, and logs to SyncLogs.
+ */
 function autoFetchDailyCAToSheet() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  ensureTimezone_(ss);
   const caSheet = getOrCreateCASheet_();
+  getOrCreateDashboard_();
+
   const feed = fetchLiveCAFeed_(true);
-  const top = feed.items.slice(0, 10);
-  for (let i = 0; i < top.length; i++) {
-    upsertCARow_(caSheet, {
-      id: top[i].id,
-      date: top[i].date,
-      category: top[i].category,
-      headline: top[i].headline,
-      keyFact: top[i].keyFact,
-      sourceUrl: top[i].sourceUrl,
-      importance: 'Medium',
-      revised: false
-    });
+  let added = 0;
+  let skipped = 0;
+  const take = Math.min(25, feed.items.length);
+
+  for (let i = 0; i < take; i++) {
+    const res = saveCurrentAffairs(caSheet, feed.items[i], true);
+    if (res.action === 'appended') added++;
+    else skipped++;
   }
+
+  const msg = 'Added ' + added + ', skipped ' + skipped + ' dupes' + (feed.errors.length ? '; errors: ' + feed.errors.join(' | ') : '');
+  logSyncOperation('autoFetchDailyCA', CA_SHEET_NAME, 'batch_' + todayIST_(), feed.errors.length && added === 0 ? 'warn' : 'ok', msg);
+  return { added: added, skipped: skipped, errors: feed.errors, fetchedAt: feed.fetchedAt };
 }
+
+/**
+ * Run ONCE in Apps Script Editor to set Asia/Kolkata timezone, initialize all tabs,
+ * and configure a single non-duplicate 6:00 AM IST daily trigger.
+ */
+function setupDailyTrigger() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  ensureTimezone_(ss);
+  getOrCreateStudySheet_();
+  getOrCreateMockSheet_();
+  getOrCreateCASheet_();
+  getOrCreateMagSheet_();
+  getOrCreateAppStateSheet_();
+  getOrCreateSyncLogSheet_();
+  getOrCreateDashboard_();
+
+  // Remove any existing triggers for autoFetchDailyCAToSheet to prevent duplicates
+  const existing = ScriptApp.getProjectTriggers();
+  for (let i = 0; i < existing.length; i++) {
+    if (existing[i].getHandlerFunction() === 'autoFetchDailyCAToSheet') {
+      ScriptApp.deleteTrigger(existing[i]);
+    }
+  }
+
+  ScriptApp.newTrigger('autoFetchDailyCAToSheet')
+    .timeBased()
+    .everyDays(1)
+    .atHour(6)
+    .inTimezone(APP_TIMEZONE)
+    .create();
+
+  logSyncOperation('setupDailyTrigger', 'Triggers', '6AM_IST', 'ok', 'Daily 6:00 AM IST trigger configured');
+  return 'Configured daily 6:00 AM IST trigger for autoFetchDailyCAToSheet().';
+}
+
+/* ============================== READ HELPERS ============================== */
+
+function getCurrentAffairs(caSheet) {
+  const items = [];
+  const last = caSheet.getLastRow();
+  if (last > 1) {
+    const dDates = caSheet.getRange(2, 2, last - 1, 1).getDisplayValues();
+    const vals = caSheet.getRange(2, 1, last - 1, CA_HEADERS.length).getValues();
+    for (let i = 0; i < vals.length; i++) {
+      items.push(caRowToObject_(vals[i], String(dDates[i][0]).trim()));
+    }
+    items.sort(function (a, b) { return a.date < b.date ? 1 : (a.date > b.date ? -1 : 0); });
+  }
+  return items;
+}
+
+function getAllApplicationData(ss) {
+  const studySheet = getOrCreateStudySheet_();
+  const mockSheet = getOrCreateMockSheet_();
+  const caSheet = getOrCreateCASheet_();
+  const magSheet = getOrCreateMagSheet_();
+  const appStateSheet = getOrCreateAppStateSheet_();
+
+  const mocks = [];
+  const mLast = mockSheet.getLastRow();
+  if (mLast > 1) {
+    const dDates = mockSheet.getRange(2, 2, mLast - 1, 1).getDisplayValues();
+    const vals = mockSheet.getRange(2, 1, mLast - 1, MOCK_HEADERS.length).getValues();
+    for (let i = 0; i < vals.length; i++) mocks.push(mockRowToObject_(vals[i], String(dDates[i][0]).trim()));
+  }
+
+  const mags = [];
+  const mgLast = magSheet.getLastRow();
+  if (mgLast > 1) {
+    const vals = magSheet.getRange(2, 1, mgLast - 1, MAG_HEADERS.length).getValues();
+    for (let i = 0; i < vals.length; i++) mags.push(magRowToObject_(vals[i]));
+  }
+
+  const today = todayIST_();
+  let todayStudy = null;
+  const sLast = studySheet.getLastRow();
+  if (sLast > 1) {
+    const dates = studySheet.getRange(2, 1, sLast - 1, 1).getDisplayValues();
+    const vals = studySheet.getRange(2, 1, sLast - 1, HEADERS.length).getValues();
+    for (let i = 0; i < dates.length; i++) {
+      if (String(dates[i][0]).trim() === today) { todayStudy = rowToObject_(vals[i], today); break; }
+    }
+  }
+
+  return {
+    status: 'ok',
+    version: 7,
+    timezone: APP_TIMEZONE,
+    spreadsheetName: ss.getName(),
+    todayStudy: todayStudy,
+    mocks: mocks,
+    ca: getCurrentAffairs(caSheet),
+    mags: mags,
+    appstate: readAllAppState_(appStateSheet),
+    serverTime: new Date().toISOString()
+  };
+}
+
+/* ============================== HTTP HANDLERS ============================== */
 
 function doPost(e) {
   const lock = LockService.getScriptLock();
@@ -553,8 +804,10 @@ function doPost(e) {
     if (SHARED_SECRET && String(payload.token || '') !== SHARED_SECRET) {
       return respond_({ status: 'error', message: 'Unauthorized token' }, null);
     }
+
     const ss = SpreadsheetApp.getActiveSpreadsheet();
-    const sheet = getOrCreateStudySheet_();
+    ensureTimezone_(ss);
+    const studySheet = getOrCreateStudySheet_();
     const mockSheet = getOrCreateMockSheet_();
     const caSheet = getOrCreateCASheet_();
     const magSheet = getOrCreateMagSheet_();
@@ -562,70 +815,71 @@ function doPost(e) {
     getOrCreateDashboard_();
 
     if (payload.type === 'mag' && payload.mag) {
-      const mRes = upsertMagRow_(magSheet, payload.mag);
-      return respond_({ status: 'ok', type: 'mag', action: mRes.action, row: mRes.row, id: mRes.id }, null);
+      const r = upsertMagRow_(magSheet, payload.mag);
+      logSyncOperation('mag_' + r.action, MAG_SHEET_NAME, r.id, 'ok', '');
+      return respond_({ status: 'ok', type: 'mag', action: r.action, id: r.id }, null);
     }
-
     if (payload.type === 'mag_delete' && payload.id) {
-      const removed = deleteRowById_(magSheet, 1, payload.id);
-      return respond_({ status: 'ok', type: 'mag_delete', removed: removed, id: payload.id }, null);
+      const rm = deleteRowById_(magSheet, 1, payload.id);
+      logSyncOperation('mag_delete', MAG_SHEET_NAME, payload.id, 'ok', '');
+      return respond_({ status: 'ok', type: 'mag_delete', removed: rm }, null);
     }
-
     if (payload.type === 'appstate' && payload.data && typeof payload.data === 'object') {
       const keys = Object.keys(payload.data);
-      for (let i = 0; i < keys.length; i++) {
-        upsertAppStateKey_(appStateSheet, keys[i], payload.data[keys[i]]);
-      }
+      for (let i = 0; i < keys.length; i++) upsertAppStateKey_(appStateSheet, keys[i], payload.data[keys[i]]);
+      logSyncOperation('appstate', APP_STATE_SHEET, keys.join(','), 'ok', '');
       return respond_({ status: 'ok', type: 'appstate', keys: keys }, null);
     }
-
-    if (payload.type === 'mock_delete' && payload.id) {
-      const removed = deleteRowById_(mockSheet, 1, payload.id);
-      return respond_({ status: 'ok', type: 'mock_delete', removed: removed, id: payload.id }, null);
-    }
-
-    if (payload.type === 'ca_delete' && payload.id) {
-      const removed = deleteRowById_(caSheet, 1, payload.id);
-      return respond_({ status: 'ok', type: 'ca_delete', removed: removed, id: payload.id }, null);
-    }
-
     if (payload.type === 'ca' && payload.item) {
-      const caRes = upsertCARow_(caSheet, payload.item);
-      return respond_({ status: 'ok', type: 'ca', action: caRes.action, row: caRes.row, id: caRes.id }, null);
+      const r = saveCurrentAffairs(caSheet, payload.item, false);
+      logSyncOperation('ca_' + r.action, CA_SHEET_NAME, r.id, 'ok', '');
+      return respond_({ status: 'ok', type: 'ca', action: r.action, id: r.id }, null);
     }
-
     if (payload.type === 'ca_batch' && Array.isArray(payload.items)) {
-      const results = [];
+      let c = 0;
       for (let i = 0; i < payload.items.length; i++) {
-        if (payload.items[i] && payload.items[i].headline) results.push(upsertCARow_(caSheet, payload.items[i]));
+        if (payload.items[i] && payload.items[i].headline) { saveCurrentAffairs(caSheet, payload.items[i], false); c++; }
       }
-      return respond_({ status: 'ok', type: 'ca_batch', count: results.length }, null);
+      logSyncOperation('ca_batch', CA_SHEET_NAME, String(c), 'ok', '');
+      return respond_({ status: 'ok', type: 'ca_batch', count: c }, null);
     }
-
+    if (payload.type === 'ca_delete' && payload.id) {
+      const rm = deleteRowById_(caSheet, 1, payload.id);
+      logSyncOperation('ca_delete', CA_SHEET_NAME, payload.id, 'ok', '');
+      return respond_({ status: 'ok', type: 'ca_delete', removed: rm }, null);
+    }
     if (payload.type === 'mock' && payload.mock) {
-      const mockRes = upsertMockRow_(mockSheet, payload.mock);
-      return respond_({ status: 'ok', type: 'mock', action: mockRes.action, row: mockRes.row, id: mockRes.id }, null);
+      const r = upsertMockRow_(mockSheet, payload.mock);
+      logSyncOperation('mock_' + r.action, MOCK_SHEET_NAME, r.id, 'ok', '');
+      return respond_({ status: 'ok', type: 'mock', action: r.action, id: r.id }, null);
     }
-
     if (payload.type === 'mocks_batch' && Array.isArray(payload.mocks)) {
-      const results = [];
+      let c = 0;
       for (let i = 0; i < payload.mocks.length; i++) {
-        if (payload.mocks[i] && payload.mocks[i].date) results.push(upsertMockRow_(mockSheet, payload.mocks[i]));
+        if (payload.mocks[i] && payload.mocks[i].date) { upsertMockRow_(mockSheet, payload.mocks[i]); c++; }
       }
-      return respond_({ status: 'ok', type: 'mocks_batch', count: results.length }, null);
+      logSyncOperation('mocks_batch', MOCK_SHEET_NAME, String(c), 'ok', '');
+      return respond_({ status: 'ok', type: 'mocks_batch', count: c }, null);
     }
-
+    if (payload.type === 'mock_delete' && payload.id) {
+      const rm = deleteRowById_(mockSheet, 1, payload.id);
+      logSyncOperation('mock_delete', MOCK_SHEET_NAME, payload.id, 'ok', '');
+      return respond_({ status: 'ok', type: 'mock_delete', removed: rm }, null);
+    }
     if (Array.isArray(payload.entries)) {
-      const results = [];
+      let c = 0;
       for (let i = 0; i < payload.entries.length; i++) {
-        if (payload.entries[i] && payload.entries[i].date) results.push(upsertRow_(sheet, payload.entries[i]));
+        if (payload.entries[i] && payload.entries[i].date) { upsertRow_(studySheet, payload.entries[i]); c++; }
       }
-      return respond_({ status: 'ok', mode: 'batch', count: results.length }, null);
+      logSyncOperation('study_batch', SHEET_NAME, String(c), 'ok', '');
+      return respond_({ status: 'ok', mode: 'batch', count: c }, null);
     }
 
-    const result = upsertRow_(sheet, payload);
-    return respond_({ status: 'ok', action: result.action, row: result.row, date: result.date, syncedAt: result.syncedAt, spreadsheetName: ss.getName() }, null);
+    const res = upsertRow_(studySheet, payload);
+    logSyncOperation('study_' + res.action, SHEET_NAME, res.date, 'ok', '');
+    return respond_({ status: 'ok', action: res.action, date: res.date, syncedAt: res.syncedAt }, null);
   } catch (err) {
+    logSyncOperation('doPost', 'Error', '', 'error', err.message);
     return respond_({ status: 'error', message: err.message }, null);
   } finally {
     lock.releaseLock();
@@ -642,17 +896,21 @@ function doGet(e) {
       return respond_({ status: 'error', message: 'Unauthorized token' }, callback);
     }
     const ss = SpreadsheetApp.getActiveSpreadsheet();
-    const sheet = getOrCreateStudySheet_();
+    ensureTimezone_(ss);
+    const studySheet = getOrCreateStudySheet_();
     const mockSheet = getOrCreateMockSheet_();
     const caSheet = getOrCreateCASheet_();
     const magSheet = getOrCreateMagSheet_();
     const appStateSheet = getOrCreateAppStateSheet_();
     getOrCreateDashboard_();
 
-    const totalDaysLogged = Math.max(0, sheet.getLastRow() - 1);
-    const totalMocksLogged = Math.max(0, mockSheet.getLastRow() - 1);
-    const totalCALogged = Math.max(0, caSheet.getLastRow() - 1);
-
+    if (action === 'all') {
+      return respond_(getAllApplicationData(ss), callback);
+    }
+    if (action === 'refresh_ca') {
+      const res = autoFetchDailyCAToSheet();
+      return respond_({ status: 'ok', ...res, items: getCurrentAffairs(caSheet) }, callback);
+    }
     if (action === 'mags') {
       const mags = [];
       const ml = magSheet.getLastRow();
@@ -662,78 +920,52 @@ function doGet(e) {
       }
       return respond_({ status: 'ok', mags: mags }, callback);
     }
-
     if (action === 'ca_feed') {
-      const force = String(params.refresh || '') === '1';
-      const feed = fetchLiveCAFeed_(force);
+      const feed = fetchLiveCAFeed_(String(params.refresh || '') === '1');
       return respond_({ status: 'ok', items: feed.items, errors: feed.errors, fetchedAt: feed.fetchedAt }, callback);
     }
-
+    if (action === 'ca') {
+      const items = getCurrentAffairs(caSheet);
+      return respond_({ status: 'ok', totalCALogged: items.length, items: items, spreadsheetName: ss.getName() }, callback);
+    }
     if (action === 'appstate') {
       return respond_({ status: 'ok', data: readAllAppState_(appStateSheet), spreadsheetName: ss.getName() }, callback);
     }
-
-    if (action === 'ca') {
-      const items = [];
-      const cLast = caSheet.getLastRow();
-      if (cLast > 1) {
-        const dDates = caSheet.getRange(2, 2, cLast - 1, 1).getDisplayValues();
-        const vals = caSheet.getRange(2, 1, cLast - 1, CA_HEADERS.length).getValues();
-        for (let i = 0; i < vals.length; i++) items.push(caRowToObject_(vals[i], String(dDates[i][0]).trim()));
-        items.sort(function(a, b) { return a.date < b.date ? 1 : (a.date > b.date ? -1 : 0); });
-      }
-      return respond_({ status: 'ok', totalCALogged: totalCALogged, items: items, spreadsheetName: ss.getName() }, callback);
-    }
-
     if (action === 'mocks') {
       const mocks = [];
-      const mLast = mockSheet.getLastRow();
-      if (mLast > 1) {
-        const dDates = mockSheet.getRange(2, 2, mLast - 1, 1).getDisplayValues();
-        const vals = mockSheet.getRange(2, 1, mLast - 1, MOCK_HEADERS.length).getValues();
+      const ml = mockSheet.getLastRow();
+      if (ml > 1) {
+        const dDates = mockSheet.getRange(2, 2, ml - 1, 1).getDisplayValues();
+        const vals = mockSheet.getRange(2, 1, ml - 1, MOCK_HEADERS.length).getValues();
         for (let i = 0; i < vals.length; i++) mocks.push(mockRowToObject_(vals[i], String(dDates[i][0]).trim()));
-        mocks.sort(function(a, b) { return a.date < b.date ? 1 : (a.date > b.date ? -1 : 0); });
+        mocks.sort(function (a, b) { return a.date < b.date ? 1 : (a.date > b.date ? -1 : 0); });
       }
-      return respond_({ status: 'ok', totalMocksLogged: totalMocksLogged, mocks: mocks, spreadsheetName: ss.getName() }, callback);
+      return respond_({ status: 'ok', totalMocksLogged: mocks.length, mocks: mocks, spreadsheetName: ss.getName() }, callback);
     }
-
     if (action === 'get' && params.date) {
-      const targetDate = String(params.date).trim();
-      const lastRow = sheet.getLastRow();
-      if (lastRow > 1) {
-        const displayDates = sheet.getRange(2, 1, lastRow - 1, 1).getDisplayValues();
-        const values = sheet.getRange(2, 1, lastRow - 1, HEADERS.length).getValues();
-        for (let i = 0; i < displayDates.length; i++) {
-          if (String(displayDates[i][0]).trim() === targetDate) {
-            return respond_({ status: 'ok', found: true, entry: rowToObject_(values[i], String(displayDates[i][0]).trim()), spreadsheetName: ss.getName() }, callback);
+      const target = String(params.date).trim();
+      const sl = studySheet.getLastRow();
+      if (sl > 1) {
+        const dDates = studySheet.getRange(2, 1, sl - 1, 1).getDisplayValues();
+        const vals = studySheet.getRange(2, 1, sl - 1, HEADERS.length).getValues();
+        for (let i = 0; i < dDates.length; i++) {
+          if (String(dDates[i][0]).trim() === target) {
+            return respond_({ status: 'ok', found: true, data: rowToObject_(vals[i], target) }, callback);
           }
         }
       }
-      return respond_({ status: 'ok', found: false, date: targetDate, spreadsheetName: ss.getName() }, callback);
-    }
-
-    if (action === 'recent') {
-      const limit = Math.min(90, Math.max(1, Number(params.limit) || 30));
-      const entries = [];
-      const lastRow = sheet.getLastRow();
-      if (lastRow > 1) {
-        const displayDates = sheet.getRange(2, 1, lastRow - 1, 1).getDisplayValues();
-        const values = sheet.getRange(2, 1, lastRow - 1, HEADERS.length).getValues();
-        for (let i = 0; i < values.length; i++) entries.push(rowToObject_(values[i], String(displayDates[i][0]).trim()));
-        entries.sort(function(a, b) { return a.date < b.date ? 1 : (a.date > b.date ? -1 : 0); });
-      }
-      return respond_({ status: 'ok', totalDaysLogged: totalDaysLogged, totalMocksLogged: totalMocksLogged, totalCALogged: totalCALogged, entries: entries.slice(0, limit), spreadsheetName: ss.getName() }, callback);
+      return respond_({ status: 'ok', found: false, data: null }, callback);
     }
 
     return respond_({
       status: 'ok',
-      version: 6,
-      message: 'Real-time Study Tracker Web App v6 (StudyLog + MockScores + CurrentAffairs + Magazines + AppState + Live RSS) is connected.',
+      version: 7,
+      timezone: APP_TIMEZONE,
+      message: 'Job Prep v7 Web App (StudyLog + MockScores + CurrentAffairs + Magazines + AppState + SyncLogs + Live RSS) is connected.',
       spreadsheetName: ss.getName(),
-      sheetName: SHEET_NAME,
-      totalDaysLogged: totalDaysLogged,
-      totalMocksLogged: totalMocksLogged,
-      totalCALogged: totalCALogged,
+      totalDaysLogged: Math.max(0, studySheet.getLastRow() - 1),
+      totalMocksLogged: Math.max(0, mockSheet.getLastRow() - 1),
+      totalCALogged: Math.max(0, caSheet.getLastRow() - 1),
       serverTime: new Date().toISOString()
     }, callback);
   } catch (err) {

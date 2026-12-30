@@ -424,7 +424,45 @@
         const q = storage.getJSON(STORAGE_KEYS.syncQueue, []);
         if (q.length > 0 && navigator.onLine) this.flushQueue();
         else this.testConnection(true);
+        this.hydrateStartup();
       }, 900);
+    },
+
+    /** Non-destructive startup hydration from Google Sheets (`?action=all` with v5 fallback). */
+    async hydrateStartup() {
+      if (!navigator.onLine || !sheets().getScriptUrl()) return;
+      try {
+        const res = await sheets().fetchJson({ action: "all" });
+        if (res && res.status === "ok" && res.version >= 7) {
+          if (Array.isArray(res.mocks) && res.mocks.length > 0 && (storage.getJSON(STORAGE_KEYS.mocks, []) || []).length === 0) {
+            storage.setJSON(STORAGE_KEYS.mocks, res.mocks);
+          }
+          if (Array.isArray(res.mags) && res.mags.length > 0 && (storage.getJSON(STORAGE_KEYS.magazines, []) || []).length === 0) {
+            storage.setJSON(STORAGE_KEYS.magazines, res.mags);
+          }
+          if (res.appstate && typeof res.appstate === "object") {
+            const keyMap = {
+              srs: STORAGE_KEYS.srs,
+              srsHistory: STORAGE_KEYS.srsHistory,
+              habits: STORAGE_KEYS.recurringHabits,
+              exams: STORAGE_KEYS.exams,
+              links: STORAGE_KEYS.links,
+              mockLinks: STORAGE_KEYS.mockLinks,
+            };
+            Object.entries(keyMap).forEach(([remoteK, localK]) => {
+              const localVal = storage.getJSON(localK, null);
+              const empty = localVal === null || (Array.isArray(localVal) && localVal.length === 0);
+              if (empty && res.appstate[remoteK]) {
+                storage.setJSON(localK, res.appstate[remoteK]);
+              }
+            });
+          }
+          this.addLog("ok", "Startup hydration complete (Sheets v7)");
+          JobPrep.refreshAll();
+        }
+      } catch {
+        // Older v5 backend or offline — local data stays intact silently
+      }
     },
   };
 
