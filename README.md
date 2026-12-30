@@ -1,212 +1,157 @@
 <div align="center">
 
-<img src="assets/readme-hero.svg" alt="Job Prep — Unified Exam Study Tracker" width="100%" />
+<img src="assets/readme-hero.svg" alt="Job Prep — Exam Preparation Workspace" width="100%" />
 
-<h1>Job Prep — Unified Exam Study Tracker</h1>
-<p><strong>SSC CGL &bull; Banking &bull; Railways</strong> — Personal exam preparation &amp; productivity platform built with HTML5, CSS3, Vanilla JavaScript, LocalStorage, Google Sheets sync, and offline PWA support.</p>
+<h1>Job Prep — Exam Preparation Workspace</h1>
+<p><strong>SSC CGL &bull; Banking &bull; Railways</strong> — A modern, midnight-glassmorphism exam preparation &amp; productivity platform built with pure HTML5, CSS3, Vanilla JavaScript, LocalStorage, Google Sheets sync (<code>Code.gs</code> v6), and offline PWA support.</p>
 
 <p>
-  <a href="index.html"><strong>Launch Current App &rarr;</strong></a>
+  <a href="index.html"><strong>Launch App &rarr;</strong></a>
   &nbsp;&bull;&nbsp;
-  <a href="readme-gui.html"><strong>Open Interactive 3D GUI Guide &rarr;</strong></a>
+  <a href="readme-gui.html"><strong>Interactive 3D GUI Guide &rarr;</strong></a>
 </p>
 
 <p>
-  <img src="https://img.shields.io/badge/Release-Production%20Ready-10b981?style=for-the-badge" alt="Production Ready" />
+  <img src="https://img.shields.io/badge/Release-Production%20Ready%20(v18)-10b981?style=for-the-badge" alt="Production Ready v18" />
   <img src="https://img.shields.io/badge/Stack-HTML5%20%7C%20CSS3%20%7C%20Vanilla%20JS-22d3ee?style=for-the-badge" alt="Tech Stack" />
-  <img src="https://img.shields.io/badge/Sync-Google%20Sheets%20v6-10b981?style=for-the-badge" alt="Google Sheets Sync v6" />
+  <img src="https://img.shields.io/badge/Sync-Google%20Sheets%20v6-8b5cf6?style=for-the-badge" alt="Google Sheets Sync v6" />
   <img src="https://img.shields.io/badge/Deploy-GitHub%20Pages-6366f1?style=for-the-badge" alt="GitHub Pages" />
+  <img src="https://img.shields.io/badge/Frameworks-Zero-0ea5e9?style=for-the-badge" alt="Zero Frameworks" />
 </p>
 
 </div>
 
-> **Production Release Ready (`sw.js` `job-prep-v18`):** Includes GitHub Pages deployment workflow (`.github/workflows/deploy.yml`), CI validation (`.github/workflows/qa.yml`), `.nojekyll`, `robots.txt`, Open Graph / Twitter metadata, complete modular `css/` + `js/` + `integrations/` architecture, `Code.gs` v6 (with optional `SHARED_SECRET`), and safe `legacy/` archive. Live URL after enabling Pages: `https://dilipk2026.github.io/Job-Prep/`.
+---
+
+## Highlights
+
+- **Midnight Glassmorphism UI** — Deep `#080B18` atmospheric canvas with purple, violet, blue & cyan gradients, frosted blur cards (with Safari `-webkit-backdrop-filter` and `@supports` fallback), cursor-tracking glass spotlight, and 4 themes (`Midnight`, `Ocean`, `Sunset`, `Daylight`) plus optional **Auto Day/Night Theme**.
+- **Zero Frameworks & Zero Build Step** — Uses a shared `window.JobPrep` namespace so it works identically on **GitHub Pages**, `localhost`, and direct `file://` URLs (~462 KB total uncompressed across HTML, 19 CSS files, and 36 JS files).
+- **100% Local, Explainable Study Intelligence** — Rule-based **Exam Readiness Score (0–100)**, **Smart Insights**, **Recommendations**, **Personalised Daily Planner**, **Consistency Intelligence**, and **Weak-Topic Detection** computed strictly from your own data (zero external AI calls, zero fabricated metrics).
+- **Cloud Sync & Offline PWA** — Debounced two-way **Google Sheets (`Code.gs` v6)** sync with conflict guard, offline retry queue, `manifest.json`, and Service Worker (`sw.js` `job-prep-v18`) with in-app update toast.
 
 ---
 
-## 1. Design Vision
+## Application Sections (13 Views)
 
-Transform **Job Prep** into a premium, modern exam preparation and productivity platform:
-
-- **Visual style:** Premium glassmorphism UI over a deep midnight background (`#050816` / `#070b1a`)
-- **Accent gradients:** Purple (`#a855f7`), violet (`#7c3aed`), indigo/blue (`#6366f1` / `#3b82f6`), and cyan (`#22d3ee`)
-- **Surfaces:** Frosted glass cards with `backdrop-filter: blur(18px)` and subtle glowing borders
-- **Motion & UX:** Smooth cubic-bezier transitions, reduced-motion support, modern typography (`Inter` + system fallbacks)
-- **Responsiveness:** Mobile-first Grid/Flexbox layouts across ultrawide, desktop, tablet, and smartphone (with thumb-friendly bottom navigation)
-- **Technology:** Strictly HTML5, CSS3, Vanilla JavaScript, CSS Grid/Flexbox, `localStorage`, Google Sheets (`Code.gs` v5), and PWA (`manifest.json` + `sw.js`) — zero frameworks
+| # | Section | Key Features |
+| :- | :--- | :--- |
+| 1 | **Dashboard** | Welcome hero, XP/Rank bar, Daily Goal ring, 4 KPI cards, **Exam Readiness Score (0–100)**, **Smart Insights**, **Smart Recommendations**, Exam Countdowns, Today's Schedule, mini Focus Timer, Quick Actions, Weekly Bars & Subject Readiness |
+| 2 | **My Timetable** | Mon–Sat 2h rotation + Sunday 6h rotating mock (`SSC CGL → Banking → Railways`), direct completion checkboxes, full custom session CRUD, weekly calendar, and **Personalised Daily Study Planner** (confirms before updating timetable) |
+| 3 | **Study Tasks** | Create/Edit/Delete tasks, priorities, due dates, alarms, live search, `All / Pending / Completed / Overdue / With Alarm` filters, recurring habits, **Tomorrow's Top 3 Priorities**, and Study & Mistake Notes (`→ To SRS`) |
+| 4 | **Focus Studio** | Background-tab-accurate Pomodoro ring (`endAt` timestamp math), custom duration (`1–240m`), live tab countdown, **`+1 Distraction` & Focus Quality %**, **30s Reflection Modal**, ambient Web Audio soundscapes, **4-4-4 Breathing Reset / 20-20-20 Eye Guard**, **Speed Math Trainer**, **Zen Focus Room (`F`)**, and **Paper Mock Clock & Scratchpad** |
+| 5 | **Mock Tests** | `SSC CGL / Banking / Railways` filters, subject-wise marks (auto-summed score), **Section Time-Split (`Marks/Min`)**, attempt-over-attempt deltas (`▲`/`▼`), SVG trend chart, **Advanced Mock Analytics**, portal links, history table & Sheet sync |
+| 6 | **Current Affairs** | Verified official RSS feed (`PIB`, `RBI`, `AIR` via `Code.gs`) with one-click **`+ Save`** & **`+ SRS`**, log form, search/category/unread/bookmark filters, read/revised toggles, **Daily Quiz**, and **CBT Timed Mini-Quiz** (with negative marking) |
+| 7 | **Flashcards** | 3D flip-card deck with Create/Edit/Delete modal, mastery progress bar, subject & difficulty filters, **`🔊 Listen` (Web Speech API)** read-aloud, and Know / Don't Know actions wired to SRS |
+| 8 | **Revision Hub** | Spaced repetition (**1–3–7–21 days**), duplicate prevention, overdue sorting, **`Reschedule Missed`**, mastered archive, revision history, and **Revision Intelligence & 7-Day Workload Forecast** |
+| 9 | **Weak Areas** | Auto-detected heatmap (Red / Orange / Yellow / Green) combining mock weak sections & active SRS cards, manual severity overrides, one-click `+ Add Task` / `Start 45m`, and **PYQ & Error Log Tracker** (`Concept Gap / Silly Mistake / Time Pressure / Guess`) |
+| 10 | **Analytics** | 7-day completion bars, 14-day focus trend, monthly 4-week trend, mock score history, readiness progression, subject-wise bars, 30-day **Consistency Intelligence**, 28-day heatmap, **Achievements**, and **Printable Weekly Review Sheet** |
+| 11 | **Resources** | Official exam portals, exam-filterable free monthly EN/HI magazines (two-way Sheet sync), **Formula & Static GK Cheat-Sheet Vault** (pin/search), **Daily English Vocabulary Builder** (`+ SRS`), and **Mnemonics Board** |
+| 12 | **Exam Command** | Independent workspaces for **SSC CGL**, **Banking**, and **Railways**: countdown, **3-Phase Milestones**, readiness score, **10-chapter topic syllabus checklist**, **Target Score & Cutoff Planner**, mock history, and **Exam-Day Document Checklist** |
+| 13 | **Settings** | Profile preferences, first-run onboarding re-launcher, 4 themes + **Auto Day/Night**, Push Notifications & daily alarm with 3 Web Audio tones, JSON backup/restore + **SRS CSV Import**, **Backup Reminder Badge**, PWA install, and **Google Sheets v6** sync controls & log |
 
 ---
 
-## 2. Project Structure (Redesigned)
+## Project Structure
 
 ```text
 Job-Prep/
-├── index.html                        # Active app (preserved in Stage 1; redesigned in Stage 2)
-├── README.md                         # Architecture, migration plan & setup guide
-├── manifest.json                     # PWA install manifest (preserved)
-├── sw.js                             # Offline Service Worker (preserved; update cache list in Stage 2)
-├── Code.gs                           # Google Apps Script v5 backend (preserved)
+├── index.html                        # Production 13-section glassmorphism app (+ SEO / Open Graph meta)
+├── manifest.json                     # PWA install manifest (#080b18 theme & relative paths)
+├── sw.js                             # Offline Service Worker (job-prep-v18, 62 cached shell assets)
+├── Code.gs                           # Google Apps Script v6 backend (optional SHARED_SECRET + 6 AM trigger)
+├── robots.txt                        # Crawler configuration
+├── .nojekyll                         # Disables Jekyll processing on GitHub Pages
+├── readme-gui.html                   # Interactive 3D GUI walkthrough
+├── README.md                         # Project documentation
+├── .github/workflows/
+│   ├── deploy.yml                    # QA validation + clean _site/ GitHub Pages deploy
+│   └── qa.yml                        # Continuous syntax, ID & asset checks on push/PR
 ├── assets/
-│   ├── images/                       # Photos & raster banners (.gitkeep)
-│   ├── icons/                        # App & UI icons (.gitkeep)
-│   ├── logos/                        # Brand & exam portal logos (.gitkeep)
-│   └── illustrations/                # SVG illustrations & empty-state art (.gitkeep)
+│   ├── icon.svg / icon-192.png / icon-512.png / readme-hero.svg
+│   ├── icons/                        # Reserved folder (.gitkeep)
+│   ├── illustrations/                # Reserved folder (.gitkeep)
+│   ├── images/                       # Reserved folder (.gitkeep)
+│   └── logos/                        # Reserved folder (.gitkeep)
 ├── css/
-│   ├── reset.css                     # Modern CSS reset, .hidden utility & reduced-motion
-│   ├── variables.css                 # Midnight glassmorphism tokens & gradients
-│   ├── global.css                    # Typography & midnight radial background
-│   ├── glassmorphism.css             # .glass-panel, frosted blur & glowing border utilities
-│   ├── layout.css                    # App shell, sidebar/topbar & grid layouts
-│   ├── components.css                # Reusable buttons, badges, inputs, modals & toasts
-│   ├── animations.css                # Keyframes, transitions & micro-interactions
-│   ├── responsive.css                # Consolidated desktop/tablet/mobile breakpoints
+│   ├── reset.css / variables.css / global.css / glassmorphism.css
+│   ├── layout.css / components.css / animations.css / responsive.css / print.css
 │   └── sections/
-│       ├── dashboard.css
-│       ├── timetable.css
-│       ├── tasks.css
-│       ├── focus.css
-│       ├── mock-tests.css
-│       ├── current-affairs.css
-│       ├── revision.css              # Shared by Revision Hub, Flashcards & Weak Areas
-│       ├── analytics.css
-│       └── resources.css
+│       ├── dashboard.css / timetable.css / tasks.css / focus.css
+│       ├── mock-tests.css / current-affairs.css / revision.css
+│       └── analytics.css / resources.css / intelligence.css
+├── integrations/
+│   └── google-sheets.js              # Code.gs v6 client (CORS GET/POST + JSONP fallback)
 ├── js/
-│   ├── app.js                        # Bootstrapper & window.JobPrep namespace
-│   ├── navigation.js                 # 12-section SPA router + legacy data-view aliases
-│   ├── storage.js                    # Safe localStorage wrapper + preserved key registry
-│   ├── notifications.js              # Web Audio alarms, reminders & Push Notifications
-│   ├── sync.js                       # Debounced auto-sync, offline queue & sync log
-│   ├── components.js                 # Reusable UI factories (toasts, modals, confetti)
-│   ├── modules/
-│   │   ├── dashboard.js
-│   │   ├── timetable.js
-│   │   ├── tasks.js
-│   │   ├── focus-timer.js
-│   │   ├── mock-tests.js
-│   │   ├── current-affairs.js
-│   │   ├── flashcards.js
-│   │   ├── revision.js
-│   │   ├── weak-areas.js
-│   │   ├── analytics.js
-│   │   └── resources.js
-│   └── utils/
-│       ├── helpers.js                # escapeHtml, debounce, CSV/JSON export helpers
-│       ├── date-utils.js             # Weekday, ISO date, week number & countdown math
-│       └── chart-utils.js            # Pure SVG line charts, bar charts & ring gauges
-└── integrations/
-    └── google-sheets.js              # Code.gs v5 GET/POST + JSONP fallback client
+│   ├── app.js / navigation.js / storage.js / notifications.js / sync.js / components.js
+│   ├── utils/
+│   │   └── helpers.js / date-utils.js / chart-utils.js
+│   └── modules/
+│       ├── dashboard.js / timetable.js / tasks.js / focus-timer.js
+│       ├── mock-tests.js / current-affairs.js / flashcards.js / revision.js
+│       ├── weak-areas.js / analytics.js / resources.js
+│       ├── readiness-engine.js / recommendation-engine.js / study-planner.js
+│       ├── performance-analysis.js / consistency-engine.js / revision-intelligence.js
+│       ├── exam-command-center.js / smart-insights.js / achievements.js
+│       ├── speed-math.js / error-log.js / cbt-quiz.js
+│       └── command-palette.js / study-vault.js / study-extras.js
+└── legacy/                           # Archived pre-redesign root files (safe rollback reference)
+    └── app.js / current-affairs.js / features.js / focus-lab.js / responsive.css / styles.css / ui-rebuild.css
 ```
 
-> **Preserved legacy root files during Stage 1:** `app.js`, `features.js`, `current-affairs.js`, `focus-lab.js`, `styles.css`, `ui-rebuild.css`, `responsive.css`, `readme-gui.html`, and existing files directly inside `assets/` (`icon-192.png`, `icon-512.png`, `icon.svg`, `readme-hero.svg`) remain untouched so the live app stays operational.
+---
+
+## Architecture & Data Compatibility
+
+- **Real-Time Sync Flow:** `index.html` + `js/sync.js` → debounced `POST` (`no-cors`, `{ entries }` batch for study days, typed payloads for mocks/CA/magazines/`appstate`) → `Code.gs` v6 (`Dashboard`, `StudyLog`, `MockScores`, `CurrentAffairs`, `Magazines`, `AppState`). Read calls use `GET` CORS with automatic JSONP fallback.
+- **Exam Readiness Formula:** Weighted sum across `Mock Performance (30%)`, `Subject Coverage (20%)`, `Revision Completion (20%)`, `Study Consistency (15%)`, and `Accuracy Improvement (15%)`. Requires at least 2 active signals before showing a composite score; otherwise displays `"Not enough data"`. *(Indicative tracking metric, not a prediction of exam results.)*
+- **Preserved `localStorage` Keys:** All original `examTracker_*` keys are preserved verbatim with non-destructive schema migration (`examTracker_schemaVersion_v7`) and additive keys for newer features (`v8`–`v11`).
 
 ---
 
-## 3. Existing Repository Audit & Migration Plan
+## Deployment (GitHub Pages)
 
-### File-by-File Mapping
-
-| Existing File | Size | Stage 1 Action | Stage 2 Action & Target Files |
-| :--- | :--- | :--- | :--- |
-| `Code.gs` | 737 lines | **Preserve** | Keep at root (Google Apps Script v5 backend: `StudyLog`, `MockScores`, `CurrentAffairs`, `Magazines`, `AppState`, `Dashboard`, live RSS feed) |
-| `manifest.json` | 32 lines | **Preserve** | Update icon paths if icons move into `assets/icons/` |
-| `sw.js` | 57 lines | **Preserve** | Bump `CACHE_NAME` and cache new `css/**`, `js/**`, and `integrations/**` assets |
-| `index.html` | 1,262 lines | **Preserve** | **Refactor** into semantic 12-section glassmorphism shell loading modular `css/` & `js/` |
-| `styles.css` | 3,259 lines | **Preserve** | **Split** into `css/reset.css`, `variables.css`, `global.css`, `glassmorphism.css`, `layout.css`, `components.css`, `animations.css`, `responsive.css`, and `css/sections/*.css` |
-| `ui-rebuild.css` | 353 lines | **Preserve** | **Merge & Split** into `css/layout.css`, `css/glassmorphism.css`, and `css/sections/focus.css` |
-| `responsive.css` | 384 lines | **Preserve** | **Move & Consolidate** into `css/responsive.css` |
-| `app.js` | 3,406 lines | **Preserve** | **Split** into `js/app.js`, `storage.js`, `notifications.js`, `sync.js`, `components.js`, `utils/*`, `integrations/google-sheets.js`, and `modules/{dashboard,timetable,tasks,focus-timer,analytics}.js` |
-| `features.js` | 966 lines | **Preserve** | **Split** into `js/navigation.js`, `sync.js`, `utils/{date-utils,chart-utils}.js`, and `modules/{dashboard,mock-tests,flashcards,revision,weak-areas,resources}.js` |
-| `current-affairs.js` | 926 lines | **Preserve** | **Split** into `modules/{current-affairs,flashcards,resources}.js` + `integrations/google-sheets.js` |
-| `focus-lab.js` | 381 lines | **Preserve** | **Split** into `modules/focus-timer.js` (ambient audio, Zen overlay, shortcuts), `modules/dashboard.js` (XP/Rank & quotes), and `js/components.js` (confetti & spotlight) |
-| `readme-gui.html` | 42 KB | **Preserve** | Keep as optional interactive 3D GUI documentation portal |
-| `assets/*.svg, *.png` | 4 files | **Preserve** | Keep for active links in Stage 1; move into `assets/icons/` & `assets/illustrations/` in Stage 2 (updating `manifest.json` & `sw.js`) |
-
-> **Important working-tree note:** Existing local uncommitted modifications in `Code.gs`, `app.js`, `current-affairs.js`, `features.js`, `index.html`, `styles.css`, `sw.js` and untracked `focus-lab.js`, `responsive.css`, `ui-rebuild.css` were preserved verbatim and **not** reverted.
+1. Push your changes to `main`:
+   ```bash
+   git add -A
+   git commit -m "Release Job Prep v18"
+   git push origin main
+   ```
+2. Open **Repository → Settings → Pages → Source** and select **GitHub Actions**.
+3. The [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml) workflow automatically validates `manifest.json`, runs `node --check` on all 36 JS files, verifies HTML IDs and relative paths, stages `_site/` (excluding `legacy/`), and deploys to:
+   `https://dilipk2026.github.io/Job-Prep/`
 
 ---
 
-## 4. Main Website Sections (12-Section Architecture)
-
-| # | Section | Legacy Location | CSS File | JS Module |
-| :- | :--- | :--- | :--- | :--- |
-| 1 | **Dashboard** | `#viewDashboard` (top overview, KPIs, D-Day, XP) | `css/sections/dashboard.css` | `js/modules/dashboard.js` |
-| 2 | **My Timetable** | `#scheduleList` + weekly grid | `css/sections/timetable.css` | `js/modules/timetable.js` |
-| 3 | **Study Tasks** | `#viewTodo` / `#todoSection` + habits + notes | `css/sections/tasks.css` | `js/modules/tasks.js` |
-| 4 | **Focus Studio** | `#timerCard` + `#zenOverlay` + ambient sound | `css/sections/focus.css` | `js/modules/focus-timer.js` |
-| 5 | **Mock Tests** | `#viewMocks` + portals + SVG chart | `css/sections/mock-tests.css` | `js/modules/mock-tests.js` |
-| 6 | **Current Affairs** | `#viewCA` (daily log + live RSS feed) | `css/sections/current-affairs.css` | `js/modules/current-affairs.js` |
-| 7 | **Flashcards** | `#caQuizBox` & SRS card reveal UI | `css/sections/revision.css` | `js/modules/flashcards.js` |
-| 8 | **Revision Hub** | `#viewRevision` (1–3–7–21 SRS queue) | `css/sections/revision.css` | `js/modules/revision.js` |
-| 9 | **Weak Areas** | Heatmap section inside `#viewRevision` | `css/sections/revision.css` | `js/modules/weak-areas.js` |
-| 10 | **Analytics** | `#weeklyChart`, streak KPIs & exports | `css/sections/analytics.css` | `js/modules/analytics.js` |
-| 11 | **Resources** | Magazine library & Quick Links | `css/sections/resources.css` | `js/modules/resources.js` |
-| 12 | **Settings** | Theme select, alarm prefs, sync & backup | `css/components.css` *(shared)* | `js/app.js` / `js/sync.js` / `js/notifications.js` |
-
-*(If desired in Stage 2, `css/sections/settings.css` and `js/modules/settings.js` can be added as dedicated files.)*
-
----
-
-## 5. Preserved Features & Data Compatibility
-
-### Core Features Kept Intact
-1. **Unified Study Timetable** — Mon–Sat (2h rotating core subjects + alternating Vocab/Science) & Sunday (6h rotating mock: SSC CGL → Banking → Railways)
-2. **Daily Task Management** — Auto-populated schedule tasks, custom tasks, recurring habits, `All / Pending / Completed / With Alarm` filters, and per-day study/mistake notes
-3. **Pomodoro Focus Timer & Zen Mode** — SVG circular ring, presets (`10m / 25m / 45m / 60m`), `-5m / +5m`, auto-check on finish, ambient Web Audio soundscapes (`Rain`, `Library`, `Warm Drone`), and XP/confetti feedback
-4. **Alarms & Notifications** — Daily scheduled alarm, per-task reminder modal, 5-minute snooze, `Start Task Timer Now`, Push Notifications, and 3 Web Audio tones (`Gentle Chime`, `Classic Beep`, `Double Bell`)
-5. **Mock Test Tracking** — Mock portals/links CRUD, score/accuracy/percentile logging, SVG trend chart, and `MockScores` Sheet sync
-6. **Current Affairs** — Live RSS feed (`PIB`, `RBI`, `AIR` via `Code.gs` v5), daily log with search/category/language/period filters, and `CurrentAffairs` Sheet sync
-7. **Flashcards** — Interactive CA quiz cards & SRS reveal/grading deck
-8. **Spaced Repetition (1–3–7–21 Days)** — Mistake queue with due counter, reveal/reset/advance controls, and `AppState` cloud sync
-9. **Weak-Topic Heatmap** — Subject-wise weak-area tracking & Sunday priority indicator
-10. **Exam Countdowns (D-Day)** — Manage target exams with live days remaining
-11. **Google Sheets Sync (`Code.gs` v5)** — Debounced auto-sync (1.5s), offline retry queue, `Pull Sheet`, `Sync Week`, activity log, and hidden `SHEET_CONFIG.scriptUrl`
-12. **Free Magazine Library & Quick Links** — Monthly English/Hindi PDF library & featured no-login publishers
-13. **PWA & Offline Support** — Installable `manifest.json`, `sw.js` stale-while-revalidate caching, and CSV/JSON import & export
-
-### Preserved `localStorage` Keys (`js/storage.js`)
-
-- **Core (`app.js`):** `examTracker_tasks_v1_*`, `examTracker_notes_v2_*`, `examTracker_focus_v2_*`, `examTracker_theme_v1`, `examTracker_alarm_v1`, `examTracker_alarmLastKey_v1`, `examTracker_remLast_*`, `examTracker_sound_v2`, `examTracker_timerPrefs_v2`, `examTracker_autoSync_v2`, `examTracker_sheetMeta_v2`, `examTracker_lastSync_v1`, `examTracker_syncQueue_v2`, `examTracker_syncLog_v2`, `examTracker_mockOffset_v1`, `examTracker_habits_v3`
-- **Features (`features.js`):** `examTracker_exams_v3`, `examTracker_quickLinks_v3`, `examTracker_mockLinks_v4`, `examTracker_mocks_v3`, `examTracker_srs_v3`
-- **Current Affairs & Library (`current-affairs.js`):** `examTracker_currentAffairs_v4`, `examTracker_magazines_v6`
-
----
-
-## 6. Architecture Decisions
-
-1. **Zero-Build `window.JobPrep` Namespace:** Rather than native ES module `import`/`export` (which fail on `file://` due to browser CORS rules), modules attach cleanly to `window.JobPrep` — matching the existing `ExamTrackerBridge` / `ExamTrackerV3` / `ExamTrackerCA` pattern so the app works identically on **GitHub Pages**, `http://localhost`, and direct `file://`.
-2. **Relative Paths Only:** All stylesheets, scripts, icons, and manifest entries use relative paths (`./css/...`, `./js/...`, `./assets/...`) so GitHub Pages project subpaths (`/Job-Prep/`) work seamlessly.
-3. **Single-Source Event Binding:** Each module exposes an idempotent `init()` hook orchestrated once by `js/app.js` to avoid duplicate listeners.
-4. **Hidden Apps Script Config:** `SHEET_CONFIG.scriptUrl` stays inside `integrations/google-sheets.js` rather than exposing raw deployment URL inputs in the public UI.
-
----
-
-## 7. Google Sheets Sync Setup (`Code.gs` v5)
+## Google Sheets Setup (`Code.gs` v6)
 
 <details>
 <summary><strong>Click to expand step-by-step setup</strong></summary>
 
-1. Create a new Google Sheet (or open your existing tracker sheet).
-2. Go to **Extensions → Apps Script**.
-3. Paste the exact contents of [`Code.gs`](Code.gs) and save (`Ctrl + S`).
-4. Deploy as **Web app** (*Execute as: Me*, *Who has access: Anyone*). If updating an existing deployment, use **Manage deployments → Edit → Version: New version**.
-5. Copy the generated `/exec` URL and configure `SHEET_CONFIG.scriptUrl` (in `app.js` for the current live app, and in `integrations/google-sheets.js` during Stage 2).
-6. Refresh the page — `Dashboard`, `StudyLog`, `MockScores`, `CurrentAffairs`, `Magazines`, and `AppState` tabs are auto-created and synced in the background.
+1. Open your Google Sheet → **Extensions → Apps Script**.
+2. Replace `Code.gs` with [`Code.gs`](Code.gs) from this repository and save (`Ctrl + S`).
+3. *(Optional Security)* Set `SHARED_SECRET` near the top of `Code.gs` if you want token protection on your `/exec` URL.
+4. *(Optional 6 AM News Digest)* Go to **Triggers → Add Trigger → `autoFetchDailyCAToSheet` → Time-driven → Day timer → 6am–7am**.
+5. Deploy:
+   - **Existing deployment:** **Deploy → Manage deployments → Edit → Version: New version → Deploy** (keeps the same `/exec` URL).
+   - **New deployment:** **Deploy → New deployment → Web app → Execute as: Me → Who has access: Anyone → Deploy**.
+6. Ensure `SHEET_CONFIG.scriptUrl` in [`integrations/google-sheets.js`](integrations/google-sheets.js) points to your deployed `/exec` URL.
 
 </details>
 
 ---
 
-## 8. Keyboard Shortcuts
+## Keyboard Shortcuts
 
-- **`Space`** — Start / Pause the Block Countdown Timer (when not typing in a field)
-- **`F`** — Toggle full-screen Zen Focus Room
-- **`Esc`** — Close active Alarm, Reminder, Guide, or Zen Focus overlay
+- **`Ctrl + K` / `⌘ + K`** — Open Command Palette (jump to any section or run quick actions)
+- **`Space`** — Start / Pause Pomodoro timer (while inside **Focus Studio**)
+- **`F`** — Toggle full-screen **Zen Focus Room**
+- **`Esc`** — Close modals, Command Palette, Zen Room, Paper Mock Clock, or mobile drawer
 
 ---
 
-## 9. Next Steps (Stage 2)
+## Verification & Local Notes
 
-1. Build the redesigned glassmorphism `index.html` shell with all 12 dedicated section views and responsive navigation.
-2. Migrate styles from `styles.css`, `ui-rebuild.css`, and `responsive.css` into the modular `css/` files.
-3. Migrate logic from `app.js`, `features.js`, `current-affairs.js`, and `focus-lab.js` into `js/`, `js/modules/`, `js/utils/`, and `integrations/google-sheets.js` while keeping all existing `localStorage` keys and `Code.gs` v5 endpoints intact.
-4. Update `manifest.json` and `sw.js` cache list for the new modular paths and verify offline installability + GitHub Pages compatibility.
+- **Verified locally:** 411 unique HTML IDs (0 duplicates), 0 unmatched `getElementById` bindings, 36 JS files with balanced delimiters, 59/59 HTML relative refs valid, 62/62 `sw.js` assets valid, valid `manifest.json`, and 0 external AI/tracking references.
+- **Automated CI:** [`.github/workflows/qa.yml`](.github/workflows/qa.yml) and [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml) run full `node --check` validation on every push to `main`.
+- **Browser Note:** Push notifications, Service Worker registration, and PWA installation require `https://` (GitHub Pages) or `http://localhost`. On `file://`, Web Audio alarms and on-screen modals continue to work.
