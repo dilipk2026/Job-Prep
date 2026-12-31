@@ -38,15 +38,11 @@
   gap: 10px;
   padding: 10px 14px;
   border-radius: var(--r-sm);
-  background: rgba(8, 11, 24, 0.42);
-  border: 1px solid var(--border-glass);
+  background: var(--bg-sub);
+  border: 1px solid var(--border-subtle);
   font-size: 0.81rem;
   color: var(--text-secondary);
   font-style: italic;
-}
-
-:root[data-theme="light"] .hero-quote-line {
-  background: rgba(241, 245, 249, 0.72);
 }
 
 .hero-xp-row {

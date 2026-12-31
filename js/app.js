@@ -40,12 +40,15 @@
   JobPrep.applyTheme = function applyTheme(themeName = "midnight", persist = true) {
     const valid = THEME_COLORS[themeName] ? themeName : "midnight";
     document.documentElement.setAttribute("data-theme", valid);
+    document.documentElement.style.colorScheme = valid === "light" ? "light" : "dark";
     const meta = document.querySelector('meta[name="theme-color"]');
     if (meta) meta.setAttribute("content", THEME_COLORS[valid]);
     if (persist) storage.set(STORAGE_KEYS.theme, valid);
 
     document.querySelectorAll("[data-theme-choice]").forEach((btn) => {
-      btn.classList.toggle("is-active", btn.dataset.themeChoice === valid);
+      const active = btn.dataset.themeChoice === valid;
+      btn.classList.toggle("is-active", active);
+      btn.setAttribute("aria-pressed", String(active));
     });
   };
 
@@ -107,8 +110,8 @@
     });
 
     document.getElementById("topbarThemeBtn")?.addEventListener("click", () => {
-      const order = ["aurora", "midnight", "amoled", "light"];
-      const current = document.documentElement.getAttribute("data-theme") || "aurora";
+      const order = ["midnight", "light", "ocean", "sunset", "aurora", "amoled"];
+      const current = document.documentElement.getAttribute("data-theme") || "midnight";
       const next = order[(order.indexOf(current) + 1) % order.length];
       JobPrep.applyTheme(next, true);
       JobPrep.components.showToast(`Theme: ${next}`, "info");
@@ -314,7 +317,7 @@
     initialized = true;
 
     storage.migrateIfNeeded();
-    JobPrep.applyTheme(storage.get(STORAGE_KEYS.theme, "aurora"), false);
+    JobPrep.applyTheme(storage.get(STORAGE_KEYS.theme, "midnight"), false);
     JobPrep.applyPersonalization(null, false);
     JobPrep.components.initGlassSpotlight();
     JobPrep.components.initModalDismiss();

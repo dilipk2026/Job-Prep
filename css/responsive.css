@@ -147,16 +147,15 @@ body.mobile-drawer-open {
     height: 100dvh;
     padding: 16px 14px calc(18px + env(safe-area-inset-bottom, 0px));
     border-radius: 0 24px 24px 0;
-    border-right: 1px solid rgba(34, 211, 238, 0.28);
+    border-right: 1px solid var(--border-strong);
     background:
-      radial-gradient(circle at 12% 8%, rgba(139, 92, 246, 0.26), transparent 44%),
-      radial-gradient(circle at 88% 92%, rgba(34, 211, 238, 0.2), transparent 46%),
-      linear-gradient(180deg, rgba(16, 22, 48, 0.94) 0%, rgba(8, 11, 26, 0.97) 100%);
+      radial-gradient(circle at 12% 8%, var(--orb-1), transparent 44%),
+      radial-gradient(circle at 88% 92%, var(--orb-2), transparent 46%),
+      var(--bg-sidebar);
     -webkit-backdrop-filter: blur(28px) saturate(165%);
     backdrop-filter: blur(28px) saturate(165%);
     box-shadow:
-      24px 0 68px -12px rgba(0, 0, 0, 0.88),
-      0 0 36px -18px rgba(139, 92, 246, 0.55),
+      24px 0 68px -12px rgba(0, 0, 0, 0.6),
       inset -1px 0 0 rgba(255, 255, 255, 0.08);
     visibility: hidden;
     pointer-events: none;
@@ -165,14 +164,6 @@ body.mobile-drawer-open {
     transition:
       transform 280ms var(--ease),
       visibility 280ms var(--ease);
-  }
-
-  :root[data-theme="light"] .sidebar {
-    background:
-      radial-gradient(circle at 12% 8%, rgba(139, 92, 246, 0.16), transparent 44%),
-      radial-gradient(circle at 88% 92%, rgba(34, 211, 238, 0.14), transparent 46%),
-      rgba(255, 255, 255, 0.96);
-    border-right-color: rgba(99, 102, 241, 0.28);
   }
 
   body.mobile-drawer-open .sidebar {

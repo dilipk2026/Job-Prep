@@ -52,9 +52,9 @@
           const val = Math.round(t * maxVal);
           return `
             <line x1="${padL}" y1="${y.toFixed(1)}" x2="${W - padR}" y2="${y.toFixed(1)}"
-              stroke="rgba(148,163,184,0.12)" stroke-dasharray="3 4" />
+              stroke="var(--chart-grid)" stroke-dasharray="3 4" />
             <text x="${padL - 8}" y="${(y + 4).toFixed(1)}" text-anchor="end"
-              fill="#64748b" font-size="10">${val}${opts.unit || ""}</text>`;
+              fill="var(--chart-label)" font-size="10">${val}${opts.unit || ""}</text>`;
         })
         .join("");
 
@@ -62,10 +62,10 @@
         .map(
           (c) => `
           <g>
-            <circle cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="5" fill="#080b18" stroke="${color}" stroke-width="2.5">
+            <circle cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="5" fill="var(--chart-dot-fill)" stroke="${color}" stroke-width="2.5">
               <title>${esc(c.label)}: ${c.value}${opts.unit || ""}${c.sub ? ` (${esc(c.sub)})` : ""}</title>
             </circle>
-            <text x="${c.x.toFixed(1)}" y="${H - 12}" text-anchor="middle" fill="#94a3b8" font-size="10">${esc(String(c.label).slice(0, 10))}</text>
+            <text x="${c.x.toFixed(1)}" y="${H - 12}" text-anchor="middle" fill="var(--chart-label)" font-size="10">${esc(String(c.label).slice(0, 10))}</text>
           </g>`
         )
         .join("");

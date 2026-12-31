@@ -345,13 +345,9 @@ body.sidebar-collapsed .main-area {
   min-width: 44px;
   min-height: 44px;
   border-radius: 13px;
-  border: 1px solid var(--border-glass-strong);
-  background:
-    linear-gradient(145deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.02)),
-    rgba(13, 19, 40, 0.62);
-  box-shadow:
-    0 8px 20px -10px rgba(0, 0, 0, 0.7),
-    inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  border: 1px solid var(--border-strong);
+  background: var(--bg-surface);
+  box-shadow: var(--shadow-card);
   place-items: center;
   color: var(--text-primary);
   flex-shrink: 0;

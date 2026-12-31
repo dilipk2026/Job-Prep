@@ -19,6 +19,28 @@
     content="SSC CGL, Banking & Railways study tracker with Pomodoro Focus Studio, Mock Analytics, Spaced Repetition & Google Sheets Sync." />
   <meta name="twitter:image" content="./assets/icon-512.png" />
   <title>Job Prep — Exam Preparation Workspace</title>
+  <script>
+    (function () {
+      try {
+        var allowed = { midnight: "#080b18", light: "#eef2ff", ocean: "#04121b", sunset: "#140d18", aurora: "#080b18", amoled: "#000000" };
+        var saved = localStorage.getItem("examTracker_theme_v1") || "midnight";
+        var theme = allowed[saved] ? saved : "midnight";
+        var root = document.documentElement;
+        root.setAttribute("data-theme", theme);
+        root.style.colorScheme = theme === "light" ? "light" : "dark";
+        var meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.setAttribute("content", allowed[theme]);
+        var pRaw = localStorage.getItem("examTracker_personalization_v13");
+        if (pRaw) {
+          var p = JSON.parse(pRaw);
+          if (p && ["violet", "cyan", "blue", "emerald"].indexOf(p.accent) >= 0) root.setAttribute("data-accent", p.accent);
+          if (p && ["floating", "expanded", "compact"].indexOf(p.layout) >= 0) root.setAttribute("data-layout", p.layout);
+          if (p && ["full", "balanced", "reduced", "disabled"].indexOf(p.motion) >= 0) root.setAttribute("data-motion", p.motion);
+          if (p && p.gamification === false) root.setAttribute("data-gamification", "off");
+        }
+      } catch (e) {}
+    })();
+  </script>
 
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/svg+xml" href="./assets/icon.svg" />
@@ -880,7 +902,7 @@
                 </div>
                 <label class="field-label" for="ambientVolRange">Volume</label>
                 <input type="range" id="ambientVolRange" min="0" max="100" value="40"
-                  style="width:100%;accent-color:#8b5cf6;" />
+                  style="width:100%;accent-color:var(--accent-violet);" />
               </article>
 
               <article class="glass-card card-pad accent-blue">
@@ -2187,21 +2209,29 @@
                 <h2 class="card-title">Theme Preferences</h2>
               </div>
               <div class="theme-grid">
-                <button type="button" class="theme-option is-active" data-theme-choice="aurora">
+                <button type="button" class="theme-option is-active" data-theme-choice="midnight" aria-pressed="true">
+                  <span class="theme-swatch" style="background:linear-gradient(135deg,#080b18,#6366f1,#22d3ee)"></span>
+                  <strong style="font-size:0.8rem;">Midnight</strong>
+                </button>
+                <button type="button" class="theme-option" data-theme-choice="light" aria-pressed="false">
+                  <span class="theme-swatch" style="background:linear-gradient(135deg,#f8fafc,#a5b4fc,#67e8f9)"></span>
+                  <strong style="font-size:0.8rem;">Daylight</strong>
+                </button>
+                <button type="button" class="theme-option" data-theme-choice="ocean" aria-pressed="false">
+                  <span class="theme-swatch" style="background:linear-gradient(135deg,#04121b,#06b6d4,#10b981)"></span>
+                  <strong style="font-size:0.8rem;">Ocean</strong>
+                </button>
+                <button type="button" class="theme-option" data-theme-choice="sunset" aria-pressed="false">
+                  <span class="theme-swatch" style="background:linear-gradient(135deg,#140d18,#f97316,#ec4899)"></span>
+                  <strong style="font-size:0.8rem;">Warm Focus</strong>
+                </button>
+                <button type="button" class="theme-option" data-theme-choice="aurora" aria-pressed="false">
                   <span class="theme-swatch" style="background:linear-gradient(135deg,#080b18,#8b5cf6,#22d3ee)"></span>
                   <strong style="font-size:0.8rem;">Aurora Dark</strong>
                 </button>
-                <button type="button" class="theme-option" data-theme-choice="midnight">
-                  <span class="theme-swatch" style="background:linear-gradient(135deg,#040611,#6366f1,#3b82f6)"></span>
-                  <strong style="font-size:0.8rem;">Midnight</strong>
-                </button>
-                <button type="button" class="theme-option" data-theme-choice="amoled">
+                <button type="button" class="theme-option" data-theme-choice="amoled" aria-pressed="false">
                   <span class="theme-swatch" style="background:linear-gradient(135deg,#000000,#111827,#8b5cf6)"></span>
                   <strong style="font-size:0.8rem;">AMOLED</strong>
-                </button>
-                <button type="button" class="theme-option" data-theme-choice="light">
-                  <span class="theme-swatch" style="background:linear-gradient(135deg,#eef2ff,#a5b4fc,#67e8f9)"></span>
-                  <strong style="font-size:0.8rem;">Light</strong>
                 </button>
               </div>
               <div style="margin-top:12px;">
@@ -2281,7 +2311,7 @@
               </div>
               <div style="display:flex;align-items:center;gap:12px;margin-top:12px;">
                 <input type="range" id="setAlarmVolume" min="10" max="100" value="65"
-                  style="flex:1;accent-color:#8b5cf6;" />
+                  style="flex:1;accent-color:var(--accent-violet);" />
                 <button type="button" class="btn btn-ghost btn-sm" id="setTestAlarmBtn">Test Tone</button>
               </div>
             </article>

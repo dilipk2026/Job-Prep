@@ -33,8 +33,9 @@
   gap: 8px;
   padding: 8px 10px;
   border-radius: var(--r-xs);
-  border: 1px solid var(--border-glass);
-  background: rgba(13, 18, 36, 0.56);
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-sub);
+  color: var(--card-text);
   font-size: 0.78rem;
 }
 
@@ -79,8 +80,8 @@ body.dash-edit-mode .dash-widget-slot.is-dragging {
   gap: 4px;
   padding: 4px;
   border-radius: 10px;
-  background: rgba(8, 11, 24, 0.92);
-  border: 1px solid rgba(34, 211, 238, 0.35);
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-strong);
 }
 
 body.dash-edit-mode .dash-widget-controls {
@@ -116,9 +117,9 @@ body.dash-edit-mode .dash-widget-controls {
   display: flex;
   flex-direction: column;
   background:
-    radial-gradient(circle at 15% 15%, rgba(139, 92, 246, 0.2), transparent 45%),
-    radial-gradient(circle at 85% 85%, rgba(34, 211, 238, 0.14), transparent 45%),
-    #080b18;
+    radial-gradient(circle at 15% 15%, var(--orb-1), transparent 45%),
+    radial-gradient(circle at 85% 85%, var(--orb-2), transparent 45%),
+    var(--exam-fs-bg);
   color: var(--text-primary);
   overflow: hidden;
 }
@@ -130,8 +131,8 @@ body.dash-edit-mode .dash-widget-controls {
   justify-content: space-between;
   gap: 12px;
   padding: 12px 18px;
-  border-bottom: 1px solid var(--border-glass-strong);
-  background: rgba(13, 18, 36, 0.9);
+  border-bottom: 1px solid var(--border-strong);
+  background: var(--bg-elevated);
   -webkit-backdrop-filter: blur(18px);
   backdrop-filter: blur(18px);
 }
@@ -162,8 +163,9 @@ body.dash-edit-mode .dash-widget-controls {
 .exam-fs-qcard {
   padding: 20px;
   border-radius: var(--r-lg);
-  border: 1px solid var(--border-glass-strong);
-  background: rgba(13, 18, 36, 0.72);
+  border: 1px solid var(--border-strong);
+  background: var(--bg-surface);
+  color: var(--card-text);
   -webkit-backdrop-filter: blur(16px);
   backdrop-filter: blur(16px);
 }
@@ -204,8 +206,9 @@ body.dash-edit-mode .dash-widget-controls {
 .exam-fs-side {
   padding: 16px;
   border-radius: var(--r-lg);
-  border: 1px solid var(--border-glass);
-  background: rgba(13, 18, 36, 0.72);
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
+  color: var(--card-text);
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -239,8 +242,8 @@ body.dash-edit-mode .dash-widget-controls {
   justify-content: space-between;
   gap: 10px;
   padding: 12px 18px calc(12px + env(safe-area-inset-bottom, 0px));
-  border-top: 1px solid var(--border-glass-strong);
-  background: rgba(13, 18, 36, 0.92);
+  border-top: 1px solid var(--border-strong);
+  background: var(--bg-elevated);
 }
 
 @media (max-width: 900px) {
@@ -260,8 +263,9 @@ body.dash-edit-mode .dash-widget-controls {
 .pyq-card {
   padding: 16px;
   border-radius: var(--r-md);
-  border: 1px solid var(--border-glass);
-  background: rgba(13, 18, 36, 0.56);
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-sub);
+  color: var(--card-text);
   display: flex;
   flex-direction: column;
   gap: 10px;
