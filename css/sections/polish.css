@@ -1,0 +1,240 @@
+/**
+ * css/sections/polish.css — Phase 3 SaaS Design Polish & Consistency Layer
+ * Strictly uses semantic theme variables across Midnight, Daylight, Ocean,
+ * Warm Focus, Aurora Dark & AMOLED. Loaded right before responsive.css.
+ */
+
+/* ===================== SMOOTH, SAFE THEME TRANSITION ===================== */
+/* Animates surfaces/borders ONLY — never delays text color contrast switch */
+html.is-theme-switching body,
+html.is-theme-switching .glass-card,
+html.is-theme-switching .sidebar,
+html.is-theme-switching .topbar,
+html.is-theme-switching .modal-card,
+html.is-theme-switching .glass-sub,
+html.is-theme-switching .toast,
+html.is-theme-switching .input,
+html.is-theme-switching .select,
+html.is-theme-switching .textarea {
+  transition:
+    background-color 200ms var(--ease),
+    border-color 200ms var(--ease),
+    box-shadow 200ms var(--ease) !important;
+}
+
+/* ===================== TABULAR NUMERALS & TYPOGRAPHY ===================== */
+.kpi-value,
+.topbar-time,
+.focus-display,
+.mini-timer-clock,
+.readiness-score-num,
+.nav-badge,
+.streak-chip,
+.bar-pct,
+#mockFsTimer,
+#cbtTimerBadge,
+#smTimerLive,
+#smScoreLive,
+.data-table td {
+  font-variant-numeric: tabular-nums;
+}
+
+.section-eyebrow {
+  letter-spacing: 0.1em;
+  color: var(--link-color);
+  font-weight: 700;
+}
+
+.section-title {
+  letter-spacing: -0.025em;
+  color: var(--text-primary);
+}
+
+.section-subtitle {
+  line-height: 1.48;
+  color: var(--text-secondary);
+}
+
+.card-head {
+  align-items: flex-start;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+/* ===================== UNIFORM CARD HEIGHTS & GRIDS ===================== */
+.grid-2 > .glass-card,
+.grid-3 > .glass-card,
+.grid-4 > .glass-card,
+.resource-grid > .resource-card,
+.badges-grid > .badge-card,
+.countdown-list > .exam-pill-card {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.kpi-card {
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.badge-card {
+  gap: 8px;
+}
+
+/* Subtle tactile press feedback on interactive controls */
+.btn:active:not(:disabled),
+.chip:active:not(:disabled),
+.icon-btn:active:not(:disabled),
+.quick-action-tile:active:not(:disabled),
+.theme-option:active:not(:disabled),
+.accent-swatch:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+/* ===================== THEME-AWARE TABLES & HEADERS ===================== */
+.data-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+.data-table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--bg-sub);
+  color: var(--link-color);
+  font-size: 0.74rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  padding: 11px 12px;
+  border-bottom: 1px solid var(--border-strong);
+  text-align: left;
+  white-space: nowrap;
+}
+
+.data-table tbody td {
+  padding: 11px 12px;
+  border-bottom: 1px solid var(--border-subtle);
+  color: var(--card-text);
+  font-size: 0.84rem;
+  vertical-align: middle;
+}
+
+.data-table tbody tr {
+  transition: background-color var(--t-fast) var(--ease);
+}
+
+.data-table tbody tr:hover {
+  background: var(--bg-hover);
+}
+
+.data-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+/* ===================== POLISHED EMPTY, LOADING & SYNC STATES ===================== */
+.empty-state {
+  padding: 28px 20px;
+  border-radius: var(--r-md);
+  border: 1px dashed var(--border-strong);
+  background: var(--bg-sub);
+  color: var(--text-secondary);
+  font-size: 0.86rem;
+  line-height: 1.55;
+  text-align: center;
+}
+
+.empty-state::before {
+  content: "◇";
+  display: block;
+  font-size: 1.35rem;
+  line-height: 1;
+  margin-bottom: 8px;
+  color: var(--link-color);
+  opacity: 0.75;
+}
+
+.skeleton-shimmer {
+  border-radius: var(--r-sm);
+  background: linear-gradient(
+    90deg,
+    var(--bg-sub) 25%,
+    var(--bg-hover) 50%,
+    var(--bg-sub) 75%
+  );
+  background-size: 200% 100%;
+  animation: jpSkeleton 1.4s ease-in-out infinite;
+  min-height: 18px;
+}
+
+@keyframes jpSkeleton {
+  from { background-position: 200% 0; }
+  to { background-position: -200% 0; }
+}
+
+.status-dot.is-syncing {
+  background: var(--accent-cyan);
+  animation: jpSyncPulse 1.1s ease-in-out infinite;
+}
+
+@keyframes jpSyncPulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.45; transform: scale(0.82); }
+}
+
+/* ===================== MODAL & CHART POLISH ===================== */
+.modal-card {
+  max-height: min(90dvh, 860px);
+  scrollbar-width: thin;
+}
+
+.modal-head {
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.svg-chart-wrap {
+  padding: 6px 2px 2px;
+}
+
+.svg-chart-wrap svg text {
+  font-family: var(--font-sans);
+}
+
+/* Theme-aware active nav indicator & chips */
+.chip.is-active {
+  background: var(--purple-soft);
+  border-color: var(--border-glow);
+  color: var(--purple-text);
+  font-weight: 650;
+}
+
+.theme-option:hover {
+  border-color: var(--border-glow);
+  background: var(--bg-hover);
+}
+
+.theme-option strong {
+  color: var(--text-primary);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html.is-theme-switching body,
+  html.is-theme-switching .glass-card,
+  html.is-theme-switching .sidebar,
+  html.is-theme-switching .topbar,
+  html.is-theme-switching .modal-card,
+  html.is-theme-switching .glass-sub,
+  html.is-theme-switching .toast,
+  html.is-theme-switching .input,
+  html.is-theme-switching .select,
+  html.is-theme-switching .textarea,
+  .skeleton-shimmer,
+  .status-dot.is-syncing {
+    transition: none !important;
+    animation: none !important;
+  }
+}

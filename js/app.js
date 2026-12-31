@@ -10,10 +10,10 @@
 
   const THEME_COLORS = {
     aurora: "#080b18",
-    midnight: "#040611",
+    midnight: "#080b18",
     amoled: "#000000",
     ocean: "#04121b",
-    sunset: "#120c16",
+    sunset: "#140d18",
     light: "#eef2ff",
   };
 
@@ -37,10 +37,17 @@
     if (gamToggle) gamToggle.checked = cfg.gamification !== false;
   };
 
+  let themeSwitchTimer = null;
   JobPrep.applyTheme = function applyTheme(themeName = "midnight", persist = true) {
     const valid = THEME_COLORS[themeName] ? themeName : "midnight";
-    document.documentElement.setAttribute("data-theme", valid);
-    document.documentElement.style.colorScheme = valid === "light" ? "light" : "dark";
+    const root = document.documentElement;
+    if (persist) {
+      root.classList.add("is-theme-switching");
+      if (themeSwitchTimer) window.clearTimeout(themeSwitchTimer);
+      themeSwitchTimer = window.setTimeout(() => root.classList.remove("is-theme-switching"), 240);
+    }
+    root.setAttribute("data-theme", valid);
+    root.style.colorScheme = valid === "light" ? "light" : "dark";
     const meta = document.querySelector('meta[name="theme-color"]');
     if (meta) meta.setAttribute("content", THEME_COLORS[valid]);
     if (persist) storage.set(STORAGE_KEYS.theme, valid);
