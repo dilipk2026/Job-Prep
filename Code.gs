@@ -866,6 +866,21 @@ function doPost(e) {
       logSyncOperation('mock_delete', MOCK_SHEET_NAME, payload.id, 'ok', '');
       return respond_({ status: 'ok', type: 'mock_delete', removed: rm }, null);
     }
+    if (payload.type === 'ai_assist' && payload.prompt) {
+      const apiKey = PropertiesService.getScriptProperties().getProperty('AI_API_KEY') || '';
+      const endpoint = PropertiesService.getScriptProperties().getProperty('AI_ENDPOINT_URL') || '';
+      if (!apiKey || !endpoint) {
+        return respond_({ status: 'unavailable', reply: '', message: 'Set AI_API_KEY and AI_ENDPOINT_URL in Apps Script Project Settings -> Script Properties.' }, null);
+      }
+      const aiRes = UrlFetchApp.fetch(endpoint, {
+        method: 'post',
+        contentType: 'application/json',
+        headers: { Authorization: 'Bearer ' + apiKey },
+        payload: JSON.stringify({ prompt: String(payload.prompt).slice(0, 1200) }),
+        muteHttpExceptions: true
+      });
+      return respond_({ status: aiRes.getResponseCode() < 300 ? 'ok' : 'error', raw: aiRes.getContentText().slice(0, 4000) }, null);
+    }
     if (Array.isArray(payload.entries)) {
       let c = 0;
       for (let i = 0; i < payload.entries.length; i++) {

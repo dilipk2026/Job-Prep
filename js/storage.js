@@ -8,10 +8,11 @@
 
   const JobPrep = (window.JobPrep = window.JobPrep || {});
 
-  const SCHEMA_VERSION = 7;
+  const SCHEMA_VERSION = 8;
 
   const STORAGE_KEYS = {
     schemaVersion: "examTracker_schemaVersion_v7",
+    recoverySnapshot: "examTracker_recovery_v7",
 
     // Preserved legacy keys (app.js)
     tasksPrefix: "examTracker_tasks_v1_",
@@ -84,6 +85,17 @@
     quizHistory: "examTracker_quizHistory_v12",
     notifDismissedList: "examTracker_notifDismissed_v12",
     syncToken: "examTracker_syncToken_v12",
+
+    // v25 Master Redesign additive keys (non-destructive)
+    personalization: "examTracker_personalization_v13",
+    dashboardLayout: "examTracker_dashboardLayout_v13",
+    pyqBank: "examTracker_pyqBank_v13",
+    wrongNotebook: "examTracker_wrongNotebook_v13",
+    mockSessions: "examTracker_mockSessions_v13",
+    mockEngineResults: "examTracker_mockEngineResults_v13",
+    examRecords: "examTracker_examRecords_v13",
+    aiConfig: "examTracker_aiConfig_v13",
+    speedBest: "examTracker_speedBest_v13",
   };
 
   /* ---------------- Lightweight Event Bus (Single-Source Reactivity) ---------------- */
@@ -177,10 +189,55 @@
       return keys;
     },
 
+    /** Create a read-only recovery snapshot before any schema upgrade. */
+    createRecoverySnapshot(reason = "pre_migration") {
+      try {
+        if (this.get(STORAGE_KEYS.recoverySnapshot, null)) return false;
+        const data = {};
+        for (let i = 0; i < window.localStorage.length; i += 1) {
+          const k = window.localStorage.key(i);
+          if (k && k.startsWith("examTracker_") && k !== STORAGE_KEYS.recoverySnapshot) {
+            data[k] = window.localStorage.getItem(k);
+          }
+        }
+        if (Object.keys(data).length === 0) return false;
+        return this.setJSON(STORAGE_KEYS.recoverySnapshot, {
+          reason,
+          createdAt: new Date().toISOString(),
+          count: Object.keys(data).length,
+          data,
+        });
+      } catch {
+        return false;
+      }
+    },
+
+    hasRecoverySnapshot() {
+      const snap = this.getJSON(STORAGE_KEYS.recoverySnapshot, null);
+      return Boolean(snap && snap.data && Object.keys(snap.data).length > 0);
+    },
+
+    restoreRecoverySnapshot() {
+      const snap = this.getJSON(STORAGE_KEYS.recoverySnapshot, null);
+      if (!snap || !snap.data || typeof snap.data !== "object") return { ok: false, count: 0 };
+      let count = 0;
+      Object.entries(snap.data).forEach(([k, v]) => {
+        if (!k.startsWith("examTracker_") || typeof v !== "string") return;
+        if (k === "__proto__" || k === "constructor" || k === "prototype") return;
+        if (this.set(k, v)) count += 1;
+      });
+      return { ok: count > 0, count };
+    },
+
     /** Non-destructive schema migration keeping all existing data intact. */
     migrateIfNeeded() {
       const currentVer = Number(this.get(STORAGE_KEYS.schemaVersion, "0")) || 0;
       if (currentVer >= SCHEMA_VERSION) return;
+
+      // Save automatic pre-upgrade recovery snapshot before touching existing keys
+      if (currentVer > 0) {
+        this.createRecoverySnapshot(`upgrade_v${currentVer}_to_v${SCHEMA_VERSION}`);
+      }
 
       // Normalize mocks array: ensure numeric score/maxScore/accuracy/percentile & unique IDs
       const mocks = this.getJSON(STORAGE_KEYS.mocks, null);
@@ -247,7 +304,11 @@
     validateBackupObject(obj) {
       const map = obj && obj.data && typeof obj.data === "object" ? obj.data : obj;
       if (!map || typeof map !== "object") return { ok: false, entries: [] };
-      const entries = Object.entries(map).filter(([k, v]) => k.startsWith("examTracker_") && typeof v === "string");
+      const entries = Object.entries(map).filter(([k, v]) => {
+        if (!k.startsWith("examTracker_") || typeof v !== "string") return false;
+        if (k === "__proto__" || k === "constructor" || k === "prototype") return false;
+        return true;
+      });
       return { ok: entries.length > 0, entries };
     },
   };

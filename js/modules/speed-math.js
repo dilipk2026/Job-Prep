@@ -30,30 +30,49 @@
   }
 
   function makeQuestion(mode) {
+    if (mode === "reasoning") {
+      if (Math.random() < 0.6) {
+        const start = randInt(2, 18);
+        const step = randInt(2, 9);
+        const seq = [start, start + step, start + step * 2, start + step * 3];
+        return { q: `Series: ${seq.join(", ")}, ?`, a: start + step * 4, tol: 0, text: false };
+      }
+      const idx = randInt(1, 20);
+      const letter = String.fromCharCode(64 + idx);
+      return { q: `Alphabet position of "${letter}" (A=1)?`, a: idx, tol: 0, text: false };
+    }
+    if (mode === "vocab") {
+      const vocab = storage.getJSON(STORAGE_KEYS.vocab, []) || [];
+      if (vocab.length > 0) {
+        const v = vocab[randInt(0, vocab.length - 1)];
+        return { q: `Meaning of "${v.word}"?`, a: String(v.meaning || "").trim(), tol: 0, text: true };
+      }
+      return { q: `Add words in Knowledge Vault → Vocab Builder to drill your own list! (Type "ok")`, a: "ok", tol: 0, text: true };
+    }
     const pick = mode === "mixed" ? ["table", "square", "arith", "frac"][randInt(0, 3)] : mode;
     if (pick === "table") {
       const a = randInt(12, 29);
       const b = randInt(3, 9);
-      return { q: `${a} × ${b} = ?`, a: a * b, tol: 0 };
+      return { q: `${a} × ${b} = ?`, a: a * b, tol: 0, text: false };
     }
     if (pick === "square") {
       if (Math.random() < 0.72) {
         const n = randInt(11, 35);
-        return { q: `${n}² = ?`, a: n * n, tol: 0 };
+        return { q: `${n}² = ?`, a: n * n, tol: 0, text: false };
       }
       const n = randInt(6, 15);
-      return { q: `${n}³ = ?`, a: n * n * n, tol: 0 };
+      return { q: `${n}³ = ?`, a: n * n * n, tol: 0, text: false };
     }
     if (pick === "frac") {
       const [label, pct] = FRAC_PAIRS[randInt(0, FRAC_PAIRS.length - 1)];
-      return { q: `${label} in % (approx)?`, a: pct, tol: 0.6 };
+      return { q: `${label} in % (approx)?`, a: pct, tol: 0.6, text: false };
     }
     const a = randInt(120, 899);
     const b = randInt(45, 399);
-    if (Math.random() < 0.5) return { q: `${a} + ${b} = ?`, a: a + b, tol: 0 };
+    if (Math.random() < 0.5) return { q: `${a} + ${b} = ?`, a: a + b, tol: 0, text: false };
     const hi = Math.max(a, b);
     const lo = Math.min(a, b);
-    return { q: `${hi} − ${lo} = ?`, a: hi - lo, tol: 0 };
+    return { q: `${hi} − ${lo} = ?`, a: hi - lo, tol: 0, text: false };
   }
 
   const speedMath = {
@@ -63,9 +82,12 @@
 
     renderStats() {
       const st = this.getStats();
+      const modeBests = storage.getJSON(STORAGE_KEYS.speedBest, {}) || {};
+      const curMode = document.getElementById("smModeSelect")?.value || "mixed";
+      const modeBest = modeBests[curMode] || 0;
       const el = document.getElementById("smBestBadge");
       const acc = st.totalAttempted ? Math.round((st.totalCorrect / st.totalAttempted) * 100) : 0;
-      if (el) el.textContent = `Best: ${st.bestScore} • ${acc}% acc`;
+      if (el) el.textContent = `Best: ${st.bestScore} • ${curMode}: ${modeBest} • ${acc}% acc`;
     },
 
     nextQ() {
@@ -105,9 +127,10 @@
       if (!session.active || !session.currentAnswer) return;
       const raw = (document.getElementById("smAnswerInput")?.value || "").trim();
       if (raw === "") return;
-      const val = Number(raw);
       session.attempted += 1;
-      const ok = Math.abs(val - session.currentAnswer.a) <= (session.currentAnswer.tol || 0);
+      const ok = session.currentAnswer.text
+        ? raw.toLowerCase() === String(session.currentAnswer.a).toLowerCase() || String(session.currentAnswer.a).toLowerCase().includes(raw.toLowerCase())
+        : Math.abs(Number(raw) - session.currentAnswer.a) <= (session.currentAnswer.tol || 0);
       const fb = document.getElementById("smFeedback");
       if (ok) {
         session.correct += 1;
@@ -133,6 +156,11 @@
         st.bestScore = session.correct;
         JobPrep.components.launchConfetti();
       }
+      const modeBests = storage.getJSON(STORAGE_KEYS.speedBest, {}) || {};
+      if (session.correct > (modeBests[session.mode] || 0)) {
+        modeBests[session.mode] = session.correct;
+        storage.setJSON(STORAGE_KEYS.speedBest, modeBests);
+      }
       storage.setJSON(STORAGE_KEYS.speedMath, st);
       this.renderStats();
       const acc = session.attempted ? Math.round((session.correct / session.attempted) * 100) : 0;
@@ -144,6 +172,7 @@
       this.renderStats();
       document.getElementById("smStartBtn")?.addEventListener("click", () => this.start());
       document.getElementById("smStopBtn")?.addEventListener("click", () => this.finish());
+      document.getElementById("smModeSelect")?.addEventListener("change", () => this.renderStats());
       document.getElementById("smAnswerForm")?.addEventListener("submit", (e) => {
         e.preventDefault();
         this.submit();

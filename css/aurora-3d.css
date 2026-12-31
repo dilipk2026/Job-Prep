@@ -423,3 +423,76 @@
     display: none !important;
   }
 }
+
+/* ================= 6. v25 PERSONALIZATION (LAYOUT / MOTION / GAMIFICATION) ================= */
+@media (min-width: 1025px) {
+  :root[data-layout="expanded"] .sidebar {
+    top: 0;
+    left: 0;
+    bottom: 0;
+    width: var(--sidebar-w);
+    border-radius: 0;
+    border: none;
+    border-right: 1px solid var(--border-glass);
+  }
+  :root[data-layout="expanded"] .main-area {
+    margin-left: var(--sidebar-w);
+  }
+  :root[data-layout="expanded"] .topbar {
+    top: 0;
+    margin: 0;
+    border-radius: 0;
+    border: none;
+    border-bottom: 1px solid var(--border-glass);
+  }
+  :root[data-layout="compact"] .sidebar {
+    width: var(--sidebar-collapsed-w);
+    padding: 18px 10px;
+  }
+  :root[data-layout="compact"] .brand-copy,
+  :root[data-layout="compact"] .nav-group-label,
+  :root[data-layout="compact"] .nav-label,
+  :root[data-layout="compact"] .nav-badge,
+  :root[data-layout="compact"] .sidebar-sync-text,
+  :root[data-layout="compact"] .collapse-label {
+    display: none;
+  }
+  :root[data-layout="compact"] .sidebar-brand,
+  :root[data-layout="compact"] .nav-item,
+  :root[data-layout="compact"] .sidebar-sync-pill {
+    justify-content: center;
+    padding-inline: 0;
+  }
+  :root[data-layout="compact"] .main-area {
+    margin-left: calc(var(--sidebar-collapsed-w) + 28px);
+  }
+}
+
+:root[data-motion="balanced"] .aurora-bg span {
+  filter: blur(60px);
+  opacity: 0.3;
+}
+:root[data-motion="balanced"] .is-tilt.is-tilting {
+  transform: none !important;
+}
+:root[data-motion="reduced"] .aurora-bg span,
+:root[data-motion="reduced"] .aurora-glow-frame::before,
+:root[data-motion="reduced"] .brand-mark,
+:root[data-motion="disabled"] .aurora-bg span,
+:root[data-motion="disabled"] .aurora-glow-frame::before,
+:root[data-motion="disabled"] .brand-mark,
+:root[data-motion="disabled"] .is-focus-running {
+  animation: none !important;
+}
+:root[data-motion="reduced"] .is-tilt,
+:root[data-motion="disabled"] .is-tilt,
+:root[data-motion="disabled"] * {
+  transform: none !important;
+  transition-duration: 0.01ms !important;
+}
+
+:root[data-gamification="off"] .streak-chip,
+:root[data-gamification="off"] .xp-bar-wrap,
+:root[data-gamification="off"] [data-dash-widget="achievements"] {
+  display: none !important;
+}

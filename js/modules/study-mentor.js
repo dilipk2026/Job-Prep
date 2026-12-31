@@ -109,8 +109,39 @@
   }
 
   const studyMentor = {
-    ask(query, labelOverride = null) {
+    getAiEndpoint() {
+      const cfg = storage.getJSON(STORAGE_KEYS.aiConfig, {}) || {};
+      return utils.safeUrl(cfg.endpointUrl || "");
+    },
+
+    async askRemoteAi(query) {
+      const url = this.getAiEndpoint();
+      if (!url || !url.startsWith("https://")) return null;
+      try {
+        const res = await fetch(url, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ type: "ai_assist", prompt: String(query || "").slice(0, 1200) }),
+        });
+        if (!res.ok) return null;
+        const data = await res.json();
+        return data && typeof data.reply === "string" && data.reply.trim() ? data.reply.trim() : null;
+      } catch {
+        return null;
+      }
+    },
+
+    async ask(query, labelOverride = null) {
       appendBubble("user", labelOverride || query);
+      const endpoint = this.getAiEndpoint();
+      if (endpoint) {
+        const remote = await this.askRemoteAi(query);
+        if (remote) {
+          appendBubble("mentor", `[Connected Backend AI]\n${remote}`);
+          return;
+        }
+        appendBubble("mentor", "Backend AI endpoint was unreachable — falling back to local rule-based analysis (zero fabricated AI):");
+      }
       const reply = analyze(query);
       window.setTimeout(() => appendBubble("mentor", reply), 120);
     },
@@ -119,10 +150,29 @@
       const row = document.getElementById("mentorPromptChips");
       if (!row) return;
       row.innerHTML = PROMPTS.map((p) => `<button type="button" class="chip" data-mentor-prompt="${esc(p.id)}">${esc(p.label)}</button>`).join("");
+      const badge = document.getElementById("mentorModeBadge");
+      if (badge) {
+        const hasAi = Boolean(this.getAiEndpoint());
+        badge.textContent = hasAi ? "Optional HTTPS AI Connected (Fallback Ready)" : "Local Rule-Based Mode (No API Key)";
+        badge.className = `badge ${hasAi ? "badge-emerald" : "badge-cyan"}`;
+      }
     },
 
     init() {
       this.renderQuickPrompts();
+      const cfg = storage.getJSON(STORAGE_KEYS.aiConfig, {}) || {};
+      const epIn = document.getElementById("setAiEndpointInput");
+      if (epIn) epIn.value = cfg.endpointUrl || "";
+      document.getElementById("setSaveAiBtn")?.addEventListener("click", () => {
+        const raw = (epIn?.value || "").trim();
+        if (raw && !raw.startsWith("https://")) {
+          JobPrep.components.showToast("AI backend endpoint must use https:// (never paste API keys here).", "error");
+          return;
+        }
+        storage.setJSON(STORAGE_KEYS.aiConfig, { endpointUrl: raw });
+        this.renderQuickPrompts();
+        JobPrep.components.showToast(raw ? "Optional AI backend endpoint saved." : "AI endpoint cleared — local rule-based mode active.", "success");
+      });
       const stream = document.getElementById("mentorChatStream");
       if (stream && stream.children.length === 0) {
         appendBubble("mentor", "Hi! I'm your local, rule-based Study Mentor. Every answer uses only your saved LocalStorage stats — zero external AI APIs or fabricated numbers. Pick a quick prompt below or ask a question!");

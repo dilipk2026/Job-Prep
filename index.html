@@ -45,6 +45,7 @@
   <link rel="stylesheet" href="./css/sections/analytics.css" />
   <link rel="stylesheet" href="./css/sections/resources.css" />
   <link rel="stylesheet" href="./css/sections/intelligence.css" />
+  <link rel="stylesheet" href="./css/sections/pyq.css" />
   <!-- Aurora 3D Glass Identity Layer -->
   <link rel="stylesheet" href="./css/aurora-3d.css" />
   <link rel="stylesheet" href="./css/sections/aurora-extras.css" />
@@ -311,6 +312,25 @@
       <main class="content-wrap" id="mainContent" tabindex="-1">
         <!-- ==================== 1. DASHBOARD ==================== -->
         <section class="view-section is-active" data-section="dashboard" id="section-dashboard">
+          <div style="display:flex;justify-content:flex-end;margin-bottom:12px;">
+            <button type="button" class="btn btn-secondary btn-sm" id="dashCustomizeBtn">⚙ Customize Dashboard</button>
+          </div>
+          <div class="dash-customize-bar hidden" id="dashCustomizeBar">
+            <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;width:100%;gap:10px;">
+              <div>
+                <strong>Customize Dashboard Widgets</strong>
+                <div class="field-hint">Drag to reorder, use ↑/↓ on mobile, toggle 1×/2× width, or show/hide widgets below.</div>
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <button type="button" class="btn btn-ghost btn-sm" id="dashResetLayoutBtn">Restore Default</button>
+                <button type="button" class="btn btn-primary btn-sm" id="dashDoneLayoutBtn">Save &amp; Done</button>
+              </div>
+            </div>
+            <div class="dash-widget-pool" id="dashWidgetPool"></div>
+          </div>
+
+          <div class="dash-custom-grid" id="dashboardCustomGrid">
+          <div class="dash-widget-slot" data-dash-widget="hero" data-span="2">
           <div class="dashboard-hero">
             <div class="glass-card welcome-card accent-purple aurora-glow-frame">
               <div>
@@ -357,7 +377,9 @@
               </div>
             </div>
           </div>
+          </div>
 
+          <div class="dash-widget-slot" data-dash-widget="kpis" data-span="2">
           <!-- 4 KPI Cards -->
           <div class="grid-4" style="margin-bottom:18px;">
             <article class="glass-card kpi-card accent-purple">
@@ -411,7 +433,9 @@
               <div class="kpi-hint">Keep showing up every day</div>
             </article>
           </div>
+          </div>
 
+          <div class="dash-widget-slot" data-dash-widget="exams" data-span="2">
           <!-- Upcoming Exams Card -->
           <article class="glass-card card-pad accent-violet" style="margin-bottom:18px;">
             <div class="card-head">
@@ -423,7 +447,9 @@
             </div>
             <div class="countdown-list" id="dashExamsList"></div>
           </article>
+          </div>
 
+          <div class="dash-widget-slot" data-dash-widget="bento" data-span="2">
           <!-- Main Bento Grid -->
           <div class="grid-sidebar" style="margin-bottom:18px;">
             <article class="glass-card card-pad accent-blue">
@@ -495,7 +521,9 @@
               </article>
             </div>
           </div>
+          </div>
 
+          <div class="dash-widget-slot" data-dash-widget="weekly" data-span="2">
           <!-- Bottom Row: Weekly Study Analytics + Subject Performance -->
           <div class="grid-2">
             <article class="glass-card card-pad accent-emerald">
@@ -520,7 +548,9 @@
               <div class="subject-perf-list" id="dashSubjectPerf"></div>
             </article>
           </div>
+          </div>
 
+          <div class="dash-widget-slot" data-dash-widget="revisions" data-span="2">
           <!-- Dashboard Row: Upcoming Revisions + Mock-Test Analytics + Weak-Topic Indicators -->
           <div class="grid-2" style="margin-top:18px;">
             <article class="glass-card card-pad accent-purple">
@@ -545,8 +575,10 @@
               <div class="svg-chart-wrap" id="dashMockMiniChart" style="min-height:150px;"></div>
             </article>
           </div>
+          </div>
 
-          <article class="glass-card card-pad accent-amber" style="margin-top:18px;">
+          <div class="dash-widget-slot" data-dash-widget="weak" data-span="2">
+          <article class="glass-card card-pad accent-amber" style="margin-top:0;">
             <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;">
               <div>
                 <h2 class="card-title">Weak-Topic Indicators</h2>
@@ -555,7 +587,9 @@
               <div class="chip-row" id="dashWeakTopics"></div>
             </div>
           </article>
+          </div>
 
+          <div class="dash-widget-slot" data-dash-widget="readiness" data-span="2">
           <!-- Stage 4: Exam Readiness Score + Smart Insights & Recommendations -->
           <div class="grid-sidebar" style="margin-top:18px;">
             <article class="glass-card card-pad accent-violet">
@@ -608,6 +642,8 @@
                 <div class="insight-list" id="smartRecommendationsList"></div>
               </article>
             </div>
+          </div>
+          </div>
           </div>
         </section>
 
@@ -892,6 +928,32 @@
             </article>
           </div>
 
+          <article class="glass-card card-pad accent-purple" style="margin-bottom:18px;">
+            <div class="card-head" style="flex-wrap:wrap;">
+              <div>
+                <h2 class="card-title">Full-Screen CBT Mock Engine</h2>
+                <p class="card-subtitle">Section-timed exam shell • auto-save on every pick • negative marking • auto-submit</p>
+              </div>
+              <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+                <select id="mockEngSource" class="select" style="width:auto;min-height:34px;font-size:0.8rem;" aria-label="Mock source">
+                  <option value="all">PYQ + SRS Pool</option>
+                  <option value="pyq">PYQ Bank Only</option>
+                  <option value="wrong">Wrong Notebook</option>
+                  <option value="srs">SRS Flashcards</option>
+                </select>
+                <select id="mockEngScheme" class="select" style="width:auto;min-height:34px;font-size:0.8rem;" aria-label="Marking scheme">
+                  <option value="ssc">SSC (+2 / −0.5)</option>
+                  <option value="bank">Bank (+1 / −0.25)</option>
+                  <option value="rail">Railways (+1 / −0.33)</option>
+                  <option value="none">Practice (+1 / 0)</option>
+                </select>
+                <input type="number" id="mockEngMins" class="input" min="1" max="60" value="10" style="width:82px;min-height:34px;" aria-label="Minutes per section" title="Minutes per section" />
+                <button type="button" class="btn btn-primary btn-sm" id="launchFullMockBtn">Launch Full-Screen Mock</button>
+                <button type="button" class="btn btn-secondary btn-sm" id="resumeFullMockBtn">Resume Saved</button>
+              </div>
+            </div>
+          </article>
+
           <article class="glass-card card-pad accent-blue" style="margin-bottom:18px;">
             <div class="card-head">
               <h2 class="card-title">Mock Test Portals</h2>
@@ -1163,6 +1225,11 @@
                 <option>Hard</option>
               </select>
               <button type="button" class="btn btn-primary btn-sm" id="fcNewBtn">+ New Card</button>
+              <button type="button" class="btn btn-secondary btn-sm" id="fcExportBtn">Export JSON</button>
+              <label class="btn btn-ghost btn-sm" style="cursor:pointer;">
+                Import JSON
+                <input type="file" id="fcImportInput" accept="application/json" class="hidden" />
+              </label>
             </div>
           </div>
 
@@ -1424,6 +1491,11 @@
               <button type="button" class="chip is-active" data-cc-exam="SSC CGL">SSC CGL</button>
               <button type="button" class="chip" data-cc-exam="Banking">Banking</button>
               <button type="button" class="chip" data-cc-exam="Railways">Railways</button>
+              <button type="button" class="chip" data-cc-exam="UPSC">UPSC</button>
+              <button type="button" class="chip" data-cc-exam="State PSC">State PSC</button>
+              <button type="button" class="chip" data-cc-exam="Defence">Defence</button>
+              <button type="button" class="chip" data-cc-exam="Teaching">Teaching</button>
+              <button type="button" class="chip" data-cc-exam="Custom">Custom</button>
             </div>
           </div>
 
@@ -1486,6 +1558,27 @@
               <div class="stack-md" id="ccExamDayList"></div>
             </article>
           </div>
+
+          <article class="glass-card card-pad accent-blue" style="margin-top:18px;">
+            <div class="card-head" style="flex-wrap:wrap;">
+              <div>
+                <h2 class="card-title">Deadlines, Eligibility &amp; Official Cutoffs</h2>
+                <p class="card-subtitle" id="ccRecordUpdatedMeta">Enter verified official notification details only — never fabricated dates or cutoffs.</p>
+              </div>
+            </div>
+            <form id="ccExamRecordForm" class="stack-md">
+              <div class="form-grid-3">
+                <div class="field"><label class="field-label">Application Deadline</label><input type="date" id="ccAppDeadline" class="input" /></div>
+                <div class="field"><label class="field-label">Admit Card Date</label><input type="date" id="ccAdmitDate" class="input" /></div>
+                <div class="field"><label class="field-label">Official Source URL</label><input type="url" id="ccSourceUrl" class="input" placeholder="https://ssc.gov.in/..." /></div>
+              </div>
+              <div class="form-grid-2">
+                <div class="field"><label class="field-label">Eligibility Notes</label><input type="text" id="ccEligibility" class="input" placeholder="Age, degree, category relaxation..." /></div>
+                <div class="field"><label class="field-label">Previous-Year Cutoff Notes</label><input type="text" id="ccCutoffNote" class="input" placeholder="e.g., 2024 Tier-1 UR cutoff (with source)" /></div>
+              </div>
+              <button type="submit" class="btn btn-primary btn-sm" style="align-self:flex-start;">Save Exam Details</button>
+            </form>
+          </article>
         
           </div>
         </section>
@@ -1558,12 +1651,14 @@
               <span class="badge badge-emerald" id="smBestBadge">Best: 0 • 0% acc</span>
             </div>
             <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px;">
-              <select id="smModeSelect" class="select" style="width:auto;" aria-label="Speed math mode">
-                <option value="mixed">Mixed Drill</option>
+              <select id="smModeSelect" class="select" style="width:auto;" aria-label="Speed challenge mode">
+                <option value="mixed">Mixed Math</option>
                 <option value="table">Tables (12–29)</option>
                 <option value="square">Squares &amp; Cubes</option>
                 <option value="frac">% ↔ Fractions</option>
                 <option value="arith">Add / Subtract</option>
+                <option value="reasoning">Reasoning Series &amp; Codes</option>
+                <option value="vocab">Vocabulary (Your Vault)</option>
               </select>
               <select id="smDurationSelect" class="select" style="width:auto;" aria-label="Speed math duration">
                 <option value="60">60 seconds</option>
@@ -1625,9 +1720,77 @@
               <button type="button" class="btn btn-ghost btn-sm" id="arenaLaunchFcBtn" style="margin-top:auto;">Open Deck</button>
             </article>
           </div>
-          <article class="glass-card card-pad accent-violet">
+          <article class="glass-card card-pad accent-violet" style="margin-bottom:18px;">
             <div class="card-head"><h2 class="card-title">Recent Practice History</h2></div>
             <div class="sync-log" id="arenaHistoryList"></div>
+          </article>
+
+          <!-- v25: PYQ Question Bank -->
+          <article class="glass-card card-pad accent-cyan" style="margin-bottom:18px;">
+            <div class="card-head" style="flex-wrap:wrap;">
+              <div>
+                <h2 class="card-title">PYQ Question Bank</h2>
+                <p class="card-subtitle">Import your verified previous-year questions (CSV/JSON) or add manually — zero fabricated questions</p>
+              </div>
+              <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+                <span class="badge badge-cyan" id="pyqStatsBadge">0 shown • 0 total • 0 bookmarked</span>
+                <button type="button" class="btn btn-ghost btn-sm" id="pyqTemplateBtn">CSV Template</button>
+                <button type="button" class="btn btn-secondary btn-sm" id="pyqExportBtn">Export JSON</button>
+                <label class="btn btn-secondary btn-sm" style="cursor:pointer;">
+                  Import CSV/JSON
+                  <input type="file" id="pyqImportInput" accept=".csv,.json,text/csv,application/json" class="hidden" />
+                </label>
+                <button type="button" class="btn btn-primary btn-sm" id="pyqStartCustomTestBtn">Run Filtered Test</button>
+              </div>
+            </div>
+            <div class="pyq-filter-grid">
+              <select id="pyqFilterExam" class="select" aria-label="Filter PYQ exam"><option value="all">All Exams</option><option>SSC CGL</option><option>Banking</option><option>Railways</option><option>UPSC</option><option>State PSC</option><option>Defence</option><option>Teaching</option><option>Custom</option></select>
+              <select id="pyqFilterYear" class="select" aria-label="Filter PYQ year"><option value="all">All Years</option></select>
+              <select id="pyqFilterSubject" class="select" aria-label="Filter PYQ subject"><option value="all">All Subjects</option><option>Quantitative Aptitude</option><option>Reasoning</option><option>English</option><option>General Awareness</option><option>Current Affairs</option></select>
+              <select id="pyqFilterDiff" class="select" aria-label="Filter PYQ difficulty"><option value="all">All Difficulty</option><option>Easy</option><option>Medium</option><option>Hard</option></select>
+              <input type="search" id="pyqFilterTopic" class="input" placeholder="Search topic or text..." aria-label="Search PYQ topic" />
+              <button type="button" class="chip" id="pyqFilterBmBtn">★ Bookmarked</button>
+            </div>
+            <form id="pyqAddForm" class="glass-sub stack-md" style="padding:14px;margin-bottom:14px;">
+              <div class="form-grid-3">
+                <select id="pyqExamInput" class="select" aria-label="PYQ exam"><option>SSC CGL</option><option>Banking</option><option>Railways</option><option>UPSC</option><option>State PSC</option><option>Defence</option><option>Teaching</option><option>Custom</option></select>
+                <input type="text" id="pyqYearInput" class="input" placeholder="Year (e.g. 2024)" />
+                <select id="pyqSubjectInput" class="select" aria-label="PYQ subject"><option>Quantitative Aptitude</option><option>Reasoning</option><option>English</option><option>General Awareness</option><option>Current Affairs</option></select>
+              </div>
+              <div class="form-grid-2">
+                <input type="text" id="pyqTopicInput" class="input" placeholder="Topic (e.g. Percentage)" />
+                <select id="pyqDiffInput" class="select" aria-label="PYQ difficulty"><option>Easy</option><option selected>Medium</option><option>Hard</option></select>
+              </div>
+              <textarea id="pyqQuestionInput" class="textarea" rows="2" placeholder="Paste verified PYQ question..." required></textarea>
+              <div class="form-grid-2">
+                <input type="text" id="pyqOptA" class="input" placeholder="Option A (optional)" />
+                <input type="text" id="pyqOptB" class="input" placeholder="Option B (optional)" />
+                <input type="text" id="pyqOptC" class="input" placeholder="Option C (optional)" />
+                <input type="text" id="pyqOptD" class="input" placeholder="Option D (optional)" />
+              </div>
+              <div class="form-grid-3">
+                <select id="pyqCorrectIdx" class="select" aria-label="Correct option"><option value="0">Correct: A</option><option value="1">Correct: B</option><option value="2">Correct: C</option><option value="3">Correct: D</option></select>
+                <input type="text" id="pyqExplainInput" class="input" placeholder="Detailed solution / formula" />
+                <input type="text" id="pyqNoteInput" class="input" placeholder="Personal note (optional)" />
+              </div>
+              <button type="submit" class="btn btn-primary btn-sm" style="align-self:flex-start;">+ Save PYQ</button>
+            </form>
+            <div class="stack-md" id="pyqListWrap"></div>
+          </article>
+
+          <!-- v25: Wrong Answer Notebook -->
+          <article class="glass-card card-pad accent-rose">
+            <div class="card-head" style="flex-wrap:wrap;">
+              <div>
+                <h2 class="card-title">Wrong Answer Notebook</h2>
+                <p class="card-subtitle">Auto-captures incorrect answers from CBT &amp; Full-Screen Mocks • tracks repeated mistakes</p>
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+                <span class="badge badge-rose" id="wnCountBadge">0 saved • 0 repeated</span>
+                <button type="button" class="btn btn-primary btn-sm" id="wnRevisionTestBtn">Launch Revision Test</button>
+              </div>
+            </div>
+            <div class="stack-md" id="wrongNotebookList"></div>
           </article>
         </section>
 
@@ -1647,8 +1810,11 @@
                 <h2 class="card-title">Formula &amp; Static GK Cheat-Sheet Vault</h2>
                 <p class="card-subtitle">Pin your high-yield formulas, articles &amp; banking terms</p>
               </div>
-              <input type="search" id="vaultSearchInput" class="input" style="max-width:260px;"
-                placeholder="Search formulas or GK..." />
+              <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+                <input type="search" id="vaultSearchInput" class="input" style="max-width:260px;"
+                  placeholder="Search formulas or GK..." />
+                <button type="button" class="btn btn-secondary btn-sm" id="vaultExportBtn">Export Vault JSON</button>
+              </div>
             </div>
             <form id="vaultAddForm" class="form-grid-3" style="margin-bottom:14px;">
               <select id="vaultCatSelect" class="select" aria-label="Cheat-sheet category">
@@ -1731,7 +1897,7 @@
               <h1 class="section-title">AI Study Mentor</h1>
               <p class="section-subtitle">Explainable guidance computed strictly from your LocalStorage records — zero external API calls</p>
             </div>
-            <span class="badge badge-cyan">100% Local &amp; Private</span>
+            <span class="badge badge-cyan" id="mentorModeBadge">Local Rule-Based Mode (No API Key)</span>
           </div>
           <article class="glass-card card-pad aurora-glow-frame">
             <div class="mentor-stream" id="mentorChatStream"></div>
@@ -1970,22 +2136,54 @@
                 <h2 class="card-title">Theme Preferences</h2>
               </div>
               <div class="theme-grid">
-                <button type="button" class="theme-option is-active" data-theme-choice="midnight">
-                  <span class="theme-swatch" style="background:linear-gradient(135deg,#080b18,#7c3aed,#22d3ee)"></span>
+                <button type="button" class="theme-option is-active" data-theme-choice="aurora">
+                  <span class="theme-swatch" style="background:linear-gradient(135deg,#080b18,#8b5cf6,#22d3ee)"></span>
+                  <strong style="font-size:0.8rem;">Aurora Dark</strong>
+                </button>
+                <button type="button" class="theme-option" data-theme-choice="midnight">
+                  <span class="theme-swatch" style="background:linear-gradient(135deg,#040611,#6366f1,#3b82f6)"></span>
                   <strong style="font-size:0.8rem;">Midnight</strong>
                 </button>
-                <button type="button" class="theme-option" data-theme-choice="ocean">
-                  <span class="theme-swatch" style="background:linear-gradient(135deg,#04121b,#06b6d4,#10b981)"></span>
-                  <strong style="font-size:0.8rem;">Ocean</strong>
-                </button>
-                <button type="button" class="theme-option" data-theme-choice="sunset">
-                  <span class="theme-swatch" style="background:linear-gradient(135deg,#120c16,#f97316,#ec4899)"></span>
-                  <strong style="font-size:0.8rem;">Sunset</strong>
+                <button type="button" class="theme-option" data-theme-choice="amoled">
+                  <span class="theme-swatch" style="background:linear-gradient(135deg,#000000,#111827,#8b5cf6)"></span>
+                  <strong style="font-size:0.8rem;">AMOLED</strong>
                 </button>
                 <button type="button" class="theme-option" data-theme-choice="light">
                   <span class="theme-swatch" style="background:linear-gradient(135deg,#eef2ff,#a5b4fc,#67e8f9)"></span>
-                  <strong style="font-size:0.8rem;">Daylight</strong>
+                  <strong style="font-size:0.8rem;">Light</strong>
                 </button>
+              </div>
+              <div style="margin-top:12px;">
+                <div class="field-label" style="margin-bottom:6px;">Accent Color</div>
+                <div class="accent-swatch-row">
+                  <button type="button" class="accent-swatch is-active" data-accent-choice="violet"><span class="swatch-dot" style="background:#8b5cf6;"></span>Violet</button>
+                  <button type="button" class="accent-swatch" data-accent-choice="cyan"><span class="swatch-dot" style="background:#22d3ee;"></span>Cyan</button>
+                  <button type="button" class="accent-swatch" data-accent-choice="blue"><span class="swatch-dot" style="background:#3b82f6;"></span>Blue</button>
+                  <button type="button" class="accent-swatch" data-accent-choice="emerald"><span class="swatch-dot" style="background:#34d399;"></span>Emerald</button>
+                </div>
+              </div>
+              <div class="form-grid-2" style="margin-top:12px;">
+                <div class="field"><label class="field-label">Desktop Layout</label>
+                  <select id="setLayoutSelect" class="select">
+                    <option value="floating">Floating Glass</option>
+                    <option value="expanded">Expanded Sidebar</option>
+                    <option value="compact">Compact Sidebar</option>
+                  </select>
+                </div>
+                <div class="field"><label class="field-label">Animation Level</label>
+                  <select id="setMotionSelect" class="select">
+                    <option value="full">Full Aurora</option>
+                    <option value="balanced">Balanced</option>
+                    <option value="reduced">Reduced</option>
+                    <option value="disabled">Disabled</option>
+                  </select>
+                </div>
+              </div>
+              <div class="settings-row" style="margin-top:10px;">
+                <div><strong>Gamification (XP, Streaks &amp; Badges)</strong>
+                  <div class="field-hint">Toggle subtle achievement UI on or off</div>
+                </div>
+                <label class="switch"><input type="checkbox" id="setGamificationToggle" checked /><span class="switch-track"></span></label>
               </div>
               <div class="settings-row" style="margin-top:12px;">
                 <div><strong>Auto Day / Night Theme</strong>
@@ -2055,6 +2253,16 @@
                   <input type="file" id="setImportCsvInput" accept=".csv,text/csv" class="hidden" />
                 </label>
                 <span class="badge badge-slate" id="setBackupBadge">Backup status</span>
+                <button type="button" class="btn btn-ghost btn-sm" id="restoreRecoveryBtn">Restore Pre-Upgrade</button>
+              </div>
+              <div class="settings-row">
+                <div><strong>Optional AI Backend Endpoint</strong>
+                  <div class="field-hint">HTTPS proxy only — never paste API keys in browser code</div>
+                </div>
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+                <input type="url" id="setAiEndpointInput" class="input" style="flex:1 1 200px;min-width:0;" placeholder="https://your-proxy.example/ai" aria-label="Optional AI backend endpoint URL" />
+                <button type="button" class="btn btn-secondary btn-sm" id="setSaveAiBtn">Save Endpoint</button>
               </div>
               <div class="settings-row">
                 <div><strong>Interactive 3D Guide</strong>
@@ -2457,6 +2665,56 @@
     </div>
   </div>
 
+  <!-- v25: Full-Screen Section-Timed Mock Test Engine Overlay -->
+  <div class="exam-fs-overlay hidden" id="mockFsOverlay" role="dialog" aria-modal="true" aria-label="Full-Screen Mock Test">
+    <div class="exam-fs-head">
+      <div>
+        <strong id="mockFsTitle">Full-Screen CBT Mock</strong>
+        <div class="exam-fs-sections" id="mockFsSections" style="margin-top:6px;"></div>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+        <span class="badge badge-cyan" id="mockFsTimer">10:00</span>
+        <button type="button" class="btn btn-ghost btn-sm" id="mockFsExitBtn">Save &amp; Exit</button>
+        <button type="button" class="btn btn-emerald btn-sm" id="mockFsSubmitBtn">Submit Test</button>
+      </div>
+    </div>
+    <div class="exam-fs-body">
+      <div class="exam-fs-main">
+        <div class="exam-fs-qcard">
+          <div class="field-label" id="mockFsQMeta">Section • Q1</div>
+          <div id="mockFsQText" style="font-size:1.05rem;font-weight:600;line-height:1.55;margin-top:8px;"></div>
+          <div class="exam-fs-options" id="mockFsOptions"></div>
+        </div>
+      </div>
+      <aside class="exam-fs-side">
+        <div class="field-label">Question Palette</div>
+        <div class="exam-fs-palette" id="mockFsPalette"></div>
+        <div class="field-hint">Green: Answered • Amber: Review • Click to jump</div>
+      </aside>
+    </div>
+    <div class="exam-fs-foot">
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button type="button" class="btn btn-secondary btn-sm" id="mockFsReviewBtn">Mark for Review</button>
+        <button type="button" class="btn btn-ghost btn-sm" id="mockFsClearBtn">Clear</button>
+      </div>
+      <div style="display:flex;gap:8px;">
+        <button type="button" class="btn btn-secondary btn-sm" id="mockFsPrevBtn">← Prev</button>
+        <button type="button" class="btn btn-primary btn-sm" id="mockFsNextBtn">Save &amp; Next →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- v25: Mock Engine Detailed Result Modal -->
+  <div class="modal-backdrop hidden" id="mockEngineResultModal" role="dialog" aria-modal="true" aria-labelledby="mockEngineResultTitle">
+    <div class="modal-card modal-lg">
+      <div class="modal-head">
+        <h2 class="modal-title" id="mockEngineResultTitle">Detailed Mock Analysis</h2>
+        <button type="button" class="icon-btn" data-close-modal="mockEngineResultModal" aria-label="Close">✕</button>
+      </div>
+      <div id="mockEngineResultBody"></div>
+    </div>
+  </div>
+
   <div class="toast-container" id="toastContainer" aria-live="polite"></div>
 
   <!-- Core, Utilities, Integrations & Modules (Zero-build namespace for GitHub Pages + file://) -->
@@ -2498,6 +2756,10 @@
   <script src="./js/modules/study-mentor.js"></script>
   <script src="./js/modules/notification-center.js"></script>
   <script src="./js/modules/practice-arena.js"></script>
+  <script src="./js/modules/dashboard-customizer.js"></script>
+  <script src="./js/modules/mock-engine.js"></script>
+  <script src="./js/modules/pyq-bank.js"></script>
+  <script src="./js/modules/wrong-notebook.js"></script>
   <script src="./js/app.js"></script>
 </body>
 

@@ -181,3 +181,71 @@
   --blue-text: #1d4ed8;
   --indigo-text: #4338ca;
 }
+
+/* Aurora Dark Theme (v25 signature palette) */
+:root[data-theme="aurora"] {
+  --bg-midnight: #080b18;
+  --bg-deep: #0d1224;
+  --bg-surface: rgba(13, 18, 36, 0.62);
+  --bg-surface-hover: rgba(24, 34, 66, 0.74);
+  --bg-elevated: rgba(16, 23, 46, 0.88);
+  --bg-input: rgba(8, 12, 26, 0.78);
+  --bg-sidebar: rgba(10, 14, 30, 0.82);
+  --bg-topbar: rgba(10, 14, 30, 0.78);
+  --accent-purple: #8b5cf6;
+  --accent-violet: #a78bfa;
+  --accent-cyan: #22d3ee;
+  --accent-blue: #3b82f6;
+  --emerald: #34d399;
+  --orb-1: rgba(139, 92, 246, 0.28);
+  --orb-2: rgba(34, 211, 238, 0.22);
+  --orb-3: rgba(59, 130, 246, 0.16);
+}
+
+/* AMOLED Pure-Black OLED Theme */
+:root[data-theme="amoled"] {
+  --bg-midnight: #000000;
+  --bg-deep: #000000;
+  --bg-surface: rgba(10, 12, 18, 0.88);
+  --bg-surface-hover: rgba(18, 22, 34, 0.94);
+  --bg-elevated: rgba(12, 14, 22, 0.96);
+  --bg-input: rgba(6, 8, 12, 0.96);
+  --bg-sidebar: rgba(4, 5, 10, 0.94);
+  --bg-topbar: rgba(4, 5, 10, 0.92);
+  --border-glass: rgba(148, 163, 184, 0.16);
+  --orb-1: rgba(139, 92, 246, 0.12);
+  --orb-2: rgba(34, 211, 238, 0.09);
+  --orb-3: rgba(59, 130, 246, 0.07);
+}
+
+/* Orthogonal Accent Color Overrides */
+:root[data-accent="violet"] {
+  --accent-purple: #a78bfa;
+  --accent-violet: #8b5cf6;
+  --grad-primary: linear-gradient(135deg, #8b5cf6 0%, #a78bfa 50%, #22d3ee 100%);
+  --border-glow: rgba(139, 92, 246, 0.48);
+}
+
+:root[data-accent="cyan"] {
+  --accent-purple: #22d3ee;
+  --accent-violet: #06b6d4;
+  --grad-primary: linear-gradient(135deg, #06b6d4 0%, #22d3ee 50%, #3b82f6 100%);
+  --border-glow: rgba(34, 211, 238, 0.5);
+  --shadow-btn-glow: 0 8px 24px -8px rgba(34, 211, 238, 0.6);
+}
+
+:root[data-accent="blue"] {
+  --accent-purple: #60a5fa;
+  --accent-violet: #3b82f6;
+  --grad-primary: linear-gradient(135deg, #3b82f6 0%, #6366f1 55%, #22d3ee 100%);
+  --border-glow: rgba(59, 130, 246, 0.5);
+  --shadow-btn-glow: 0 8px 24px -8px rgba(59, 130, 246, 0.62);
+}
+
+:root[data-accent="emerald"] {
+  --accent-purple: #34d399;
+  --accent-violet: #10b981;
+  --grad-primary: linear-gradient(135deg, #10b981 0%, #34d399 50%, #22d3ee 100%);
+  --border-glow: rgba(52, 211, 153, 0.48);
+  --shadow-btn-glow: 0 8px 24px -8px rgba(16, 185, 129, 0.58);
+}

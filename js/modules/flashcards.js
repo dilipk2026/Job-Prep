@@ -168,6 +168,38 @@
         deckIdx = 0;
         this.render();
       });
+
+      document.getElementById("fcExportBtn")?.addEventListener("click", () => {
+        const list = storage.getJSON(STORAGE_KEYS.srs, []) || [];
+        if (!list.length) {
+          JobPrep.components.showToast("No flashcards to export.", "warn");
+          return;
+        }
+        JobPrep.utils.downloadFile("job-prep-flashcards.json", JSON.stringify({ exportedAt: new Date().toISOString(), cards: list }, null, 2), "application/json");
+      });
+
+      document.getElementById("fcImportInput")?.addEventListener("change", (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JobPrep.utils.stripDangerousKeys(JSON.parse(String(reader.result || "{}")));
+            const arr = Array.isArray(parsed) ? parsed : (Array.isArray(parsed.cards) ? parsed.cards : []);
+            let added = 0;
+            arr.forEach((c) => {
+              if (!c || !c.front) return;
+              const res = JobPrep.modules.revision?.addCard({ front: String(c.front), back: String(c.back || ""), subject: c.subject || "General Awareness", difficulty: c.difficulty || "Medium" });
+              if (res && res.ok) added += 1;
+            });
+            JobPrep.components.showToast(`Imported ${added} flashcard(s)!`, "success");
+          } catch {
+            JobPrep.components.showToast("Invalid flashcard JSON file.", "error");
+          }
+        };
+        reader.readAsText(file);
+        e.target.value = "";
+      });
     },
   };
 
