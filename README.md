@@ -4,7 +4,7 @@
 
 <p>
   <a href="https://dilipk2026.github.io/Job-Prep/"><img src="https://img.shields.io/badge/Live%20Demo-GitHub%20Pages-10b981?style=for-the-badge" alt="Live Demo on GitHub Pages" /></a>
-  <img src="https://img.shields.io/badge/Release-v27%20Aurora%203D%20Glass-8b5cf6?style=for-the-badge" alt="Release v27" />
+  <img src="https://img.shields.io/badge/Release-v37%20Aurora%203D%20Glass-8b5cf6?style=for-the-badge" alt="Release v37" />
   <img src="https://img.shields.io/badge/Stack-HTML5%20%7C%20CSS3%20%7C%20Vanilla%20JS-22d3ee?style=for-the-badge" alt="Tech Stack" />
   <img src="https://img.shields.io/badge/Sync-Google%20Sheets%20%2B%20RSS-3b82f6?style=for-the-badge" alt="Google Sheets Sync" />
   <img src="https://img.shields.io/badge/PWA-Offline%20Ready-34d399?style=for-the-badge" alt="Offline PWA" />
@@ -61,7 +61,7 @@
 - **Interactive 3D Walkthrough:** [readme-gui.html](readme-gui.html)
 - **Local Entry Point:** [index.html](index.html)
 
-> **Branch note:** `v24–v27` Aurora 3D Glass features are committed on `feature/aurora-3d-redesign`. Merge and push to `main` to publish `v27` to GitHub Pages.
+> **Branch note:** `v24–v37` Aurora 3D Glass releases are committed on `feature/aurora-3d-redesign`. Merge and push to `main` to publish `v37` to GitHub Pages.
 
 ---
 
@@ -125,7 +125,7 @@ Verified directly from repository files (zero npm packages or frontend framework
 
 - **Core:** HTML5, CSS3 (Grid, Flexbox, Custom Properties, `clamp()`, `backdrop-filter`), Vanilla JavaScript (`ES6+`), inline SVG.
 - **Storage & Sync:** Browser `localStorage` (Schema `v8` + pre-upgrade recovery snapshot), JSON/CSV import & export, Google Sheets API via **Google Apps Script (`Code.gs`)**.
-- **Offline & PWA:** Web App Manifest (`manifest.json`), versioned Service Worker (`sw.js` `job-prep-v27`).
+- **Offline & PWA:** Web App Manifest (`manifest.json`), versioned Service Worker (`sw.js` `job-prep-v37`, `79` cached shell assets).
 - **CI/CD & Hosting:** GitHub Actions (`qa.yml`, `deploy.yml`), GitHub Pages.
 
 ---
@@ -137,12 +137,12 @@ Verified directly from repository files (zero npm packages or frontend framework
 ```mermaid
 flowchart LR
     U["Browser (Desktop / Tablet / Mobile)"] --> H["index.html (17 SPA Views)"]
-    H --> C["22 CSS Files (responsive.css last)"]
-    H --> J["43 Vanilla JS Modules (window.JobPrep)"]
-    J --> S["storage.js (Schema v8 + Recovery)"]
+    H --> C["23 CSS Files (responsive.css last)"]
+    H --> J["48 Vanilla JS Modules (window.JobPrep)"]
+    J --> S["storage.js (Schema v8 + IndexedDB PDFs)"]
     J --> Y["sync.js + google-sheets.js"]
     Y --> G["Code.gs (7 Tabs + 6 AM IST RSS + Optional AI)"]
-    H --> W["sw.js (job-prep-v27, 73 Assets)"]
+    H --> W["sw.js (job-prep-v37, 79 Assets)"]
 ```
 
 Deep dive: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) &bull; [docs/DATA_STORAGE.md](docs/DATA_STORAGE.md).
@@ -253,8 +253,9 @@ No `LICENSE` file is currently present in this repository. All rights remain wit
 | [CONFIGURATION.md](docs/CONFIGURATION.md) | Themes, layout, motion & Script Properties |
 | [AI_INTEGRATION.md](docs/AI_INTEGRATION.md) | Local rule-based tools & optional HTTPS AI proxy |
 | [DATA_STORAGE.md](docs/DATA_STORAGE.md) | Schema `v8`, recovery snapshot & key groups |
+| [CLOUD_SYNC_MULTI_DEVICE.md](docs/CLOUD_SYNC_MULTI_DEVICE.md) | Incremental sync, conflict handling & auth roadmap |
 | [GOOGLE_SHEETS.md](docs/GOOGLE_SHEETS.md) | `Code.gs` tabs, 6 AM IST trigger & setup |
-| [PWA_OFFLINE.md](docs/PWA_OFFLINE.md) | Service Worker (`job-prep-v27`) & offline strategy |
+| [PWA_OFFLINE.md](docs/PWA_OFFLINE.md) | Service Worker (`job-prep-v37`) & offline strategy |
 | [DEPLOYMENT.md](docs/DEPLOYMENT.md) | GitHub Actions & Pages publishing |
 | [SECURITY.md](docs/SECURITY.md) | Security audit notes & secret handling |
 | [TESTING.md](docs/TESTING.md) | Executed QA metrics & pending browser tests |

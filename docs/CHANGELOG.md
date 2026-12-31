@@ -1,5 +1,31 @@
 # Changelog
 
+## `v37` — Final Master Audit Release (Branch: `feature/aurora-3d-redesign`)
+- Fixed remaining multiline hardcoded dark modal background (`.modal-card` in `css/sections/aurora-extras.css`) so **all** modals adapt cleanly in Daylight, Ocean, Warm Focus, Midnight, Aurora Dark, and AMOLED.
+- Confirmed `0` uncached CSS (`23/23`), `0` uncached JS (`48/48`), `0` unloaded JS (`48/48`), `0` hardcoded dark section backgrounds, `0` security flags, `0` broken Markdown links, `610` unique HTML IDs (`0` dupes), and `79/79` HTTP `200` assets.
+- Bumped Service Worker cache to `job-prep-v37`.
+
+## `v36` — Phase 9: Incremental Cloud Sync & Multi-Device Docs
+- Added DJB2 incremental checksum skip (`examTracker_syncHashes_v16`), live Online/Pending badges, `Retry Queue`, safe `Pull AppState` confirmation + pre-pull snapshot, and `docs/CLOUD_SYNC_MULTI_DEVICE.md`.
+
+## `v35` — Phase 8: Custom Date-Range Analytics & Donut Chart
+- Added `js/modules/analytics-reports.js` (presets + custom range + JSON/CSV report exports) and theme-aware `renderDonutChartSvg()`.
+
+## `v34` — Phase 7: Digital Notes Workspace & IndexedDB PDF Library
+- Added `js/utils/idb-store.js`, `js/modules/notes-workspace.js` (safe Markdown + autosave + `.md`/`.json` export + `→ SRS`), `js/modules/pdf-library.js` (25 MB IndexedDB storage + native viewer), and 11-store unified search.
+
+## `v33` — Phase 6: PYQ Edit/Types/Dedup & Timestamped Mock Engine
+- Upgraded `pyq-bank.js` (edit, 4 question types, source/tags, revision flag, duplicate/invalid import report, CSV export, `🎯 Recommended` filter) and `mock-engine.js` (`endAt` timer, Pause/Resume, immutable history reopen).
+
+## `v32` — Phase 5: Configurable SRS, Smart Daily Goals & AI Consent
+- Added configurable SRS interval presets/custom days, `js/modules/smart-goals.js`, 9-store unified search, and explicit off-by-default AI external-consent toggle.
+
+## `v31` — Phase 4: Security, `confirmModal` Fix, Error Monitoring & PWA
+- Fixed `confirmModal()` signature mismatch across 3 call sites, added backup schema check + confirmation + `pre_import` snapshot, throttled global error handler, referrer meta, split `any`/`maskable` manifest icons, and SW offline `navigate` fallback.
+
+## `v28–v30` — Phases 1–3: Theme Overhaul, WCAG AAA & SaaS Polish
+- Centralized semantic tokens across 6 visible themes (**Midnight, Daylight, Ocean, Warm Focus, Aurora Dark, AMOLED**), added synchronous FOUC prevention, fixed `.btn-danger`, accent button/focus-ring WCAG contrast, hover contrast, and added `css/sections/polish.css` (tabular numerals, sticky tables, equal card heights, smooth safe theme transitions).
+
 ## `v27` — Final QA Hardening & Documentation Suite (Branch: `feature/aurora-3d-redesign`)
 - Fixed `Code.gs` AI proxy to extract `reply` cleanly from common JSON response shapes (`reply`, `text`, `output`, OpenAI, Gemini).
 - Added `12s` `AbortController` timeout and `10/min` client-side rate limit to remote AI calls in `js/modules/study-mentor.js`.
