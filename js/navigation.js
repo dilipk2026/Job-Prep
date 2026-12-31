@@ -240,6 +240,18 @@
           }
         });
 
+        (storage.getJSON(STORAGE_KEYS.digitalNotes, []) || []).forEach((n) => {
+          if (n && !n.archived && `${n.title} ${n.body} ${n.topic || ""} ${n.tags || ""}`.toLowerCase().includes(q)) {
+            results.push({ title: n.title || "Untitled Note", meta: "Digital Note", view: "vault" });
+          }
+        });
+
+        (storage.getJSON(STORAGE_KEYS.docMetaCache, []) || []).forEach((d) => {
+          if (d && `${d.name} ${d.description || ""} ${d.tags || ""} ${d.subject || ""}`.toLowerCase().includes(q)) {
+            results.push({ title: d.name, meta: "PDF / Document", view: "vault" });
+          }
+        });
+
         if (results.length === 0) {
           box.innerHTML = `<div class="search-result-item"><span class="text-muted">No matches for "${esc(q)}"</span></div>`;
         } else {

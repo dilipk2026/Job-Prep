@@ -100,6 +100,10 @@
     // Phase 5 additive keys (non-destructive)
     srsConfig: "examTracker_srsConfig_v14",
     dailyGoals: "examTracker_dailyGoals_v14",
+
+    // Phase 7 additive keys (binaries stay in IndexedDB, never LocalStorage)
+    digitalNotes: "examTracker_notesLib_v15",
+    docMetaCache: "examTracker_docMeta_v15",
   };
 
   /* ---------------- Lightweight Event Bus (Single-Source Reactivity) ---------------- */

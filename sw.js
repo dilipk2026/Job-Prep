@@ -1,4 +1,4 @@
-const CACHE_NAME = "job-prep-v33";
+const CACHE_NAME = "job-prep-v34";
 const ASSETS = [
   "./",
   "./index.html",
@@ -29,6 +29,7 @@ const ASSETS = [
   "./js/utils/helpers.js",
   "./js/utils/date-utils.js",
   "./js/utils/chart-utils.js",
+  "./js/utils/idb-store.js",
   "./js/storage.js",
   "./js/components.js",
   "./integrations/google-sheets.js",
@@ -69,6 +70,8 @@ const ASSETS = [
   "./js/modules/pyq-bank.js",
   "./js/modules/wrong-notebook.js",
   "./js/modules/smart-goals.js",
+  "./js/modules/notes-workspace.js",
+  "./js/modules/pdf-library.js",
   "./js/app.js",
   "./assets/icon.svg",
   "./assets/icon-192.png",

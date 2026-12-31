@@ -1877,6 +1877,104 @@
             </div>
           </div>
 <!-- Formula & Static GK Cheat-Sheet Vault -->
+          <!-- Phase 7: Advanced Digital Notes Workspace (Safe Markdown + Autosave) -->
+          <article class="glass-card card-pad accent-purple" style="margin-top:18px;">
+            <div class="card-head" style="flex-wrap:wrap;">
+              <div>
+                <h2 class="card-title">Digital Notes Workspace</h2>
+                <p class="card-subtitle">Markdown toolbar, live sanitized preview, pin/archive, debounced autosave &amp; SRS export</p>
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+                <span class="badge badge-slate" id="nwSaveStatus">Ready</span>
+                <button type="button" class="btn btn-ghost btn-sm" id="nwToggleArchivedBtn">Show Archived</button>
+                <button type="button" class="btn btn-secondary btn-sm" id="nwExportAllBtn">Export All</button>
+                <button type="button" class="btn btn-primary btn-sm" id="nwNewBtn">+ New Note</button>
+              </div>
+            </div>
+            <div class="grid-sidebar" style="gap:16px;">
+              <div class="stack-md">
+                <input type="search" id="nwSearchInput" class="input" placeholder="Search notes, topics, tags..." aria-label="Search digital notes" />
+                <div class="form-grid-2">
+                  <select id="nwSubjectFilter" class="select" aria-label="Filter note subject">
+                    <option value="all">All Subjects</option>
+                    <option>Quant</option><option>Reasoning</option><option>English</option><option>General Awareness</option><option>Current Affairs</option><option>Science</option>
+                  </select>
+                  <select id="nwSortSelect" class="select" aria-label="Sort notes">
+                    <option value="updated">Sort: Updated</option>
+                    <option value="title">Sort: Title</option>
+                  </select>
+                </div>
+                <div class="stack-md" id="nwNotesList" style="max-height:420px;overflow-y:auto;"></div>
+              </div>
+              <div class="stack-md">
+                <div class="form-grid-3">
+                  <input type="text" id="nwTitleInput" class="input" placeholder="Note title" aria-label="Note title" />
+                  <select id="nwSubjectSelect" class="select" aria-label="Note subject">
+                    <option>General Awareness</option><option>Quant</option><option>Reasoning</option><option>English</option><option>Current Affairs</option><option>Science</option>
+                  </select>
+                  <input type="text" id="nwTopicInput" class="input" placeholder="Topic (optional)" aria-label="Note topic" />
+                </div>
+                <input type="text" id="nwTagsInput" class="input" placeholder="Tags (comma-separated, optional)" aria-label="Note tags" />
+                <div id="nwToolbar" style="display:flex;gap:5px;flex-wrap:wrap;">
+                  <button type="button" class="chip" data-md="h2">H2</button>
+                  <button type="button" class="chip" data-md="bold"><strong>B</strong></button>
+                  <button type="button" class="chip" data-md="italic"><em>I</em></button>
+                  <button type="button" class="chip" data-md="ul">• List</button>
+                  <button type="button" class="chip" data-md="ol">1. List</button>
+                  <button type="button" class="chip" data-md="todo">☐ Task</button>
+                  <button type="button" class="chip" data-md="link">Link</button>
+                  <button type="button" class="chip" data-md="code">Code</button>
+                </div>
+                <textarea id="nwBodyInput" class="textarea" rows="7" placeholder="Write Markdown notes here... (Select text + click → SRS to create a flashcard)" aria-label="Note editor"></textarea>
+                <div class="glass-sub" id="nwPreviewBox" style="padding:12px;min-height:90px;max-height:220px;overflow-y:auto;font-size:0.86rem;line-height:1.55;"></div>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                  <button type="button" class="btn btn-secondary btn-sm" id="nwPinBtn">Pin</button>
+                  <button type="button" class="btn btn-secondary btn-sm" id="nwDuplicateBtn">Duplicate</button>
+                  <button type="button" class="btn btn-secondary btn-sm" id="nwArchiveBtn">Archive</button>
+                  <button type="button" class="btn btn-secondary btn-sm" id="nwToSrsBtn">→ SRS</button>
+                  <button type="button" class="btn btn-ghost btn-sm" id="nwExportOneBtn">Export .md</button>
+                  <button type="button" class="btn btn-rose btn-sm" id="nwDeleteBtn" style="margin-left:auto;">Delete</button>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- Phase 7: IndexedDB PDF & Study Document Library -->
+          <article class="glass-card card-pad accent-emerald" style="margin-top:18px;">
+            <div class="card-head" style="flex-wrap:wrap;">
+              <div>
+                <h2 class="card-title">PDF &amp; Study Document Library</h2>
+                <p class="card-subtitle">Stored locally in IndexedDB (max 25 MB/file — never fills 5 MB LocalStorage)</p>
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+                <span class="badge badge-emerald" id="pdfLibCountBadge">0 file(s) • 0 B</span>
+                <button type="button" class="btn btn-ghost btn-sm" id="pdfExportMetaBtn">Export Metadata</button>
+                <label class="btn btn-primary btn-sm" style="cursor:pointer;">
+                  + Upload PDF / Doc
+                  <input type="file" id="pdfUploadInput" accept=".pdf,.png,.jpg,.jpeg,.webp,.gif,.txt,.md" class="hidden" />
+                </label>
+              </div>
+            </div>
+            <div class="form-grid-3" style="margin-bottom:12px;">
+              <select id="pdfUploadSubject" class="select" aria-label="Upload subject">
+                <option>General Awareness</option><option>Quant</option><option>Reasoning</option><option>English</option><option>Current Affairs</option><option>Science</option>
+              </select>
+              <select id="pdfUploadExam" class="select" aria-label="Upload exam">
+                <option>All Exams</option><option>SSC CGL</option><option>Banking</option><option>Railways</option><option>UPSC</option><option>State PSC</option><option>Defence</option><option>Teaching</option>
+              </select>
+              <input type="text" id="pdfUploadTags" class="input" placeholder="Tags (optional)" aria-label="Upload tags" />
+            </div>
+            <input type="text" id="pdfUploadDesc" class="input" placeholder="Short description for next upload (optional)..." aria-label="Upload description" style="margin-bottom:12px;" />
+            <div class="form-grid-2" style="margin-bottom:14px;">
+              <input type="search" id="pdfSearchInput" class="input" placeholder="Search uploaded documents..." aria-label="Search documents" />
+              <select id="pdfSubjectFilter" class="select" aria-label="Filter documents by subject">
+                <option value="all">All Subjects</option>
+                <option>General Awareness</option><option>Quant</option><option>Reasoning</option><option>English</option><option>Current Affairs</option><option>Science</option>
+              </select>
+            </div>
+            <div class="resource-grid" id="pdfLibGrid"></div>
+          </article>
+
           <article class="glass-card card-pad accent-violet" style="margin-top:18px;">
             <div class="card-head" style="flex-wrap:wrap;">
               <div>
@@ -2848,12 +2946,31 @@
     </div>
   </div>
 
+  <!-- Phase 7: Theme-Aware PDF & Document Viewer Modal -->
+  <div class="modal-backdrop hidden" id="pdfViewerModal" role="dialog" aria-modal="true" aria-labelledby="pdfViewerTitle">
+    <div class="modal-card modal-lg" style="max-width:980px;">
+      <div class="modal-head" style="flex-wrap:wrap;">
+        <h2 class="modal-title" id="pdfViewerTitle">Document Viewer</h2>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+          <button type="button" class="btn btn-ghost btn-sm" id="pdfZoomOutBtn" aria-label="Zoom out">−</button>
+          <span class="badge badge-slate" id="pdfZoomLabel">100%</span>
+          <button type="button" class="btn btn-ghost btn-sm" id="pdfZoomInBtn" aria-label="Zoom in">+</button>
+          <button type="button" class="btn btn-ghost btn-sm" id="pdfZoomFitBtn">Fit</button>
+          <button type="button" class="btn btn-secondary btn-sm" id="pdfFullscreenBtn">Fullscreen</button>
+          <button type="button" class="icon-btn" data-close-modal="pdfViewerModal" aria-label="Close">✕</button>
+        </div>
+      </div>
+      <div id="pdfViewerStage"></div>
+    </div>
+  </div>
+
   <div class="toast-container" id="toastContainer" aria-live="polite"></div>
 
   <!-- Core, Utilities, Integrations & Modules (Zero-build namespace for GitHub Pages + file://) -->
   <script src="./js/utils/helpers.js"></script>
   <script src="./js/utils/date-utils.js"></script>
   <script src="./js/utils/chart-utils.js"></script>
+  <script src="./js/utils/idb-store.js"></script>
   <script src="./js/storage.js"></script>
   <script src="./js/components.js"></script>
   <script src="./integrations/google-sheets.js"></script>
@@ -2894,6 +3011,8 @@
   <script src="./js/modules/pyq-bank.js"></script>
   <script src="./js/modules/wrong-notebook.js"></script>
   <script src="./js/modules/smart-goals.js"></script>
+  <script src="./js/modules/notes-workspace.js"></script>
+  <script src="./js/modules/pdf-library.js"></script>
   <script src="./js/app.js"></script>
 </body>
 
