@@ -42,6 +42,24 @@
         }
       });
 
+      // Application Deadline & Admit Card reminders from Exam Intelligence
+      const recMap = storage.getJSON(STORAGE_KEYS.examRecords, {}) || {};
+      Object.entries(recMap).forEach(([examName, rec]) => {
+        if (!rec || typeof rec !== "object") return;
+        if (rec.appDeadline) {
+          const dd = utils.date.daysUntil(rec.appDeadline);
+          if (dd >= 0 && dd <= 14) {
+            alerts.push({ id: `deadline_${examName}_${dd}`, level: dd <= 3 ? "high" : "warn", title: `${examName} Deadline: ${dd === 0 ? "TODAY" : `${dd}d left`}`, meta: `Application closes ${rec.appDeadline}`, view: "intelligence" });
+          }
+        }
+        if (rec.admitDate) {
+          const ad = utils.date.daysUntil(rec.admitDate);
+          if (ad >= 0 && ad <= 14) {
+            alerts.push({ id: `admit_${examName}_${ad}`, level: "info", title: `${examName} Admit Card: ${ad === 0 ? "TODAY" : `in ${ad}d`}`, meta: `Expected ${rec.admitDate}`, view: "intelligence" });
+          }
+        }
+      });
+
       const alarm = JobPrep.notifications?.getAlarm?.();
       if (alarm && alarm.enabled) {
         alerts.push({ id: `alarm_${alarm.time}`, level: "info", title: `Daily Alarm Active`, meta: `Scheduled at ${alarm.time}`, view: "settings" });

@@ -165,8 +165,58 @@
       JobPrep.components.showToast(`Added ${studyBlocks.length} blocks to ${dayName} timetable!`, "success");
     },
 
+    _calOffset: 0,
+
+    renderMonthlyCalendar() {
+      const grid = document.getElementById("plannerMonthlyCal");
+      const label = document.getElementById("plannerCalMonthLabel");
+      if (!grid) return;
+      const now = new Date();
+      const target = new Date(now.getFullYear(), now.getMonth() + this._calOffset, 1);
+      const year = target.getFullYear();
+      const month = target.getMonth();
+      if (label) label.textContent = target.toLocaleDateString("en-IN", { month: "long", year: "numeric" });
+
+      const firstDay = new Date(year, month, 1).getDay();
+      const daysInMonth = new Date(year, month + 1, 0).getDate();
+      const todayISO = utils.date.formatDateISO(now);
+      const mocks = storage.getJSON(STORAGE_KEYS.mocks, []) || [];
+      const mockDates = new Set(mocks.map((m) => m && m.date).filter(Boolean));
+      const dows = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+
+      let html = dows.map((d) => `<div class="field-label" style="text-align:center;padding:4px 0;">${d}</div>`).join("");
+      for (let i = 0; i < firstDay; i += 1) html += `<div></div>`;
+
+      for (let day = 1; day <= daysInMonth; day += 1) {
+        const iso = `${year}-${String(month + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+        const mins = Number(storage.get(`${STORAGE_KEYS.focusPrefix}${iso}`, "0")) || 0;
+        const tasks = storage.getJSON(`${STORAGE_KEYS.tasksPrefix}${iso}`, []);
+        const done = Array.isArray(tasks) ? tasks.filter((t) => t && t.completed).length : 0;
+        const hasMock = mockDates.has(iso);
+        const isToday = iso === todayISO;
+        const active = mins > 0 || done > 0 || hasMock;
+        html += `<div class="glass-sub" style="padding:7px;min-height:60px;font-size:0.75rem;${isToday ? "border-color:var(--accent-cyan);box-shadow:0 0 12px -4px rgba(34,211,238,0.5);" : (active ? "border-color:rgba(139,92,246,0.35);" : "")}">
+          <div style="display:flex;justify-content:space-between;align-items:center;"><strong>${day}</strong>${hasMock ? `<span style="color:var(--amber-text);" title="Mock logged">●</span>` : ""}</div>
+          ${mins > 0 ? `<div class="field-hint" style="font-size:0.68rem;">${mins}m</div>` : ""}
+          ${done > 0 ? `<div style="font-size:0.68rem;color:var(--emerald-text);">${done} ✓</div>` : ""}
+        </div>`;
+      }
+      grid.innerHTML = html;
+    },
+
     init() {
       this.render();
+      this.renderMonthlyCalendar();
+
+      document.getElementById("plannerCalPrevBtn")?.addEventListener("click", () => {
+        this._calOffset -= 1;
+        this.renderMonthlyCalendar();
+      });
+      document.getElementById("plannerCalNextBtn")?.addEventListener("click", () => {
+        this._calOffset += 1;
+        this.renderMonthlyCalendar();
+      });
+      JobPrep.on("data:changed", () => this.renderMonthlyCalendar());
 
       document.getElementById("plannerForm")?.addEventListener("submit", (e) => {
         e.preventDefault();

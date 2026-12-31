@@ -193,6 +193,67 @@
         input.value = "";
         this.ask(q);
       });
+
+      // Local Extractive Note Summarizer (+ Optional Backend AI)
+      document.getElementById("mentorSummarizeBtn")?.addEventListener("click", async () => {
+        const raw = (document.getElementById("mentorNotesInput")?.value || "").trim();
+        const out = document.getElementById("mentorToolsOutput");
+        if (!raw || !out) {
+          JobPrep.components.showToast("Paste study notes first to summarize.", "warn");
+          return;
+        }
+        const endpoint = this.getAiEndpoint();
+        if (endpoint) {
+          const remote = await this.askRemoteAi(`Summarize these exam notes into concise bullet points:\n\n${raw.slice(0, 1000)}`);
+          if (remote) {
+            out.innerHTML = `<div class="glass-sub" style="padding:12px;white-space:pre-line;"><div class="badge badge-emerald" style="margin-bottom:6px;">Backend AI Summary</div><div>${esc(remote)}</div></div>`;
+            return;
+          }
+        }
+        const sentences = raw.split(/(?<=[.!?])\s+|\r?\n+/).map((s) => s.trim()).filter((s) => s.length >= 18);
+        const top = sentences.slice(0, 5);
+        out.innerHTML = top.length
+          ? `<div class="glass-sub" style="padding:12px;"><div class="badge badge-cyan" style="margin-bottom:6px;">Local Extractive Summary (Top ${top.length} Key Lines)</div><ul style="padding-left:18px;display:flex;flex-direction:column;gap:4px;">${top.map((s) => `<li>${esc(s)}</li>`).join("")}</ul></div>`
+          : `<div class="field-hint">Not enough sentences found. Paste longer notes or separate points onto new lines.</div>`;
+      });
+
+      // Flashcard Draft Extractor (Term: Definition / Q: ... A: ...)
+      document.getElementById("mentorDraftCardsBtn")?.addEventListener("click", () => {
+        const raw = (document.getElementById("mentorNotesInput")?.value || "").trim();
+        const out = document.getElementById("mentorToolsOutput");
+        if (!raw || !out) {
+          JobPrep.components.showToast("Paste notes formatted as 'Term: Definition' lines.", "warn");
+          return;
+        }
+        const drafts = [];
+        raw.split(/\r?\n+/).forEach((line) => {
+          const clean = line.replace(/^[-*•\d.)]+\s*/, "").trim();
+          const idx = clean.indexOf(":");
+          if (idx > 1 && idx < clean.length - 2) {
+            drafts.push({ front: clean.slice(0, idx).trim(), back: clean.slice(idx + 1).trim() });
+          }
+        });
+        if (!drafts.length) {
+          out.innerHTML = `<div class="field-hint">Use <code>Term: Definition</code> or <code>Question: Answer</code> on each line to draft SRS flashcards locally.</div>`;
+          return;
+        }
+        this._drafts = drafts.slice(0, 15);
+        out.innerHTML = `<div class="glass-sub stack-md" style="padding:12px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+            <span class="badge badge-purple">${this._drafts.length} Flashcard Draft(s) Ready</span>
+            <button type="button" class="btn btn-primary btn-sm" id="mentorSaveDraftsBtn">+ Save All to SRS</button>
+          </div>
+          ${this._drafts.map((d) => `<div style="font-size:0.82rem;"><strong>${esc(d.front)}</strong> → ${esc(d.back)}</div>`).join("")}
+        </div>`;
+        document.getElementById("mentorSaveDraftsBtn")?.addEventListener("click", () => {
+          let added = 0;
+          (this._drafts || []).forEach((d) => {
+            const res = JobPrep.modules.revision?.addCard({ front: d.front, back: d.back, subject: "General Awareness", difficulty: "Medium" });
+            if (res && res.ok) added += 1;
+          });
+          JobPrep.components.showToast(`Saved ${added} drafted flashcard(s) to 1–3–7–21 SRS!`, "success");
+        });
+      });
     },
   };
 

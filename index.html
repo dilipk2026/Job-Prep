@@ -526,7 +526,8 @@
           <div class="dash-widget-slot" data-dash-widget="weekly" data-span="2">
           <!-- Bottom Row: Weekly Study Analytics + Subject Performance -->
           <div class="grid-2">
-            <article class="glass-card card-pad accent-emerald">
+  
+          <article class="glass-card card-pad accent-emerald">
               <div class="card-head">
                 <div>
                   <h2 class="card-title">Weekly Study Analytics</h2>
@@ -632,7 +633,8 @@
                 <div class="insight-list" id="smartInsightsList"></div>
               </article>
 
-              <article class="glass-card card-pad accent-emerald">
+    
+          <article class="glass-card card-pad accent-emerald">
                 <div class="card-head">
                   <div>
                     <h2 class="card-title">Smart Recommendations</h2>
@@ -738,7 +740,8 @@
             </article>
 
             <div class="stack-md">
-              <article class="glass-card card-pad accent-emerald">
+    
+          <article class="glass-card card-pad accent-emerald">
                 <div class="card-head">
                   <h2 class="card-title">Tomorrow's Top 3 Priorities</h2>
                 </div>
@@ -1188,6 +1191,9 @@
               </select>
               <input type="date" id="caDateFilter" class="input" style="width:auto;min-width:0;max-width:100%;"
                 aria-label="Filter by date" />
+              <select id="caMonthFilter" class="select" style="width:auto;min-width:0;max-width:100%;" aria-label="Monthly compilation filter">
+                <option value="all">All Months</option>
+              </select>
               <button type="button" class="chip" id="caUnreadFilter">Unread Only</button>
               <button type="button" class="chip" id="caBookmarkFilter">★ Bookmarked</button>
             </div>
@@ -1356,7 +1362,8 @@
               </div>
               <div class="stack-md" id="srsQueueList"></div>
             </article>
-            <article class="glass-card card-pad accent-emerald">
+  
+          <article class="glass-card card-pad accent-emerald">
               <div class="card-head">
                 <h2 class="card-title">Mastered Archive</h2>
               </div>
@@ -1515,7 +1522,8 @@
           </div>
 
           <div class="grid-2">
-            <article class="glass-card card-pad accent-emerald">
+  
+          <article class="glass-card card-pad accent-emerald">
               <div class="card-head">
                 <div>
                   <h2 class="card-title">Preparation Checklist</h2>
@@ -1629,6 +1637,22 @@
               </div>
             </form>
             <div class="stack-md" id="plannerOutputList"></div>
+          </article>
+
+          <!-- v26: Interactive Monthly Study Calendar -->
+          <article class="glass-card card-pad accent-cyan" style="margin-top:18px;">
+            <div class="card-head" style="flex-wrap:wrap;">
+              <div>
+                <h2 class="card-title">Monthly Study Calendar</h2>
+                <p class="card-subtitle">Real focus minutes, completed tasks &amp; logged mocks (●) per day</p>
+              </div>
+              <div style="display:flex;align-items:center;gap:8px;">
+                <button type="button" class="btn btn-ghost btn-sm" id="plannerCalPrevBtn" aria-label="Previous month">◀</button>
+                <strong id="plannerCalMonthLabel" style="min-width:130px;text-align:center;"></strong>
+                <button type="button" class="btn btn-ghost btn-sm" id="plannerCalNextBtn" aria-label="Next month">▶</button>
+              </div>
+            </div>
+            <div id="plannerMonthlyCal" style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;"></div>
           </article>
         </section>
 
@@ -1907,6 +1931,22 @@
               <button type="submit" class="btn btn-primary">Ask Mentor</button>
             </form>
           </article>
+
+          <!-- v26: Note Summarizer & Flashcard Draft Extractor (Local + Optional AI) -->
+          <article class="glass-card card-pad accent-cyan" style="margin-top:18px;">
+            <div class="card-head" style="flex-wrap:wrap;">
+              <div>
+                <h2 class="card-title">Notes Summarizer &amp; Flashcard Draft Tool</h2>
+                <p class="card-subtitle">Uses optional HTTPS AI proxy when connected; otherwise runs instant local extraction (zero fake AI)</p>
+              </div>
+            </div>
+            <textarea id="mentorNotesInput" class="textarea" rows="4" placeholder="Paste study notes (or 'Term: Definition' lines to extract SRS flashcard drafts)..." style="margin-bottom:10px;"></textarea>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
+              <button type="button" class="btn btn-secondary btn-sm" id="mentorSummarizeBtn">Summarize Notes</button>
+              <button type="button" class="btn btn-primary btn-sm" id="mentorDraftCardsBtn">Draft Flashcards</button>
+            </div>
+            <div id="mentorToolsOutput"></div>
+          </article>
         </section>
 
         <!-- ==================== 10. ANALYTICS ==================== -->
@@ -1950,7 +1990,8 @@
           </div>
 
           <div class="grid-2" style="margin-bottom:18px;">
-            <article class="glass-card card-pad accent-emerald">
+  
+          <article class="glass-card card-pad accent-emerald">
               <div class="card-head">
                 <h2 class="card-title">Monthly Study Trends (4 Weeks)</h2>
               </div>
@@ -2024,6 +2065,16 @@
               </div>
             </article>
           </div>
+
+          <article class="glass-card card-pad accent-cyan" style="margin-bottom:18px;">
+            <div class="card-head">
+              <div>
+                <h2 class="card-title">Mock Engine Speed vs Accuracy</h2>
+                <p class="card-subtitle">Recorded from Full-Screen CBT Mock runs (score, accuracy % &amp; avg solving time s/Q)</p>
+              </div>
+            </div>
+            <div class="sync-log" id="analyticsEngineSpeedList"></div>
+          </article>
 
           <article class="glass-card card-pad accent-emerald">
             <div class="card-head">
@@ -2235,7 +2286,8 @@
               </div>
             </article>
 
-            <article class="glass-card card-pad accent-emerald">
+  
+          <article class="glass-card card-pad accent-emerald">
               <div class="card-head">
                 <h2 class="card-title">Data Backup &amp; Restore</h2>
               </div>

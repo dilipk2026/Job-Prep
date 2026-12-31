@@ -15,7 +15,7 @@
 
 <p>
   <a href="https://dilipk2026.github.io/Job-Prep/"><img src="https://img.shields.io/badge/Live-GitHub%20Pages-10b981?style=for-the-badge" alt="Live on GitHub Pages" /></a>
-  <img src="https://img.shields.io/badge/Release-v25%20Aurora%203D%20Glass-06b6d4?style=for-the-badge" alt="Release v25" />
+  <img src="https://img.shields.io/badge/Release-v26%20Aurora%203D%20Glass-06b6d4?style=for-the-badge" alt="Release v26" />
   <img src="https://img.shields.io/badge/Stack-HTML5%20%7C%20CSS3%20%7C%20Vanilla%20JS-22d3ee?style=for-the-badge" alt="Tech Stack" />
   <img src="https://img.shields.io/badge/Sync-Google%20Sheets%20v7-8b5cf6?style=for-the-badge" alt="Google Sheets Sync v7" />
   <img src="https://img.shields.io/badge/Frameworks-Zero-0ea5e9?style=for-the-badge" alt="Zero Frameworks" />
@@ -34,7 +34,7 @@
 - **v25 Master Platform Upgrades** — Customizable Dashboard widgets (show/hide, drag-and-drop & ↑/↓ reorder, `1×`/`2×` resize, save/reset), Full-Screen Section-Timed Mock Test Engine (auto-save, negative marking, auto-submit, solving time), empty-start **PYQ Question Bank** (CSV/JSON import + template, filters, bookmarks, custom tests), auto-capturing **Wrong Answer Notebook** (→ SRS flashcards & revision tests), expanded **Speed Challenge** (Math, Reasoning & Vocab with per-mode bests), **8 Exam Command tracks** (`SSC CGL`, `Banking`, `Railways`, `UPSC`, `State PSC`, `Defence`, `Teaching`, `Custom`), **Aurora Dark / Midnight / AMOLED / Light** themes + Accent picker (`Violet / Cyan / Blue / Emerald`) + Layout & Motion controls + Gamification toggle, Flashcard & Vault JSON import/export, pre-upgrade recovery snapshot (`Schema v8`), and optional HTTPS backend AI Study Mentor proxy (`Code.gs` Script Properties, zero frontend API keys).
 - **Fully Responsive (`320px → 1920px+`)** — Fluid `clamp()` typography, collapsible desktop sidebar, slide-in mobile drawer with close button and background scroll lock, floating mobile capsule bottom navigation, responsive charts/tables/popovers/modals, `min-width: 0` grid containment, and mobile GPU blur/tilt optimization.
 - **100% Local, Explainable Study Intelligence** — Rule-based **Exam Readiness Score (0–100)**, **Smart Insights**, **Recommendations**, **Personalised Daily Planner**, **Consistency Intelligence**, and **Weak-Topic Detection** computed strictly from your own data (zero external AI calls, zero fabricated metrics).
-- **Cloud Sync & Offline PWA** — Automated daily **6:00 AM IST** Current Affairs RSS fetching (6 official PIB/RBI/AIR feeds, 20-col `CurrentAffairs` tab), debounced two-way **Google Sheets (`Code.gs` v7)** sync with `SyncLogs` audit trail, startup hydration (`?action=all`), conflict guard, optional browser-only `SHARED_SECRET` token, offline retry queue, `manifest.json`, and Service Worker (`sw.js` `job-prep-v25`) with in-app update toast.
+- **Cloud Sync & Offline PWA** — Automated daily **6:00 AM IST** Current Affairs RSS fetching (6 official PIB/RBI/AIR feeds, 20-col `CurrentAffairs` tab), debounced two-way **Google Sheets (`Code.gs` v7)** sync with `SyncLogs` audit trail, startup hydration (`?action=all`), conflict guard, optional browser-only `SHARED_SECRET` token, offline retry queue, `manifest.json`, and Service Worker (`sw.js` `job-prep-v26`) with in-app update toast.
 
 ---
 
@@ -161,6 +161,6 @@ Job-Prep/
 
 ## Verification & Local Notes
 
-- **Verified locally (static checks):** 525 unique HTML IDs (0 duplicates), 17/17 balanced sections, 96/96 articles, 632/632 divs, 23/23 forms, 227/227 buttons, 0 `U+FFFD` replacement bytes, `responsive.css` loaded last across 22/22 balanced CSS files, 43 JS files (including `integrations/google-sheets.js`) + `Code.gs`, 69/69 HTML relative refs valid, 73/73 `sw.js` (`job-prep-v25`) entries valid, valid `manifest.json`, 0 security flags, and only dynamically injected `pwaUpdateToast`/`pwaReloadBtn`/`mockFsRevealBox` IDs outside static HTML.
+- **Verified locally (static checks):** 535 unique HTML IDs (0 duplicates), 17/17 balanced sections, 99/99 articles, 643/643 divs, 23/23 forms, 231/231 buttons, 0 `U+FFFD` replacement bytes, `responsive.css` loaded last across 22/22 balanced CSS files, 43 JS files (including `integrations/google-sheets.js`) + `Code.gs`, 69/69 HTML relative refs valid, 73/73 `sw.js` (`job-prep-v26`) entries valid, valid `manifest.json`, 0 security flags, and only dynamically injected `pwaUpdateToast`/`pwaReloadBtn`/`mockFsRevealBox`/`mentorSaveDraftsBtn` IDs outside static HTML.
 - **Automated CI:** [`.github/workflows/qa.yml`](.github/workflows/qa.yml) and [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml) run full `node --check` validation on every push to `main`.
 - **Browser Note:** Live multi-viewport rendering checks & Lighthouse require Chrome DevTools MCP or an interactive browser. Push notifications, Service Worker registration, and PWA installation require `https://` (GitHub Pages) or `http://localhost`. On `file://`, Web Audio alarms and on-screen modals continue to work.
