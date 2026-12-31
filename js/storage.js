@@ -96,6 +96,10 @@
     examRecords: "examTracker_examRecords_v13",
     aiConfig: "examTracker_aiConfig_v13",
     speedBest: "examTracker_speedBest_v13",
+
+    // Phase 5 additive keys (non-destructive)
+    srsConfig: "examTracker_srsConfig_v14",
+    dailyGoals: "examTracker_dailyGoals_v14",
   };
 
   /* ---------------- Lightweight Event Bus (Single-Source Reactivity) ---------------- */

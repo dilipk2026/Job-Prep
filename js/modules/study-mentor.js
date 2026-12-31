@@ -111,6 +111,7 @@
   const studyMentor = {
     getAiEndpoint() {
       const cfg = storage.getJSON(STORAGE_KEYS.aiConfig, {}) || {};
+      if (!cfg.consent) return ""; // Explicit opt-in required before sending prompts externally
       return utils.safeUrl(cfg.endpointUrl || "");
     },
 
@@ -177,14 +178,26 @@
       this.renderQuickPrompts();
       const cfg = storage.getJSON(STORAGE_KEYS.aiConfig, {}) || {};
       const epIn = document.getElementById("setAiEndpointInput");
+      const consentCb = document.getElementById("setAiConsentToggle");
       if (epIn) epIn.value = cfg.endpointUrl || "";
+      if (consentCb) consentCb.checked = Boolean(cfg.consent);
+      consentCb?.addEventListener("change", () => {
+        const cur = storage.getJSON(STORAGE_KEYS.aiConfig, {}) || {};
+        storage.setJSON(STORAGE_KEYS.aiConfig, { ...cur, consent: consentCb.checked });
+        this.renderQuickPrompts();
+        JobPrep.components.showToast(
+          consentCb.checked ? "External AI consent enabled (HTTPS proxy only)." : "External AI disabled — 100% local mode.",
+          "info"
+        );
+      });
       document.getElementById("setSaveAiBtn")?.addEventListener("click", () => {
         const raw = (epIn?.value || "").trim();
         if (raw && !raw.startsWith("https://")) {
           JobPrep.components.showToast("AI backend endpoint must use https:// (never paste API keys here).", "error");
           return;
         }
-        storage.setJSON(STORAGE_KEYS.aiConfig, { endpointUrl: raw });
+        const cur = storage.getJSON(STORAGE_KEYS.aiConfig, {}) || {};
+        storage.setJSON(STORAGE_KEYS.aiConfig, { ...cur, endpointUrl: raw });
         this.renderQuickPrompts();
         JobPrep.components.showToast(raw ? "Optional AI backend endpoint saved." : "AI endpoint cleared — local rule-based mode active.", "success");
       });

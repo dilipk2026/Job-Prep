@@ -10,10 +10,34 @@
   const dateU = utils.date;
   const esc = utils.escapeHtml;
 
-  const SRS_STAGES = [1, 3, 7, 21];
+  const DEFAULT_STAGES = [1, 3, 7, 21];
+
+  function parseStages(raw) {
+    if (Array.isArray(raw)) {
+      const clean = raw.map((n) => Math.max(1, Math.min(180, Math.round(Number(n) || 0)))).filter((n) => n > 0);
+      return clean.length >= 2 ? [...new Set(clean)].sort((a, b) => a - b).slice(0, 6) : DEFAULT_STAGES;
+    }
+    if (typeof raw === "string") {
+      return parseStages(raw.split(/[\s,–-]+/));
+    }
+    return DEFAULT_STAGES;
+  }
 
   const revision = {
-    SRS_STAGES,
+    SRS_STAGES: DEFAULT_STAGES,
+
+    getStages() {
+      const cfg = storage.getJSON(STORAGE_KEYS.srsConfig, null);
+      return cfg && Array.isArray(cfg.intervals) ? parseStages(cfg.intervals) : DEFAULT_STAGES;
+    },
+
+    setStages(input) {
+      const intervals = parseStages(input);
+      storage.setJSON(STORAGE_KEYS.srsConfig, { intervals, updatedAt: new Date().toISOString() });
+      this.SRS_STAGES = intervals;
+      JobPrep.emit("data:changed");
+      return intervals;
+    },
 
     getCards() {
       const c = storage.getJSON(STORAGE_KEYS.srs, []);
@@ -112,27 +136,28 @@
     },
 
     gradeCard(id, good) {
+      const stages = this.getStages();
       const cards = this.getCards();
       const card = cards.find((c) => c.id === id);
       if (!card) return;
       const todayISO = dateU.formatDateISO(new Date());
       if (!good) {
         card.stageIndex = 0;
-        card.dueDate = dateU.addDaysToISO(todayISO, SRS_STAGES[0]); // Day 1
+        card.dueDate = dateU.addDaysToISO(todayISO, stages[0]); // Reset to first interval
         card.mastered = false;
-        this.recordHistory(card, "Reset → Day 1");
-        JobPrep.components.showToast("Reset to Day 1 — scheduled for tomorrow.", "warn");
+        this.recordHistory(card, `Reset → Day ${stages[0]}`);
+        JobPrep.components.showToast(`Reset to Day ${stages[0]} interval.`, "warn");
       } else {
         const nextIdx = (Number(card.stageIndex) || 0) + 1;
-        if (nextIdx >= SRS_STAGES.length) {
+        if (nextIdx >= stages.length) {
           card.mastered = true;
-          this.recordHistory(card, "Mastered (21d complete)");
+          this.recordHistory(card, `Mastered (${stages.join("–")}d complete)`);
           JobPrep.components.launchConfetti();
-          JobPrep.components.showToast("Card mastered! Completed 1–3–7–21 cycle.", "success");
+          JobPrep.components.showToast(`Card mastered! Completed ${stages.join("–")} day cycle.`, "success");
         } else {
           card.stageIndex = nextIdx;
-          card.dueDate = dateU.addDaysToISO(todayISO, SRS_STAGES[nextIdx]);
-          this.recordHistory(card, `Advanced → Day ${SRS_STAGES[nextIdx]}`);
+          card.dueDate = dateU.addDaysToISO(todayISO, stages[nextIdx]);
+          this.recordHistory(card, `Advanced → Day ${stages[nextIdx]}`);
           JobPrep.components.showToast(`Next review in ${SRS_STAGES[nextIdx]} days (${card.dueDate})`, "success");
         }
       }

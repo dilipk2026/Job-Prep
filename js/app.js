@@ -86,6 +86,7 @@
     JobPrep.modules.studyExtras?.render();
     JobPrep.modules.notificationCenter?.render();
     JobPrep.modules.practiceArena?.render();
+    JobPrep.modules.smartGoals?.render();
     JobPrep.navigation?.updateBadges();
     JobPrep.notifications?.updateUI();
   };
@@ -378,6 +379,7 @@
     JobPrep.modules.mockEngine?.init();
     JobPrep.modules.pyqBank?.init();
     JobPrep.modules.wrongNotebook?.init();
+    JobPrep.modules.smartGoals?.init();
     document.getElementById("printWeeklyBtn")?.addEventListener("click", () => window.print());
 
     JobPrep.notifications?.init();

@@ -216,11 +216,35 @@
           }
         });
 
+        (storage.getJSON(STORAGE_KEYS.pyqBank, []) || []).forEach((p) => {
+          if (p && `${p.question} ${p.topic} ${p.subject} ${p.exam}`.toLowerCase().includes(q)) {
+            results.push({ title: String(p.question).slice(0, 64), meta: "PYQ Bank", view: "practice" });
+          }
+        });
+
+        (storage.getJSON(STORAGE_KEYS.wrongNotebook, []) || []).forEach((w) => {
+          if (w && `${w.question} ${w.subject} ${w.errorType}`.toLowerCase().includes(q)) {
+            results.push({ title: String(w.question).slice(0, 64), meta: "Wrong Notebook", view: "practice" });
+          }
+        });
+
+        (storage.getJSON(STORAGE_KEYS.cheatSheets, []) || []).forEach((cs) => {
+          if (cs && `${cs.title} ${cs.body} ${cs.category}`.toLowerCase().includes(q)) {
+            results.push({ title: cs.title, meta: "Vault Note", view: "vault" });
+          }
+        });
+
+        (storage.getJSON(STORAGE_KEYS.vocab, []) || []).forEach((v) => {
+          if (v && `${v.word} ${v.meaning} ${v.root || ""}`.toLowerCase().includes(q)) {
+            results.push({ title: `${v.word} — ${String(v.meaning).slice(0, 40)}`, meta: "Vocabulary", view: "vault" });
+          }
+        });
+
         if (results.length === 0) {
           box.innerHTML = `<div class="search-result-item"><span class="text-muted">No matches for "${esc(q)}"</span></div>`;
         } else {
           box.innerHTML = results
-            .slice(0, 10)
+            .slice(0, 14)
             .map(
               (r) => `
               <button type="button" class="search-result-item" data-search-view="${esc(r.view)}">
