@@ -347,34 +347,34 @@
   --indigo-text: #3730a3;
 }
 
-/* Orthogonal Accent Color Overrides */
+/* Orthogonal Accent Color Overrides (WCAG AA >= 4.5:1 with #fff button text) */
 :root[data-accent="violet"] {
   --accent-purple: #a78bfa;
-  --accent-violet: #8b5cf6;
-  --grad-primary: linear-gradient(135deg, #8b5cf6 0%, #a78bfa 50%, #22d3ee 100%);
+  --accent-violet: #7c3aed;
+  --grad-primary: linear-gradient(135deg, #6d28d9 0%, #4f46e5 55%, #0e7490 100%);
   --border-glow: rgba(139, 92, 246, 0.48);
 }
 
 :root[data-accent="cyan"] {
   --accent-purple: #22d3ee;
-  --accent-violet: #06b6d4;
-  --grad-primary: linear-gradient(135deg, #06b6d4 0%, #22d3ee 50%, #3b82f6 100%);
+  --accent-violet: #0e7490;
+  --grad-primary: linear-gradient(135deg, #0e7490 0%, #0284c7 55%, #1d4ed8 100%);
   --border-glow: rgba(34, 211, 238, 0.5);
-  --shadow-btn-glow: 0 8px 24px -8px rgba(34, 211, 238, 0.6);
+  --shadow-btn-glow: 0 8px 24px -8px rgba(14, 116, 144, 0.6);
 }
 
 :root[data-accent="blue"] {
   --accent-purple: #60a5fa;
-  --accent-violet: #3b82f6;
-  --grad-primary: linear-gradient(135deg, #3b82f6 0%, #6366f1 55%, #22d3ee 100%);
+  --accent-violet: #2563eb;
+  --grad-primary: linear-gradient(135deg, #1d4ed8 0%, #4338ca 55%, #0e7490 100%);
   --border-glow: rgba(59, 130, 246, 0.5);
-  --shadow-btn-glow: 0 8px 24px -8px rgba(59, 130, 246, 0.62);
+  --shadow-btn-glow: 0 8px 24px -8px rgba(37, 99, 235, 0.62);
 }
 
 :root[data-accent="emerald"] {
   --accent-purple: #34d399;
-  --accent-violet: #10b981;
-  --grad-primary: linear-gradient(135deg, #10b981 0%, #34d399 50%, #22d3ee 100%);
+  --accent-violet: #047857;
+  --grad-primary: linear-gradient(135deg, #047857 0%, #0f766e 55%, #0e7490 100%);
   --border-glow: rgba(52, 211, 153, 0.48);
-  --shadow-btn-glow: 0 8px 24px -8px rgba(16, 185, 129, 0.58);
+  --shadow-btn-glow: 0 8px 24px -8px rgba(4, 120, 87, 0.58);
 }

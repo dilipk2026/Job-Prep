@@ -108,8 +108,8 @@
 }
 
 .btn-emerald {
-  background: var(--grad-emerald);
-  color: #03201b;
+  background: linear-gradient(135deg, #047857 0%, #0e7490 100%);
+  color: #ffffff;
   font-weight: 700;
 }
 
@@ -118,14 +118,16 @@
   filter: brightness(1.06);
 }
 
-.btn-rose {
+.btn-rose,
+.btn-danger {
   background: var(--rose-soft);
-  border: 1px solid rgba(244, 63, 94, 0.36);
+  border: 1px solid rgba(244, 63, 94, 0.42);
   color: var(--rose-text);
 }
 
-.btn-rose:hover:not(:disabled) {
-  background: rgba(244, 63, 94, 0.25);
+.btn-rose:hover:not(:disabled),
+.btn-danger:hover:not(:disabled) {
+  background: rgba(244, 63, 94, 0.28);
 }
 
 .icon-btn {
@@ -338,6 +340,12 @@
   border-radius: 50%;
   background: #fff;
   transition: transform var(--t-fast) var(--ease);
+}
+
+.switch input:focus-visible + .switch-track {
+  outline: 2px solid var(--link-color);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 4px var(--focus-ring);
 }
 
 .switch input:checked + .switch-track {

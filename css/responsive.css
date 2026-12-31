@@ -87,10 +87,10 @@
 
 .sidebar-close-btn:hover,
 .sidebar-close-btn:focus-visible {
-  color: #fff;
-  background: linear-gradient(135deg, rgba(139, 92, 246, 0.28), rgba(34, 211, 238, 0.18));
-  border-color: rgba(34, 211, 238, 0.55);
-  box-shadow: 0 0 18px -6px rgba(34, 211, 238, 0.65);
+  color: var(--text-primary);
+  background: linear-gradient(135deg, rgba(139, 92, 246, 0.22), rgba(34, 211, 238, 0.16));
+  border-color: var(--border-glow);
+  box-shadow: 0 0 18px -6px var(--focus-ring);
 }
 
 /* Prevent background scroll while drawer is open (keep drawer itself scrollable) */
@@ -590,6 +590,12 @@ body.mobile-drawer-open {
 
   .mbnav-btn {
     font-size: 0.62rem;
+  }
+
+  .btn {
+    white-space: normal;
+    text-align: center;
+    line-height: 1.25;
   }
 }
 
