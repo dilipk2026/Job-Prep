@@ -31,7 +31,7 @@
       const badge = document.getElementById("setSyncBadge");
       const lastEl = document.getElementById("setLastSyncText");
       if (dot) {
-        dot.className = `status-dot ${mode === "ok" ? "is-online" : (mode === "warn" ? "is-warn" : "")}`;
+        dot.className = `status-dot ${mode === "ok" ? "is-online" : (mode === "warn" ? "is-warn" : (mode === "syncing" ? "is-syncing" : ""))}`;
       }
       if (label) label.textContent = text;
       if (badge) {
@@ -107,6 +107,7 @@
         this.enqueueUnique(payload);
         return false;
       }
+      this.updateStatusUI("syncing", "Syncing...");
       try {
         await sheets().post(payload);
         storage.setJSON(STORAGE_KEYS.lastSync, { date: dateISO, timestamp: new Date().toISOString() });
@@ -331,7 +332,12 @@
           if (k && k.startsWith("examTracker_")) dump[k] = window.localStorage.getItem(k);
         }
       } catch {
-        // ignore
+        JobPrep.components.showToast("Could not read LocalStorage for export.", "error");
+        return;
+      }
+      if (Object.keys(dump).length === 0) {
+        JobPrep.components.showToast("No saved Job Prep data found to export yet.", "warn");
+        return;
       }
       JobPrep.utils.downloadFile(
         `job-prep-backup-${JobPrep.utils.date.formatDateISO(new Date())}.json`,
@@ -340,7 +346,7 @@
       );
       storage.set(STORAGE_KEYS.lastBackup, JobPrep.utils.date.formatDateISO(new Date()));
       this.updateBackupBadge();
-      JobPrep.components.showToast("JSON backup downloaded!", "success");
+      JobPrep.components.showToast(`JSON backup downloaded (${Object.keys(dump).length} keys)!`, "success");
     },
 
     exportCSV() {
@@ -367,21 +373,43 @@
     importJSON(file) {
       if (!file) return;
       const reader = new FileReader();
-      reader.onload = () => {
+      reader.onerror = () => {
+        JobPrep.components.showToast("Could not read backup file.", "error");
+      };
+      reader.onload = async () => {
         try {
-          const parsed = JSON.parse(String(reader.result || "{}"));
+          const parsed = JobPrep.utils.stripDangerousKeys(JSON.parse(String(reader.result || "{}")));
+          if (parsed && Number(parsed.schemaVersion) > storage.SCHEMA_VERSION) {
+            JobPrep.components.showToast(
+              `Backup schema v${Number(parsed.schemaVersion)} is newer than supported v${storage.SCHEMA_VERSION}. Update the app first.`,
+              "error"
+            );
+            return;
+          }
           const validated = storage.validateBackupObject(parsed);
           if (!validated.ok) {
             JobPrep.components.showToast("No valid Job Prep keys found in backup.", "warn");
             return;
           }
-          validated.entries.forEach(([k, v]) => storage.set(k, v));
+          const exportedLabel = parsed && parsed.exportedAt ? new Date(parsed.exportedAt).toLocaleString() : "unknown date";
+          const ok = await JobPrep.components.confirmModal({
+            title: "Restore JSON Backup?",
+            message: `Restore ${validated.entries.length} record(s) from backup (${exportedLabel})? A pre-restore snapshot will be saved automatically if none exists.`,
+            confirmLabel: "Restore Backup",
+          });
+          if (!ok) return;
+
+          storage.createRecoverySnapshot("pre_import");
+          let written = 0;
+          validated.entries.forEach(([k, v]) => {
+            if (storage.set(k, v)) written += 1;
+          });
           storage.remove(STORAGE_KEYS.schemaVersion);
           storage.migrateIfNeeded();
           JobPrep.refreshAll();
-          JobPrep.components.showToast(`Restored ${validated.entries.length} entries safely!`, "success");
+          JobPrep.components.showToast(`Restored ${written} / ${validated.entries.length} entries safely!`, "success");
         } catch {
-          JobPrep.components.showToast("Invalid JSON backup file.", "error");
+          JobPrep.components.showToast("Invalid or corrupted JSON backup file.", "error");
         }
       };
       reader.readAsText(file);

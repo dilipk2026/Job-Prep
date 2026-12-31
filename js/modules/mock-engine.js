@@ -451,7 +451,11 @@
       });
       document.getElementById("mockFsExitBtn")?.addEventListener("click", () => this.exitWithoutSubmit());
       document.getElementById("mockFsSubmitBtn")?.addEventListener("click", async () => {
-        const ok = await JobPrep.components.confirmModal("Submit Mock Test?", "Answers will be scored immediately and wrong answers saved to your Wrong Answer Notebook.", "Submit Test");
+        const ok = await JobPrep.components.confirmModal({
+          title: "Submit Mock Test?",
+          message: "Answers will be scored immediately and wrong answers saved to your Wrong Answer Notebook.",
+          confirmLabel: "Submit Test",
+        });
         if (ok) this.submit(false);
       });
     },

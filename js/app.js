@@ -148,11 +148,11 @@
     if (restoreSnapBtn) {
       restoreSnapBtn.disabled = !storage.hasRecoverySnapshot();
       restoreSnapBtn.addEventListener("click", async () => {
-        const ok = await JobPrep.components.confirmModal(
-          "Restore Pre-Upgrade Snapshot?",
-          "This restores your saved examTracker_* data from before the Schema v8 upgrade.",
-          "Restore Snapshot"
-        );
+        const ok = await JobPrep.components.confirmModal({
+          title: "Restore Pre-Upgrade Snapshot?",
+          message: "This restores your saved examTracker_* data from before the Schema v8 upgrade.",
+          confirmLabel: "Restore Snapshot",
+        });
         if (!ok) return;
         const res = storage.restoreRecoverySnapshot();
         if (res.ok) {
@@ -318,11 +318,24 @@
     });
   }
 
+  let lastErrorToastAt = 0;
+  function initErrorMonitoring() {
+    const notifyUser = () => {
+      const now = Date.now();
+      if (now - lastErrorToastAt < 10000) return;
+      lastErrorToastAt = now;
+      JobPrep.components?.showToast?.("Something went wrong unexpectedly. Your saved data is safe.", "error");
+    };
+    window.addEventListener("error", () => notifyUser());
+    window.addEventListener("unhandledrejection", () => notifyUser());
+  }
+
   let initialized = false;
   JobPrep.init = function init() {
     if (initialized) return; // Guard against duplicate listener initialization
     initialized = true;
 
+    initErrorMonitoring();
     storage.migrateIfNeeded();
     JobPrep.applyTheme(storage.get(STORAGE_KEYS.theme, "midnight"), false);
     JobPrep.applyPersonalization(null, false);

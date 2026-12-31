@@ -34,7 +34,11 @@
     },
 
     /** Custom Aurora 3D Glass confirmation dialog (replaces native window.confirm). */
-    confirmModal({ title = "Confirm Action", message = "Are you sure?", confirmLabel = "Confirm", cancelLabel = "Cancel" } = {}) {
+    confirmModal(opts = {}, legacyMsg, legacyOk) {
+      const cfg = typeof opts === "string"
+        ? { title: opts, message: legacyMsg || "Are you sure?", confirmLabel: legacyOk || "Confirm", cancelLabel: "Cancel" }
+        : (opts || {});
+      const { title = "Confirm Action", message = "Are you sure?", confirmLabel = "Confirm", cancelLabel = "Cancel" } = cfg;
       return new Promise((resolve) => {
         const modal = document.getElementById("confirmModal");
         if (!modal) {

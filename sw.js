@@ -1,4 +1,4 @@
-const CACHE_NAME = "job-prep-v30";
+const CACHE_NAME = "job-prep-v31";
 const ASSETS = [
   "./",
   "./index.html",
@@ -109,7 +109,7 @@ self.addEventListener("fetch", (event) => {
           }
           return res;
         })
-        .catch(() => cached);
+        .catch(() => cached || (req.mode === "navigate" ? caches.match("./index.html") : undefined));
       return cached || networkFetch;
     })
   );
