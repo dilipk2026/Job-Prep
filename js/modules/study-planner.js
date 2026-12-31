@@ -135,13 +135,15 @@
         .join("");
     },
 
-    applyToTimetableWithConfirm() {
+    async applyToTimetableWithConfirm() {
       const studyBlocks = this.getSavedPlan().filter((b) => !b.isBreak);
       if (studyBlocks.length === 0) return;
       const dayName = utils.date.getDayName(new Date());
-      const ok = window.confirm(
-        `Add ${studyBlocks.length} planned study block(s) to ${dayName} in My Timetable?\n\nYour existing timetable sessions will be preserved.`
-      );
+      const ok = await JobPrep.components.confirmModal({
+        title: "Apply Plan to Timetable?",
+        message: `Add ${studyBlocks.length} planned study block(s) to ${dayName} in My Timetable? Your existing sessions will be preserved.`,
+        confirmLabel: "Add Blocks",
+      });
       if (!ok) return;
 
       const map = storage.getJSON(STORAGE_KEYS.customSlots, {}) || {};

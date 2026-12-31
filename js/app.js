@@ -9,7 +9,7 @@
   const { storage, STORAGE_KEYS } = JobPrep;
 
   const THEME_COLORS = {
-    midnight: "#080b18",
+    midnight: "#040611",
     ocean: "#04121b",
     sunset: "#120c16",
     light: "#eef2ff",
@@ -52,6 +52,8 @@
     JobPrep.modules.errorLog?.render();
     JobPrep.modules.studyVault?.render();
     JobPrep.modules.studyExtras?.render();
+    JobPrep.modules.notificationCenter?.render();
+    JobPrep.modules.practiceArena?.render();
     JobPrep.navigation?.updateBadges();
     JobPrep.notifications?.updateUI();
   };
@@ -90,8 +92,45 @@
       JobPrep.components.showToast(`Theme: ${next}`, "info");
     });
 
-    document.getElementById("topbarNotifBtn")?.addEventListener("click", () => {
-      JobPrep.navigation.switchView("settings");
+    // Quick Action (+) Popover & Profile Menu Popover
+    const closePopovers = () => {
+      document.getElementById("quickCreatePopover")?.classList.add("hidden");
+      document.getElementById("profileMenuPopover")?.classList.add("hidden");
+    };
+    document.getElementById("quickCreateBtn")?.addEventListener("click", (e) => {
+      e.stopPropagation();
+      document.getElementById("profileMenuPopover")?.classList.add("hidden");
+      document.getElementById("quickCreatePopover")?.classList.toggle("hidden");
+    });
+    document.getElementById("profileMenuBtn")?.addEventListener("click", (e) => {
+      e.stopPropagation();
+      document.getElementById("quickCreatePopover")?.classList.add("hidden");
+      document.getElementById("profileMenuPopover")?.classList.toggle("hidden");
+    });
+    document.getElementById("quickCreatePopover")?.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-qa-action]");
+      if (!btn) return;
+      closePopovers();
+      const act = btn.dataset.qaAction;
+      if (act === "task") { JobPrep.navigation.switchView("tasks"); JobPrep.modules.tasks?.openModalForTask(null); }
+      else if (act === "mock") JobPrep.navigation.switchView("mocks");
+      else if (act === "card") { JobPrep.navigation.switchView("flashcards"); JobPrep.modules.flashcards?.openModalForCard(null); }
+      else if (act === "ca") JobPrep.navigation.switchView("current-affairs");
+      else if (act === "focus") { JobPrep.modules.focusTimer?.startWithMinutes(25, "Quick 25m Focus"); JobPrep.navigation.switchView("focus"); }
+      else if (act === "paper") JobPrep.modules.studyExtras?.openExamSim();
+    });
+    document.getElementById("profileMenuPopover")?.addEventListener("click", (e) => {
+      const actBtn = e.target.closest("[data-pm-action]");
+      if (!actBtn) return;
+      closePopovers();
+      const act = actBtn.dataset.pmAction;
+      if (act === "sync") JobPrep.sync?.syncAllData();
+      else if (act === "export") JobPrep.sync?.exportJSON();
+      else if (act === "print") window.print();
+      else JobPrep.navigation.switchView(act);
+    });
+    document.addEventListener("click", (e) => {
+      if (!e.target.closest(".menu-popover-wrap")) closePopovers();
     });
 
     // Auto-Dark / Scheduled Theme (Daylight 07:00–19:00, Midnight 19:00–07:00)
@@ -145,8 +184,11 @@
         document.querySelectorAll(".modal-backdrop:not(.hidden)").forEach((m) => m.classList.add("hidden"));
         JobPrep.modules.focusTimer?.closeZen();
         JobPrep.modules.studyExtras?.closeExamSim();
+        JobPrep.modules.notificationCenter?.close();
+        document.getElementById("quickCreatePopover")?.classList.add("hidden");
+        document.getElementById("profileMenuPopover")?.classList.add("hidden");
         JobPrep.notifications?.dismissAlert();
-        document.body.classList.remove("mobile-drawer-open");
+        JobPrep.navigation?.closeDrawer(true);
         return;
       }
 
@@ -243,6 +285,9 @@
     JobPrep.modules.commandPalette?.init();
     JobPrep.modules.studyVault?.init();
     JobPrep.modules.studyExtras?.init();
+    JobPrep.modules.studyMentor?.init();
+    JobPrep.modules.notificationCenter?.init();
+    JobPrep.modules.practiceArena?.init();
     document.getElementById("printWeeklyBtn")?.addEventListener("click", () => window.print());
 
     JobPrep.notifications?.init();

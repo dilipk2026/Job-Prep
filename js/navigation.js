@@ -11,26 +11,97 @@
   const VIEW_ALIASES = {
     todo: "tasks",
     ca: "current-affairs",
+    "weak-areas": "intelligence",
+    "command-center": "intelligence",
   };
 
   const SECTION_META = [
     { id: "dashboard", label: "Dashboard" },
-    { id: "timetable", label: "My Timetable" },
-    { id: "tasks", label: "Study Tasks" },
+    { id: "intelligence", label: "Exam Intelligence" },
+    { id: "analytics", label: "Analytics" },
+    { id: "planner", label: "Study Planner" },
+    { id: "timetable", label: "Timetable" },
+    { id: "tasks", label: "Tasks" },
     { id: "focus", label: "Focus Studio" },
+    { id: "practice", label: "Practice Arena" },
+    { id: "speed-math", label: "Speed Math" },
     { id: "mocks", label: "Mock Tests" },
     { id: "current-affairs", label: "Current Affairs" },
     { id: "flashcards", label: "Flashcards" },
     { id: "revision", label: "Revision Hub" },
-    { id: "weak-areas", label: "Weak Areas" },
-    { id: "analytics", label: "Analytics" },
+    { id: "vault", label: "Knowledge Vault" },
+    { id: "mentor", label: "AI Study Mentor" },
     { id: "resources", label: "Resources" },
-    { id: "command-center", label: "Exam Command" },
     { id: "settings", label: "Settings" },
   ];
 
   const navigation = {
     activeView: "dashboard",
+    _initialized: false,
+    _drawerMedia: null,
+
+    isDrawerOpen() {
+      return document.body.classList.contains("mobile-drawer-open");
+    },
+
+    syncDrawerAria() {
+      const open = this.isDrawerOpen();
+      const isDrawerViewport = this._drawerMedia ? this._drawerMedia.matches : window.innerWidth <= 1024;
+      const menuBtn = document.getElementById("mobileMenuBtn");
+      const moreBtn = document.getElementById("mbnavMoreBtn");
+      const sidebar = document.getElementById("sidebar");
+      const backdrop = document.getElementById("sidebarBackdrop");
+
+      if (menuBtn) {
+        menuBtn.setAttribute("aria-expanded", String(open));
+        menuBtn.setAttribute("aria-label", open ? "Close navigation menu" : "Open navigation menu");
+      }
+      if (moreBtn) {
+        moreBtn.setAttribute("aria-expanded", String(open));
+      }
+      if (sidebar) {
+        if (isDrawerViewport) sidebar.setAttribute("aria-hidden", String(!open));
+        else sidebar.removeAttribute("aria-hidden");
+      }
+      if (backdrop) {
+        backdrop.setAttribute("aria-hidden", String(!open));
+      }
+    },
+
+    setDrawerOpen(open, restoreFocus = false) {
+      const next = Boolean(open);
+      document.documentElement.classList.toggle("mobile-drawer-open", next);
+      document.body.classList.toggle("mobile-drawer-open", next);
+      this.syncDrawerAria();
+
+      if (next) {
+        const closeBtn = document.getElementById("sidebarCloseBtn");
+        if (closeBtn && typeof closeBtn.focus === "function") {
+          window.requestAnimationFrame(() => closeBtn.focus({ preventScroll: true }));
+        }
+      } else if (restoreFocus) {
+        const menuBtn = document.getElementById("mobileMenuBtn");
+        if (menuBtn && typeof menuBtn.focus === "function") {
+          menuBtn.focus({ preventScroll: true });
+        }
+      }
+    },
+
+    openDrawer() {
+      this.setDrawerOpen(true, false);
+    },
+
+    closeDrawer(restoreFocus = false) {
+      if (!this.isDrawerOpen()) {
+        this.syncDrawerAria();
+        return;
+      }
+      this.setDrawerOpen(false, restoreFocus);
+    },
+
+    toggleDrawer() {
+      this.setDrawerOpen(!this.isDrawerOpen(), this.isDrawerOpen());
+    },
 
     resolveView(name) {
       const clean = VIEW_ALIASES[name] || name || "dashboard";
@@ -51,12 +122,24 @@
         if (btn.classList.contains("nav-item")) btn.setAttribute("aria-current", active ? "page" : "false");
       });
 
-      document.body.classList.remove("mobile-drawer-open");
+      this.closeDrawer(false);
       window.scrollTo({ top: 0, behavior: "smooth" });
 
       // Refresh view-specific dynamic elements
       if (target === "analytics" && JobPrep.modules.analytics) JobPrep.modules.analytics.render();
-      if (target === "weak-areas" && JobPrep.modules.weakAreas) JobPrep.modules.weakAreas.render();
+      if (target === "intelligence") {
+        JobPrep.modules.weakAreas?.render();
+        JobPrep.modules.performanceAnalysis?.render();
+        JobPrep.modules.examCommandCenter?.render();
+        JobPrep.modules.errorLog?.render();
+      }
+      if (target === "planner") JobPrep.modules.studyPlanner?.render();
+      if (target === "speed-math") JobPrep.modules.speedMath?.renderStats();
+      if (target === "practice") JobPrep.modules.practiceArena?.render();
+      if (target === "vault") {
+        JobPrep.modules.studyVault?.render();
+        JobPrep.modules.studyExtras?.renderMnemonics();
+      }
       if (target === "flashcards" && JobPrep.modules.flashcards) JobPrep.modules.flashcards.render();
       if (target === "revision" && JobPrep.modules.revision) JobPrep.modules.revision.render();
       if (target === "mocks" && JobPrep.modules.mockTests) JobPrep.modules.mockTests.render();
@@ -68,7 +151,6 @@
         JobPrep.modules.smartInsights?.render();
         JobPrep.modules.recommendationEngine?.render();
       }
-      if (target === "command-center") JobPrep.modules.examCommandCenter?.render();
     },
 
     updateBadges() {
@@ -166,9 +248,28 @@
     },
 
     init() {
+      if (this._initialized) return; // Prevent duplicate event listeners
+      this._initialized = true;
+
       // Restore desktop collapse preference
       if (storage.get(STORAGE_KEYS.sidebarCollapsed) === "1") {
         document.body.classList.add("sidebar-collapsed");
+      }
+
+      this._drawerMedia = window.matchMedia ? window.matchMedia("(max-width: 1024px)") : null;
+      const onViewportChange = () => {
+        if (this._drawerMedia && !this._drawerMedia.matches && this.isDrawerOpen()) {
+          this.closeDrawer(false);
+        } else {
+          this.syncDrawerAria();
+        }
+      };
+      if (this._drawerMedia) {
+        if (typeof this._drawerMedia.addEventListener === "function") {
+          this._drawerMedia.addEventListener("change", onViewportChange);
+        } else if (typeof this._drawerMedia.addListener === "function") {
+          this._drawerMedia.addListener(onViewportChange);
+        }
       }
 
       document.querySelectorAll("[data-view]").forEach((btn) => {
@@ -180,17 +281,23 @@
         storage.set(STORAGE_KEYS.sidebarCollapsed, collapsed ? "1" : "0");
       });
 
-      document.getElementById("mobileMenuBtn")?.addEventListener("click", () => {
-        document.body.classList.toggle("mobile-drawer-open");
+      document.getElementById("mobileMenuBtn")?.addEventListener("click", (e) => {
+        e.stopPropagation();
+        this.toggleDrawer();
       });
-      document.getElementById("mbnavMoreBtn")?.addEventListener("click", () => {
-        document.body.classList.toggle("mobile-drawer-open");
+      document.getElementById("mbnavMoreBtn")?.addEventListener("click", (e) => {
+        e.stopPropagation();
+        this.toggleDrawer();
       });
 
       document.getElementById("sidebarBackdrop")?.addEventListener("click", () => {
-        document.body.classList.remove("mobile-drawer-open");
+        this.closeDrawer(true);
+      });
+      document.getElementById("sidebarCloseBtn")?.addEventListener("click", () => {
+        this.closeDrawer(true);
       });
 
+      this.syncDrawerAria();
       this.initSearch();
       this.updateBadges();
     },

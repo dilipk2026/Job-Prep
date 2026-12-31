@@ -79,6 +79,11 @@
     distractions: "examTracker_distractions_v11",
     mnemonics: "examTracker_mnemonics_v11",
     top3: "examTracker_top3_v11",
+
+    // Aurora 3D Glass (v21) additive keys
+    quizHistory: "examTracker_quizHistory_v12",
+    notifDismissedList: "examTracker_notifDismissed_v12",
+    syncToken: "examTracker_syncToken_v12",
   };
 
   /* ---------------- Lightweight Event Bus (Single-Source Reactivity) ---------------- */

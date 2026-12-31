@@ -15,7 +15,7 @@
 
 <p>
   <a href="https://dilipk2026.github.io/Job-Prep/"><img src="https://img.shields.io/badge/Live-GitHub%20Pages-10b981?style=for-the-badge" alt="Live on GitHub Pages" /></a>
-  <img src="https://img.shields.io/badge/Release-v19-06b6d4?style=for-the-badge" alt="Release v19" />
+  <img src="https://img.shields.io/badge/Release-v23%20Aurora%203D%20Glass-06b6d4?style=for-the-badge" alt="Release v23" />
   <img src="https://img.shields.io/badge/Stack-HTML5%20%7C%20CSS3%20%7C%20Vanilla%20JS-22d3ee?style=for-the-badge" alt="Tech Stack" />
   <img src="https://img.shields.io/badge/Sync-Google%20Sheets%20v7-8b5cf6?style=for-the-badge" alt="Google Sheets Sync v7" />
   <img src="https://img.shields.io/badge/Frameworks-Zero-0ea5e9?style=for-the-badge" alt="Zero Frameworks" />
@@ -29,14 +29,15 @@
 
 ## Highlights
 
-- **Midnight Glassmorphism UI** — Deep `#080B18` atmospheric canvas with purple, violet, blue & cyan gradients, frosted blur cards (with Safari `-webkit-backdrop-filter` and `@supports` fallback), cursor-tracking glass spotlight, and 4 themes (`Midnight`, `Ocean`, `Sunset`, `Daylight`) plus optional **Auto Day/Night Theme**.
-- **Zero Frameworks & Zero Build Step** — Uses a shared `window.JobPrep` namespace so it works identically on **GitHub Pages**, `localhost`, and direct `file://` URLs (~462 KB total uncompressed across HTML, 19 CSS files, and 36 JS files).
+- **Aurora 3D Glass UI** — Dark obsidian (`#040611`) canvas with animated violet & cyan aurora lighting, glossy translucent 3D glass cards with specular sheen, pointer-tracking 3D hover tilt (`prefers-reduced-motion` safe), floating detached glass navigation docks, smooth 3D view transitions, and 4 themes (`Midnight`, `Ocean`, `Sunset`, `Daylight`) plus optional **Auto Day/Night Theme**.
+- **Zero Frameworks & Zero Build Step** — Uses a shared `window.JobPrep` namespace so it works identically on **GitHub Pages**, `localhost`, and direct `file://` URLs (21 CSS files and 39 JS files, including `integrations/google-sheets.js`).
+- **Fully Responsive (`320px → 1920px+`)** — Fluid `clamp()` typography, collapsible desktop sidebar, slide-in mobile drawer with close button and background scroll lock, floating mobile capsule bottom navigation, responsive charts/tables/popovers/modals, `min-width: 0` grid containment, and mobile GPU blur/tilt optimization.
 - **100% Local, Explainable Study Intelligence** — Rule-based **Exam Readiness Score (0–100)**, **Smart Insights**, **Recommendations**, **Personalised Daily Planner**, **Consistency Intelligence**, and **Weak-Topic Detection** computed strictly from your own data (zero external AI calls, zero fabricated metrics).
-- **Cloud Sync & Offline PWA** — Automated daily **6:00 AM IST** Current Affairs RSS fetching (6 official PIB/RBI/AIR feeds, 20-col `CurrentAffairs` tab), debounced two-way **Google Sheets (`Code.gs` v7)** sync with `SyncLogs` audit trail, startup hydration (`?action=all`), conflict guard, offline retry queue, `manifest.json`, and Service Worker (`sw.js` `job-prep-v19`) with in-app update toast.
+- **Cloud Sync & Offline PWA** — Automated daily **6:00 AM IST** Current Affairs RSS fetching (6 official PIB/RBI/AIR feeds, 20-col `CurrentAffairs` tab), debounced two-way **Google Sheets (`Code.gs` v7)** sync with `SyncLogs` audit trail, startup hydration (`?action=all`), conflict guard, optional browser-only `SHARED_SECRET` token, offline retry queue, `manifest.json`, and Service Worker (`sw.js` `job-prep-v23`) with in-app update toast.
 
 ---
 
-## Application Sections (13 Views)
+## Application Sections (17 Views)
 
 | # | Section | Key Features |
 | :- | :--- | :--- |
@@ -60,9 +61,9 @@
 
 ```text
 Job-Prep/
-├── index.html                        # Production 13-section glassmorphism app (+ SEO / Open Graph meta)
-├── manifest.json                     # PWA install manifest (#080b18 theme & relative paths)
-├── sw.js                             # Offline Service Worker (job-prep-v19, 62 cached shell assets)
+├── index.html                        # Production 17-view Aurora 3D Glass app (+ SEO / Open Graph meta)
+├── manifest.json                     # PWA install manifest (#040611 theme & relative paths)
+├── sw.js                             # Offline Service Worker (job-prep-v23, 68 cached shell entries)
 ├── Code.gs                           # Google Apps Script v7 backend (6 AM IST trigger, 7 tabs, optional SHARED_SECRET)
 ├── robots.txt                        # Crawler configuration
 ├── .nojekyll                         # Disables Jekyll processing on GitHub Pages
@@ -122,7 +123,7 @@ Job-Prep/
    git push origin main
    ```
 2. Open **Repository → Settings → Pages → Source** and select **GitHub Actions**.
-3. The [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml) workflow automatically validates `manifest.json`, runs `node --check` on all 36 JS files, verifies HTML IDs and relative paths, stages `_site/` (excluding `legacy/`), and deploys to:
+3. The [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml) workflow automatically validates `manifest.json`, runs `node --check` on all 39 JS files, verifies HTML IDs and relative paths, stages `_site/` (excluding `legacy/`), and deploys to:
    `https://dilipk2026.github.io/Job-Prep/`
 
 ---
@@ -159,6 +160,6 @@ Job-Prep/
 
 ## Verification & Local Notes
 
-- **Verified locally:** 418 unique HTML IDs (0 duplicates), 0 unmatched `getElementById` bindings, 36 JS files + `Code.gs` v7 with balanced delimiters, 59/59 HTML relative refs valid, 62/62 `sw.js` assets valid, valid `manifest.json`, and 0 external AI/tracking references.
+- **Verified locally (static checks):** 451 unique HTML IDs (0 duplicates), 17/17 balanced sections, 92/92 articles, 556/556 divs, 21/21 forms, 0 `U+FFFD` replacement bytes, `responsive.css` loaded last across 21/21 balanced CSS files, 39 JS files (including `integrations/google-sheets.js`) + `Code.gs` v7, 64/64 HTML relative refs valid, 68/68 `sw.js` (`job-prep-v23`) entries valid, valid `manifest.json`, and only dynamically injected `pwaUpdateToast`/`pwaReloadBtn` IDs outside static HTML.
 - **Automated CI:** [`.github/workflows/qa.yml`](.github/workflows/qa.yml) and [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml) run full `node --check` validation on every push to `main`.
-- **Browser Note:** Push notifications, Service Worker registration, and PWA installation require `https://` (GitHub Pages) or `http://localhost`. On `file://`, Web Audio alarms and on-screen modals continue to work.
+- **Browser Note:** Live multi-viewport rendering checks & Lighthouse require Chrome DevTools MCP or an interactive browser. Push notifications, Service Worker registration, and PWA installation require `https://` (GitHub Pages) or `http://localhost`. On `file://`, Web Audio alarms and on-screen modals continue to work.

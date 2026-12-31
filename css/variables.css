@@ -109,8 +109,8 @@
   --z-bg: 0;
   --z-base: 1;
   --z-topbar: 30;
-  --z-sidebar: 40;
-  --z-backdrop: 45;
+  --z-backdrop: 55;
+  --z-sidebar: 60;
   --z-modal: 80;
   --z-zen: 100;
   --z-toast: 130;

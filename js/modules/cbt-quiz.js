@@ -115,6 +115,7 @@
       const maxScore = quiz.statuses.length * m.right;
       const attempted = right + wrong;
       const acc = attempted ? Math.round((right / attempted) * 100) : 0;
+      JobPrep.modules.practiceArena?.logAttempt({ mode: `CBT Quiz (${m.label})`, score, maxScore, accuracy: acc });
 
       document.getElementById("cbtPlayArea")?.classList.add("hidden");
       const res = document.getElementById("cbtResultArea");

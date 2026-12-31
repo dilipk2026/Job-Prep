@@ -201,11 +201,13 @@
       if (mainRing) {
         mainRing.style.strokeDasharray = `${RING_CIRC}`;
         mainRing.style.strokeDashoffset = `${offset}`;
+        mainRing.classList.toggle("is-focus-running", state.running);
       }
       const zenRing = document.getElementById("zenRingProgress");
       if (zenRing) {
         zenRing.style.strokeDasharray = `${RING_CIRC}`;
         zenRing.style.strokeDashoffset = `${offset}`;
+        zenRing.classList.toggle("is-focus-running", state.running);
       }
 
       const toggleLabel = state.running ? "Pause" : (state.remainingSec < state.totalSec ? "Resume" : "Start Focus");
