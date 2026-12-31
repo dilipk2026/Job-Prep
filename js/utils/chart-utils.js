@@ -84,6 +84,53 @@
           ${dots}
         </svg>`;
     },
+
+    /**
+     * Render a theme-aware pure SVG donut chart with legend.
+     * @param {Array<{label:string, value:number, color?:string}>} slices
+     * @param {object} opts
+     */
+    renderDonutChartSvg(slices, opts = {}) {
+      const esc = JobPrep.utils.escapeHtml;
+      const palette = ["#8b5cf6", "#22d3ee", "#10b981", "#f59e0b", "#3b82f6", "#f43f5e", "#a78bfa"];
+      const valid = (slices || []).filter((s) => s && Number(s.value) > 0);
+      const total = valid.reduce((sum, s) => sum + Number(s.value), 0);
+      if (!valid.length || total <= 0) {
+        return `<div class="empty-state">${esc(opts.emptyText || "Not enough data for distribution chart yet.")}</div>`;
+      }
+
+      const r = 56;
+      const circ = 2 * Math.PI * r;
+      let offset = 0;
+      const segs = valid
+        .map((s, i) => {
+          const val = Number(s.value);
+          const len = (val / total) * circ;
+          const col = s.color || palette[i % palette.length];
+          const el = `<circle cx="72" cy="72" r="${r}" fill="none" stroke="${col}" stroke-width="20" stroke-dasharray="${len.toFixed(2)} ${(circ - len).toFixed(2)}" stroke-dashoffset="${(-offset).toFixed(2)}"><title>${esc(s.label)}: ${val} (${Math.round((val / total) * 100)}%)</title></circle>`;
+          offset += len;
+          return el;
+        })
+        .join("");
+
+      const legend = valid
+        .map((s, i) => {
+          const val = Number(s.value);
+          const col = s.color || palette[i % palette.length];
+          return `<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:0.8rem;"><span style="display:inline-flex;align-items:center;gap:7px;color:var(--text-primary);"><span style="width:10px;height:10px;border-radius:3px;background:${col};flex-shrink:0;"></span>${esc(s.label)}</span><span style="color:var(--text-secondary);font-variant-numeric:tabular-nums;">${val} (${Math.round((val / total) * 100)}%)</span></div>`;
+        })
+        .join("");
+
+      return `
+        <div style="display:flex;flex-wrap:wrap;align-items:center;gap:20px;">
+          <svg viewBox="0 0 144 144" style="width:144px;height:144px;flex-shrink:0;transform:rotate(-90deg);" role="img" aria-label="${esc(opts.ariaLabel || "Distribution donut chart")}">
+            <circle cx="72" cy="72" r="${r}" fill="none" stroke="var(--chart-grid)" stroke-width="20" />
+            ${segs}
+            <text x="72" y="76" text-anchor="middle" fill="var(--text-primary)" font-size="16" font-weight="750" transform="rotate(90 72 72)">${total}${esc(opts.unit || "")}</text>
+          </svg>
+          <div style="flex:1 1 180px;display:flex;flex-direction:column;gap:7px;min-width:0;">${legend}</div>
+        </div>`;
+    },
   };
 
   JobPrep.utils.charts = charts;

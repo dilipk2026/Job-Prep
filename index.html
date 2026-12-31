@@ -2106,6 +2106,38 @@
             </div>
           </div>
 
+          <!-- Phase 8: Custom Date-Range Analytics & Visual Report -->
+          <article class="glass-card card-pad accent-violet" style="margin-bottom:18px;">
+            <div class="card-head" style="flex-wrap:wrap;">
+              <div>
+                <h2 class="card-title">Custom Date-Range Report</h2>
+                <p class="card-subtitle">Real local-timezone metrics with scoped JSON &amp; CSV report exports</p>
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+                <select id="arPresetSelect" class="select" style="width:auto;min-height:34px;font-size:0.8rem;" aria-label="Date range preset">
+                  <option value="today">Today</option>
+                  <option value="7d">Last 7 Days</option>
+                  <option value="30d" selected>Last 30 Days</option>
+                  <option value="90d">Last 90 Days</option>
+                  <option value="thisMonth">This Month</option>
+                  <option value="prevMonth">Previous Month</option>
+                  <option value="custom">Custom Range</option>
+                </select>
+                <input type="date" id="arFromDate" class="input" style="width:auto;min-height:34px;" aria-label="From date" />
+                <input type="date" id="arToDate" class="input" style="width:auto;min-height:34px;" aria-label="To date" />
+                <button type="button" class="btn btn-secondary btn-sm" id="arExportCsvBtn">Export CSV</button>
+                <button type="button" class="btn btn-ghost btn-sm" id="arExportJsonBtn">Export JSON</button>
+              </div>
+            </div>
+            <div class="grid-4" style="margin-bottom:14px;">
+              <div class="glass-sub" style="padding:12px;"><div class="field-label">Study Hours</div><strong style="font-size:1.25rem;" id="arTotalHours">0h</strong><div class="field-hint" id="arAvgDaily">0m/day</div></div>
+              <div class="glass-sub" style="padding:12px;"><div class="field-label">Tasks Done</div><strong style="font-size:1.25rem;" id="arTasksStat">0 / 0</strong><div class="field-hint">Selected range</div></div>
+              <div class="glass-sub" style="padding:12px;"><div class="field-label">Mocks &amp; Accuracy</div><strong style="font-size:1.1rem;" id="arMocksStat">0 mocks</strong><div class="field-hint" id="arDistractStat">0 logged</div></div>
+              <div class="glass-sub" style="padding:12px;"><div class="field-label">Revisions / Peak Day</div><strong style="font-size:1.1rem;" id="arRevStat">0</strong><div class="field-hint" id="arBestDay">Not enough data</div></div>
+            </div>
+            <div id="arSubjectDonut"></div>
+          </article>
+
           <div class="grid-4" style="margin-bottom:18px;">
             <article class="glass-card kpi-card accent-purple"><span class="kpi-label">Avg Completion</span>
               <div class="kpi-value" id="anaAvgCompletion">0%</div>
@@ -3013,6 +3045,7 @@
   <script src="./js/modules/smart-goals.js"></script>
   <script src="./js/modules/notes-workspace.js"></script>
   <script src="./js/modules/pdf-library.js"></script>
+  <script src="./js/modules/analytics-reports.js"></script>
   <script src="./js/app.js"></script>
 </body>
 
