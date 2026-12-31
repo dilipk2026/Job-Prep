@@ -310,3 +310,19 @@ body.dash-edit-mode .dash-widget-controls {
   height: 12px;
   border-radius: 50%;
 }
+
+/* ================= MONTHLY STUDY CALENDAR MOBILE ================= */
+@media (max-width: 520px) {
+  #plannerMonthlyCal {
+    gap: 3px !important;
+  }
+  #plannerMonthlyCal > div {
+    min-height: 44px !important;
+    padding: 4px 2px !important;
+    font-size: 0.66rem !important;
+  }
+  #plannerMonthlyCal .field-label {
+    font-size: 0.62rem;
+    padding: 2px 0 !important;
+  }
+}

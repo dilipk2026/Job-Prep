@@ -493,6 +493,7 @@
 
 :root[data-gamification="off"] .streak-chip,
 :root[data-gamification="off"] .xp-bar-wrap,
+:root[data-gamification="off"] #achievementsCard,
 :root[data-gamification="off"] [data-dash-widget="achievements"] {
   display: none !important;
 }

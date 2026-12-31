@@ -114,20 +114,35 @@
       return utils.safeUrl(cfg.endpointUrl || "");
     },
 
+    _aiCalls: [],
+
     async askRemoteAi(query) {
       const url = this.getAiEndpoint();
       if (!url || !url.startsWith("https://")) return null;
+      const now = Date.now();
+      this._aiCalls = this._aiCalls.filter((t) => now - t < 60000);
+      if (this._aiCalls.length >= 10) {
+        JobPrep.components.showToast("AI rate limit reached (10/min). Using local analysis.", "warn");
+        return null;
+      }
+      this._aiCalls.push(now);
+
+      const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+      const timer = ctrl ? window.setTimeout(() => ctrl.abort(), 12000) : null;
       try {
         const res = await fetch(url, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ type: "ai_assist", prompt: String(query || "").slice(0, 1200) }),
+          signal: ctrl ? ctrl.signal : undefined,
         });
         if (!res.ok) return null;
         const data = await res.json();
         return data && typeof data.reply === "string" && data.reply.trim() ? data.reply.trim() : null;
       } catch {
         return null;
+      } finally {
+        if (timer) window.clearTimeout(timer);
       }
     },
 
