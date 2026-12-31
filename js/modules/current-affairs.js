@@ -145,6 +145,12 @@
       const q = (document.getElementById("caSearchInput")?.value || "").trim().toLowerCase();
       const cat = document.getElementById("caCategoryFilter")?.value || "all";
       const dateVal = document.getElementById("caDateFilter")?.value || "";
+      const monthEl = document.getElementById("caMonthFilter");
+      const monthVal = monthEl?.value || "all";
+      if (monthEl) {
+        const months = [...new Set(items.map((x) => String(x?.date || x?.publishedDate || "").slice(0, 7)).filter((m) => /^\d{4}-\d{2}$/.test(m)))].sort().reverse();
+        monthEl.innerHTML = `<option value="all">All Months</option>` + months.map((m) => `<option value="${esc(m)}" ${monthVal === m ? "selected" : ""}>${esc(m)}</option>`).join("");
+      }
       const onlyBookmarked = Boolean(document.getElementById("caBookmarkFilter")?.classList.contains("is-active"));
       const onlyUnread = Boolean(document.getElementById("caUnreadFilter")?.classList.contains("is-active"));
 
@@ -152,6 +158,7 @@
         if (!item || !item.headline) return false;
         if (cat !== "all" && item.category !== cat) return false;
         if (dateVal && String(item.date || item.publishedDate || "") !== dateVal) return false;
+        if (monthVal !== "all" && !String(item.date || item.publishedDate || "").startsWith(monthVal)) return false;
         const isBm = Boolean(item.bookmarked || bookmarks.includes(item.id));
         if (onlyBookmarked && !isBm) return false;
         if (onlyUnread && item.read) return false;
@@ -358,6 +365,7 @@
       document.getElementById("caSearchInput")?.addEventListener("input", utils.debounce(() => { currentPage = 1; this.render(); }, 150));
       document.getElementById("caCategoryFilter")?.addEventListener("change", () => { currentPage = 1; this.render(); });
       document.getElementById("caDateFilter")?.addEventListener("change", () => { currentPage = 1; this.render(); });
+      document.getElementById("caMonthFilter")?.addEventListener("change", () => { currentPage = 1; this.render(); });
       document.getElementById("caPrevPageBtn")?.addEventListener("click", () => { currentPage -= 1; this.render(); });
       document.getElementById("caNextPageBtn")?.addEventListener("click", () => { currentPage += 1; this.render(); });
       document.getElementById("caBookmarkFilter")?.addEventListener("click", (e) => { currentPage = 1; e.currentTarget.classList.toggle("is-active"); this.render(); });

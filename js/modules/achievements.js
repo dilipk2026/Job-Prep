@@ -35,13 +35,14 @@
       const el = document.getElementById("achievementsGrid");
       if (!el) return;
       const badges = this.evaluate();
+      const esc = JobPrep.utils.escapeHtml;
       el.innerHTML = badges
         .map(
           (b) => `
           <div class="badge-card${b.unlocked ? " is-unlocked" : ""}">
-            <div class="badge-icon">${b.icon}</div>
-            <strong style="font-size:0.86rem;">${b.title}</strong>
-            <span class="field-hint">${b.desc}</span>
+            <div class="badge-icon">${esc(b.icon)}</div>
+            <strong style="font-size:0.86rem;">${esc(b.title)}</strong>
+            <span class="field-hint">${esc(b.desc)}</span>
             <span class="badge ${b.unlocked ? "badge-emerald" : "badge-slate"}" style="align-self:flex-start;">
               ${b.unlocked ? "Unlocked" : "Locked"}
             </span>

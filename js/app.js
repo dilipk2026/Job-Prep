@@ -9,10 +9,32 @@
   const { storage, STORAGE_KEYS } = JobPrep;
 
   const THEME_COLORS = {
-    midnight: "#080b18",
+    aurora: "#080b18",
+    midnight: "#040611",
+    amoled: "#000000",
     ocean: "#04121b",
     sunset: "#120c16",
     light: "#eef2ff",
+  };
+
+  JobPrep.applyPersonalization = function applyPersonalization(partial = null, persist = true) {
+    const defaults = { accent: "violet", layout: "floating", motion: "full", gamification: true };
+    const saved = storage.getJSON(STORAGE_KEYS.personalization, defaults) || defaults;
+    const cfg = partial ? { ...defaults, ...saved, ...partial } : { ...defaults, ...saved };
+    const root = document.documentElement;
+    root.setAttribute("data-accent", ["violet", "cyan", "blue", "emerald"].includes(cfg.accent) ? cfg.accent : "violet");
+    root.setAttribute("data-layout", ["floating", "expanded", "compact"].includes(cfg.layout) ? cfg.layout : "floating");
+    root.setAttribute("data-motion", ["full", "balanced", "reduced", "disabled"].includes(cfg.motion) ? cfg.motion : "full");
+    root.setAttribute("data-gamification", cfg.gamification === false ? "off" : "on");
+    if (persist) storage.setJSON(STORAGE_KEYS.personalization, cfg);
+
+    document.querySelectorAll("[data-accent-choice]").forEach((b) => b.classList.toggle("is-active", b.dataset.accentChoice === cfg.accent));
+    const layoutSel = document.getElementById("setLayoutSelect");
+    const motionSel = document.getElementById("setMotionSelect");
+    const gamToggle = document.getElementById("setGamificationToggle");
+    if (layoutSel) layoutSel.value = cfg.layout;
+    if (motionSel) motionSel.value = cfg.motion;
+    if (gamToggle) gamToggle.checked = cfg.gamification !== false;
   };
 
   JobPrep.applyTheme = function applyTheme(themeName = "midnight", persist = true) {
@@ -52,6 +74,8 @@
     JobPrep.modules.errorLog?.render();
     JobPrep.modules.studyVault?.render();
     JobPrep.modules.studyExtras?.render();
+    JobPrep.modules.notificationCenter?.render();
+    JobPrep.modules.practiceArena?.render();
     JobPrep.navigation?.updateBadges();
     JobPrep.notifications?.updateUI();
   };
@@ -83,15 +107,92 @@
     });
 
     document.getElementById("topbarThemeBtn")?.addEventListener("click", () => {
-      const order = ["midnight", "ocean", "sunset", "light"];
-      const current = document.documentElement.getAttribute("data-theme") || "midnight";
+      const order = ["aurora", "midnight", "amoled", "light"];
+      const current = document.documentElement.getAttribute("data-theme") || "aurora";
       const next = order[(order.indexOf(current) + 1) % order.length];
       JobPrep.applyTheme(next, true);
       JobPrep.components.showToast(`Theme: ${next}`, "info");
     });
 
-    document.getElementById("topbarNotifBtn")?.addEventListener("click", () => {
-      JobPrep.navigation.switchView("settings");
+    // v25 Personalization Controls (Accent, Layout, Motion, Gamification, Recovery Snapshot)
+    document.querySelectorAll("[data-accent-choice]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        JobPrep.applyPersonalization({ accent: btn.dataset.accentChoice }, true);
+        JobPrep.components.showToast(`Accent set to ${btn.dataset.accentChoice}.`, "info");
+      });
+    });
+    document.getElementById("setLayoutSelect")?.addEventListener("change", (e) => {
+      JobPrep.applyPersonalization({ layout: e.target.value }, true);
+      JobPrep.components.showToast(`Sidebar layout: ${e.target.value}`, "info");
+    });
+    document.getElementById("setMotionSelect")?.addEventListener("change", (e) => {
+      JobPrep.applyPersonalization({ motion: e.target.value }, true);
+      JobPrep.components.showToast(`Animation level: ${e.target.value}`, "info");
+    });
+    document.getElementById("setGamificationToggle")?.addEventListener("change", (e) => {
+      JobPrep.applyPersonalization({ gamification: e.target.checked }, true);
+      JobPrep.components.showToast(`Gamification ${e.target.checked ? "enabled" : "hidden"}.`, "info");
+    });
+
+    const restoreSnapBtn = document.getElementById("restoreRecoveryBtn");
+    if (restoreSnapBtn) {
+      restoreSnapBtn.disabled = !storage.hasRecoverySnapshot();
+      restoreSnapBtn.addEventListener("click", async () => {
+        const ok = await JobPrep.components.confirmModal(
+          "Restore Pre-Upgrade Snapshot?",
+          "This restores your saved examTracker_* data from before the Schema v8 upgrade.",
+          "Restore Snapshot"
+        );
+        if (!ok) return;
+        const res = storage.restoreRecoverySnapshot();
+        if (res.ok) {
+          JobPrep.emit("data:changed");
+          JobPrep.components.showToast(`Restored ${res.count} record(s) from recovery snapshot.`, "success");
+        } else {
+          JobPrep.components.showToast("No recovery snapshot available.", "warn");
+        }
+      });
+    }
+
+    // Quick Action (+) Popover & Profile Menu Popover
+    const closePopovers = () => {
+      document.getElementById("quickCreatePopover")?.classList.add("hidden");
+      document.getElementById("profileMenuPopover")?.classList.add("hidden");
+    };
+    document.getElementById("quickCreateBtn")?.addEventListener("click", (e) => {
+      e.stopPropagation();
+      document.getElementById("profileMenuPopover")?.classList.add("hidden");
+      document.getElementById("quickCreatePopover")?.classList.toggle("hidden");
+    });
+    document.getElementById("profileMenuBtn")?.addEventListener("click", (e) => {
+      e.stopPropagation();
+      document.getElementById("quickCreatePopover")?.classList.add("hidden");
+      document.getElementById("profileMenuPopover")?.classList.toggle("hidden");
+    });
+    document.getElementById("quickCreatePopover")?.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-qa-action]");
+      if (!btn) return;
+      closePopovers();
+      const act = btn.dataset.qaAction;
+      if (act === "task") { JobPrep.navigation.switchView("tasks"); JobPrep.modules.tasks?.openModalForTask(null); }
+      else if (act === "mock") JobPrep.navigation.switchView("mocks");
+      else if (act === "card") { JobPrep.navigation.switchView("flashcards"); JobPrep.modules.flashcards?.openModalForCard(null); }
+      else if (act === "ca") JobPrep.navigation.switchView("current-affairs");
+      else if (act === "focus") { JobPrep.modules.focusTimer?.startWithMinutes(25, "Quick 25m Focus"); JobPrep.navigation.switchView("focus"); }
+      else if (act === "paper") JobPrep.modules.studyExtras?.openExamSim();
+    });
+    document.getElementById("profileMenuPopover")?.addEventListener("click", (e) => {
+      const actBtn = e.target.closest("[data-pm-action]");
+      if (!actBtn) return;
+      closePopovers();
+      const act = actBtn.dataset.pmAction;
+      if (act === "sync") JobPrep.sync?.syncAllData();
+      else if (act === "export") JobPrep.sync?.exportJSON();
+      else if (act === "print") window.print();
+      else JobPrep.navigation.switchView(act);
+    });
+    document.addEventListener("click", (e) => {
+      if (!e.target.closest(".menu-popover-wrap")) closePopovers();
     });
 
     // Auto-Dark / Scheduled Theme (Daylight 07:00–19:00, Midnight 19:00–07:00)
@@ -145,8 +246,11 @@
         document.querySelectorAll(".modal-backdrop:not(.hidden)").forEach((m) => m.classList.add("hidden"));
         JobPrep.modules.focusTimer?.closeZen();
         JobPrep.modules.studyExtras?.closeExamSim();
+        JobPrep.modules.notificationCenter?.close();
+        document.getElementById("quickCreatePopover")?.classList.add("hidden");
+        document.getElementById("profileMenuPopover")?.classList.add("hidden");
         JobPrep.notifications?.dismissAlert();
-        document.body.classList.remove("mobile-drawer-open");
+        JobPrep.navigation?.closeDrawer(true);
         return;
       }
 
@@ -210,7 +314,8 @@
     initialized = true;
 
     storage.migrateIfNeeded();
-    JobPrep.applyTheme(storage.get(STORAGE_KEYS.theme, "midnight"), false);
+    JobPrep.applyTheme(storage.get(STORAGE_KEYS.theme, "aurora"), false);
+    JobPrep.applyPersonalization(null, false);
     JobPrep.components.initGlassSpotlight();
     JobPrep.components.initModalDismiss();
 
@@ -243,6 +348,13 @@
     JobPrep.modules.commandPalette?.init();
     JobPrep.modules.studyVault?.init();
     JobPrep.modules.studyExtras?.init();
+    JobPrep.modules.studyMentor?.init();
+    JobPrep.modules.notificationCenter?.init();
+    JobPrep.modules.practiceArena?.init();
+    JobPrep.modules.dashboardCustomizer?.init();
+    JobPrep.modules.mockEngine?.init();
+    JobPrep.modules.pyqBank?.init();
+    JobPrep.modules.wrongNotebook?.init();
     document.getElementById("printWeeklyBtn")?.addEventListener("click", () => window.print());
 
     JobPrep.notifications?.init();

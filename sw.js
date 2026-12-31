@@ -1,4 +1,4 @@
-const CACHE_NAME = "job-prep-v19";
+const CACHE_NAME = "job-prep-v27";
 const ASSETS = [
   "./",
   "./index.html",
@@ -11,6 +11,8 @@ const ASSETS = [
   "./css/components.css",
   "./css/animations.css",
   "./css/responsive.css",
+  "./css/aurora-3d.css",
+  "./css/sections/aurora-extras.css",
   "./css/sections/dashboard.css",
   "./css/sections/timetable.css",
   "./css/sections/tasks.css",
@@ -21,6 +23,7 @@ const ASSETS = [
   "./css/sections/analytics.css",
   "./css/sections/resources.css",
   "./css/sections/intelligence.css",
+  "./css/sections/pyq.css",
   "./css/print.css",
   "./js/utils/helpers.js",
   "./js/utils/date-utils.js",
@@ -57,6 +60,13 @@ const ASSETS = [
   "./js/modules/command-palette.js",
   "./js/modules/study-vault.js",
   "./js/modules/study-extras.js",
+  "./js/modules/study-mentor.js",
+  "./js/modules/notification-center.js",
+  "./js/modules/practice-arena.js",
+  "./js/modules/dashboard-customizer.js",
+  "./js/modules/mock-engine.js",
+  "./js/modules/pyq-bank.js",
+  "./js/modules/wrong-notebook.js",
   "./js/app.js",
   "./assets/icon.svg",
   "./assets/icon-192.png",

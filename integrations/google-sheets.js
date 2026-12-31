@@ -17,8 +17,21 @@
     return String(SHEET_CONFIG.scriptUrl || "").trim();
   }
 
+  function getToken() {
+    const key = (JobPrep.STORAGE_KEYS && JobPrep.STORAGE_KEYS.syncToken) || "examTracker_syncToken_v12";
+    return JobPrep.storage ? String(JobPrep.storage.get(key, "") || "").trim() : "";
+  }
+
+  function setToken(token) {
+    const key = (JobPrep.STORAGE_KEYS && JobPrep.STORAGE_KEYS.syncToken) || "examTracker_syncToken_v12";
+    if (JobPrep.storage) JobPrep.storage.set(key, String(token || "").trim());
+  }
+
   async function fetchJsonWithJsonpFallback(baseUrl, paramsObj = {}) {
-    const qs = new URLSearchParams(paramsObj).toString();
+    const merged = { ...paramsObj };
+    const tok = getToken();
+    if (tok && !merged.token) merged.token = tok;
+    const qs = new URLSearchParams(merged).toString();
     const url = qs ? `${baseUrl}${baseUrl.includes("?") ? "&" : "?"}${qs}` : baseUrl;
 
     try {
@@ -61,11 +74,13 @@
   async function postPayload(bodyObj) {
     const url = getScriptUrl();
     if (!url) throw new Error("Google Sheets URL not configured.");
+    const tok = getToken();
+    const payload = tok ? { ...bodyObj, token: tok } : bodyObj;
     await fetch(url, {
       method: "POST",
       mode: "no-cors",
       headers: { "Content-Type": "text/plain;charset=utf-8" },
-      body: JSON.stringify(bodyObj),
+      body: JSON.stringify(payload),
     });
     return true;
   }
@@ -73,6 +88,8 @@
   JobPrep.integrations.googleSheets = {
     config: SHEET_CONFIG,
     getScriptUrl,
+    getToken,
+    setToken,
     fetchJson: (paramsObj) => {
       const url = getScriptUrl();
       if (!url) return Promise.reject(new Error("Not configured"));

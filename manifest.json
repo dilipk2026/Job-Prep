@@ -6,8 +6,8 @@
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait-primary",
-  "background_color": "#080b18",
-  "theme_color": "#080b18",
+  "background_color": "#040611",
+  "theme_color": "#040611",
   "categories": ["education", "productivity"],
   "icons": [
     {

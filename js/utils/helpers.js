@@ -61,4 +61,39 @@
     const s = String(val ?? "");
     return `"${s.replace(/"/g, '""')}"`;
   };
+
+  utils.parseCsvLine = function parseCsvLine(line) {
+    const out = [];
+    let cur = "";
+    let inQuotes = false;
+    for (let i = 0; i < line.length; i += 1) {
+      const ch = line[i];
+      if (ch === '"') {
+        if (inQuotes && line[i + 1] === '"') {
+          cur += '"';
+          i += 1;
+        } else {
+          inQuotes = !inQuotes;
+        }
+      } else if (ch === "," && !inQuotes) {
+        out.push(cur.trim());
+        cur = "";
+      } else {
+        cur += ch;
+      }
+    }
+    out.push(cur.trim());
+    return out;
+  };
+
+  utils.stripDangerousKeys = function stripDangerousKeys(obj) {
+    if (Array.isArray(obj)) return obj.map(stripDangerousKeys);
+    if (!obj || typeof obj !== "object") return obj;
+    const clean = {};
+    Object.keys(obj).forEach((k) => {
+      if (k === "__proto__" || k === "constructor" || k === "prototype") return;
+      clean[k] = stripDangerousKeys(obj[k]);
+    });
+    return clean;
+  };
 })();

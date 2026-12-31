@@ -174,6 +174,67 @@
           .join("");
       }
 
+      // Upcoming Revisions (real due SRS cards)
+      const revEl = document.getElementById("dashUpcomingRevList");
+      if (revEl && JobPrep.modules.revision) {
+        const due = JobPrep.modules.revision.getDueCards().slice(0, 4);
+        revEl.innerHTML = due.length
+          ? due
+              .map(
+                (c) => `
+                <div class="sync-log-item">
+                  <span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(c.front)}</span>
+                  <span class="badge badge-purple">${esc(c.subject || "SRS")}</span>
+                </div>`
+              )
+              .join("")
+          : `<div class="empty-state" style="padding:14px;">All caught up! No revisions due today.</div>`;
+      }
+
+      // Mock-Test Analytics mini-card (real logged mocks)
+      const mockSumEl = document.getElementById("dashMockSummary");
+      const mockChartEl = document.getElementById("dashMockMiniChart");
+      if (mockSumEl && JobPrep.modules.performanceAnalysis) {
+        const ma = JobPrep.modules.performanceAnalysis.analyzeMocks();
+        if (!ma.hasData) {
+          mockSumEl.textContent = "No mocks logged yet — log one in Mock Tests.";
+        } else {
+          const deltaTxt = ma.scoreDelta === null ? "" : ` • Δ ${ma.scoreDelta >= 0 ? "+" : ""}${ma.scoreDelta}%`;
+          mockSumEl.textContent = `${ma.count} mock(s) • Avg ${ma.avgPct}% • Acc ${ma.avgAcc ?? "—"}%${deltaTxt}`;
+        }
+      }
+      if (mockChartEl) {
+        const mocks = (storage.getJSON(STORAGE_KEYS.mocks, []) || []).slice(-8);
+        const pts = mocks.map((m) => ({
+          label: m.date ? m.date.slice(5) : "Mock",
+          value: Math.round(((Number(m.score) || 0) / Math.max(1, Number(m.maxScore) || 100)) * 100),
+        }));
+        mockChartEl.innerHTML = utils.charts.renderLineChartSvg(pts, {
+          height: 150,
+          maxVal: 100,
+          unit: "%",
+          color: "#22d3ee",
+          gradId: "jpDashMockGrad",
+          emptyText: "Log mocks to see your trend curve.",
+        });
+      }
+
+      // Weak-Topic Indicators strip (real detected severity)
+      const weakStrip = document.getElementById("dashWeakTopics");
+      if (weakStrip && JobPrep.modules.performanceAnalysis) {
+        const flagged = JobPrep.modules.performanceAnalysis
+          .classifyTopics()
+          .filter((t) => t.level === "critical" || t.level === "improve")
+          .slice(0, 4);
+        weakStrip.innerHTML = flagged.length
+          ? flagged
+              .map(
+                (t) => `<span class="badge ${t.level === "critical" ? "badge-rose" : "badge-amber"}">${esc(t.subject)} • ${t.level === "critical" ? "Critical" : "Improve"}</span>`
+              )
+              .join("")
+          : `<span class="badge badge-emerald">No weak topics flagged yet</span>`;
+      }
+
       JobPrep.modules.analytics?.render();
     },
 

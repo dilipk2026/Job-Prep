@@ -1,0 +1,328 @@
+/**
+ * css/sections/pyq.css — v25 Aurora 3D Glass Styles
+ * Covers: Customizable Dashboard Widget Manager, Full-Screen Mock Engine,
+ * PYQ Question Bank, Wrong Answer Notebook & Personalization Swatches.
+ */
+
+/* ================= DASHBOARD CUSTOMIZER ================= */
+.dash-customize-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 16px;
+  margin-bottom: 16px;
+  border-radius: var(--r-md);
+  border: 1px solid rgba(34, 211, 238, 0.28);
+  background: linear-gradient(135deg, rgba(139, 92, 246, 0.14), rgba(34, 211, 238, 0.08));
+}
+
+.dash-widget-pool {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+  gap: 8px;
+  margin-top: 10px;
+  width: 100%;
+}
+
+.dash-widget-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: var(--r-xs);
+  border: 1px solid var(--border-glass);
+  background: rgba(13, 18, 36, 0.56);
+  font-size: 0.78rem;
+}
+
+.dash-custom-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+  align-items: stretch;
+}
+
+.dash-widget-slot {
+  position: relative;
+  min-width: 0;
+  transition: transform 200ms var(--ease), opacity 200ms var(--ease);
+}
+
+.dash-widget-slot[data-span="2"] {
+  grid-column: 1 / -1;
+}
+
+.dash-widget-slot.is-hidden-widget {
+  display: none !important;
+}
+
+body.dash-edit-mode .dash-widget-slot {
+  outline: 1.5px dashed rgba(34, 211, 238, 0.5);
+  outline-offset: 4px;
+  border-radius: var(--r-lg);
+}
+
+body.dash-edit-mode .dash-widget-slot.is-dragging {
+  opacity: 0.45;
+  transform: scale(0.98);
+}
+
+.dash-widget-controls {
+  display: none;
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 5;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 10px;
+  background: rgba(8, 11, 24, 0.92);
+  border: 1px solid rgba(34, 211, 238, 0.35);
+}
+
+body.dash-edit-mode .dash-widget-controls {
+  display: inline-flex;
+}
+
+.dash-ctrl-btn {
+  min-width: 28px;
+  height: 28px;
+  padding: 0 7px;
+  border-radius: 7px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  background: rgba(148, 163, 184, 0.12);
+}
+
+.dash-ctrl-btn:hover {
+  background: rgba(139, 92, 246, 0.35);
+}
+
+@media (max-width: 1024px) {
+  .dash-custom-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ================= FULL-SCREEN MOCK TEST ENGINE ================= */
+.exam-fs-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  display: flex;
+  flex-direction: column;
+  background:
+    radial-gradient(circle at 15% 15%, rgba(139, 92, 246, 0.2), transparent 45%),
+    radial-gradient(circle at 85% 85%, rgba(34, 211, 238, 0.14), transparent 45%),
+    #080b18;
+  color: var(--text-primary);
+  overflow: hidden;
+}
+
+.exam-fs-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 18px;
+  border-bottom: 1px solid var(--border-glass-strong);
+  background: rgba(13, 18, 36, 0.9);
+  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(18px);
+}
+
+.exam-fs-sections {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.exam-fs-body {
+  flex: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 290px;
+  gap: 16px;
+  padding: 16px;
+  overflow-y: auto;
+  min-height: 0;
+}
+
+.exam-fs-main {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+
+.exam-fs-qcard {
+  padding: 20px;
+  border-radius: var(--r-lg);
+  border: 1px solid var(--border-glass-strong);
+  background: rgba(13, 18, 36, 0.72);
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+}
+
+.exam-fs-options {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.exam-fs-opt {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  width: 100%;
+  text-align: left;
+  padding: 12px 14px;
+  border-radius: var(--r-sm);
+  border: 1px solid var(--border-glass);
+  background: rgba(148, 163, 184, 0.06);
+  color: var(--text-primary);
+  font-size: 0.9rem;
+  min-height: 44px;
+  transition: border-color var(--t-fast) var(--ease), background var(--t-fast) var(--ease);
+}
+
+.exam-fs-opt:hover {
+  border-color: var(--border-glow);
+}
+
+.exam-fs-opt.is-selected {
+  border-color: var(--accent-cyan);
+  background: rgba(34, 211, 238, 0.14);
+  box-shadow: 0 0 0 2px rgba(34, 211, 238, 0.18);
+}
+
+.exam-fs-side {
+  padding: 16px;
+  border-radius: var(--r-lg);
+  border: 1px solid var(--border-glass);
+  background: rgba(13, 18, 36, 0.72);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  align-self: start;
+}
+
+.exam-fs-palette {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(40px, 1fr));
+  gap: 6px;
+}
+
+.exam-fs-pbtn {
+  min-height: 38px;
+  border-radius: 9px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  border: 1px solid var(--border-glass);
+  background: rgba(148, 163, 184, 0.1);
+  color: var(--text-secondary);
+}
+
+.exam-fs-pbtn.is-answered { background: rgba(52, 211, 153, 0.22); color: var(--emerald-text); border-color: rgba(52, 211, 153, 0.45); }
+.exam-fs-pbtn.is-review { background: rgba(245, 158, 11, 0.22); color: var(--amber-text); border-color: rgba(245, 158, 11, 0.45); }
+.exam-fs-pbtn.is-current { outline: 2px solid var(--accent-cyan); outline-offset: 1px; }
+
+.exam-fs-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 18px calc(12px + env(safe-area-inset-bottom, 0px));
+  border-top: 1px solid var(--border-glass-strong);
+  background: rgba(13, 18, 36, 0.92);
+}
+
+@media (max-width: 900px) {
+  .exam-fs-body {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ================= PYQ BANK & WRONG NOTEBOOK ================= */
+.pyq-filter-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.pyq-card {
+  padding: 16px;
+  border-radius: var(--r-md);
+  border: 1px solid var(--border-glass);
+  background: rgba(13, 18, 36, 0.56);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+.pyq-options-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+@media (max-width: 640px) {
+  .pyq-options-list {
+    grid-template-columns: 1fr;
+  }
+}
+
+.accent-swatch-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.accent-swatch {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 12px;
+  border-radius: var(--r-pill);
+  border: 1px solid var(--border-glass);
+  background: rgba(148, 163, 184, 0.08);
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.accent-swatch.is-active {
+  border-color: var(--accent-cyan);
+  color: var(--text-primary);
+  box-shadow: 0 0 14px -4px var(--border-glow);
+}
+
+.swatch-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+}
+
+/* ================= MONTHLY STUDY CALENDAR MOBILE ================= */
+@media (max-width: 520px) {
+  #plannerMonthlyCal {
+    gap: 3px !important;
+  }
+  #plannerMonthlyCal > div {
+    min-height: 44px !important;
+    padding: 4px 2px !important;
+    font-size: 0.66rem !important;
+  }
+  #plannerMonthlyCal .field-label {
+    font-size: 0.62rem;
+    padding: 2px 0 !important;
+  }
+}

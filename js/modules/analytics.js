@@ -168,6 +168,29 @@
         }
         cGrid.innerHTML = html;
       }
+
+      // v26: Full-Screen Mock Engine Speed vs Accuracy Report
+      const engEl = document.getElementById("analyticsEngineSpeedList");
+      if (engEl) {
+        const runs = storage.getJSON(STORAGE_KEYS.mockEngineResults, []) || [];
+        if (!runs.length) {
+          engEl.innerHTML = `<div class="empty-state">Complete a Full-Screen CBT Mock in Mock Tests to track solving speed (s/Q) vs. accuracy here.</div>`;
+        } else {
+          engEl.innerHTML = [...runs]
+            .reverse()
+            .slice(0, 8)
+            .map((r) => `
+              <div class="sync-log-item" style="flex-wrap:wrap;gap:8px;">
+                <div><strong>${esc(r.title)}</strong> <span class="text-muted">(${esc(r.date)})</span></div>
+                <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                  <span class="badge badge-purple">${r.score}/${r.maxScore}</span>
+                  <span class="badge badge-emerald">${r.acc}% acc</span>
+                  <span class="badge badge-cyan">${r.avgSolve}s/Q</span>
+                </div>
+              </div>`)
+            .join("");
+        }
+      }
     },
 
     init() {

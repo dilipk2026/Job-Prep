@@ -250,9 +250,11 @@
             if (Array.isArray(p)) remoteTasksCount = p.length;
           } catch {}
           const remoteMins = Number(res.data.studyMinutes || 0);
-          const ok = window.confirm(
-            `Pull ${todayISO} from Google Sheets?\n\nLocal: ${localTasks.length} tasks, ${localMins}m focus\nSheet: ${remoteTasksCount} tasks, ${remoteMins}m focus\n\nClick OK to replace local data for today with Sheet data.`
-          );
+          const ok = await JobPrep.components.confirmModal({
+            title: `Pull ${todayISO} from Google Sheets?`,
+            message: `Local: ${localTasks.length} tasks, ${localMins}m focus • Sheet: ${remoteTasksCount} tasks, ${remoteMins}m focus. Replace today's local data with Sheet data?`,
+            confirmLabel: "Replace Today",
+          });
           if (!ok) {
             JobPrep.components.showToast("Pull cancelled — local data preserved.", "info");
             return;
@@ -412,6 +414,14 @@
       document.getElementById("setImportCsvInput")?.addEventListener("change", (e) => {
         this.importFlashcardsCSV(e.target.files && e.target.files[0]);
         e.target.value = "";
+      });
+
+      const tokIn = document.getElementById("setSyncTokenInput");
+      if (tokIn) tokIn.value = sheets().getToken ? sheets().getToken() : "";
+      document.getElementById("setSaveTokenBtn")?.addEventListener("click", () => {
+        const val = (document.getElementById("setSyncTokenInput")?.value || "").trim();
+        sheets().setToken?.(val);
+        JobPrep.components.showToast(val ? "Sync token saved locally (never committed to Git)." : "Sync token cleared.", "success");
       });
 
       this.renderLog();

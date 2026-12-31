@@ -866,6 +866,33 @@ function doPost(e) {
       logSyncOperation('mock_delete', MOCK_SHEET_NAME, payload.id, 'ok', '');
       return respond_({ status: 'ok', type: 'mock_delete', removed: rm }, null);
     }
+    if (payload.type === 'ai_assist' && payload.prompt) {
+      const apiKey = PropertiesService.getScriptProperties().getProperty('AI_API_KEY') || '';
+      const endpoint = PropertiesService.getScriptProperties().getProperty('AI_ENDPOINT_URL') || '';
+      if (!apiKey || !endpoint) {
+        return respond_({ status: 'unavailable', reply: '', message: 'Set AI_API_KEY and AI_ENDPOINT_URL in Apps Script Project Settings -> Script Properties.' }, null);
+      }
+      const aiRes = UrlFetchApp.fetch(endpoint, {
+        method: 'post',
+        contentType: 'application/json',
+        headers: { Authorization: 'Bearer ' + apiKey },
+        payload: JSON.stringify({ prompt: String(payload.prompt).slice(0, 1200) }),
+        muteHttpExceptions: true
+      });
+      const rawText = aiRes.getContentText().slice(0, 8000);
+      let replyText = '';
+      try {
+        const parsed = JSON.parse(rawText);
+        if (parsed && typeof parsed.reply === 'string') replyText = parsed.reply;
+        else if (parsed && typeof parsed.text === 'string') replyText = parsed.text;
+        else if (parsed && typeof parsed.output === 'string') replyText = parsed.output;
+        else if (parsed && parsed.choices && parsed.choices[0] && parsed.choices[0].message) replyText = String(parsed.choices[0].message.content || '');
+        else if (parsed && parsed.candidates && parsed.candidates[0] && parsed.candidates[0].content && parsed.candidates[0].content.parts && parsed.candidates[0].content.parts[0]) replyText = String(parsed.candidates[0].content.parts[0].text || '');
+      } catch (parseErr) {
+        replyText = aiRes.getResponseCode() < 300 ? rawText.slice(0, 2000) : '';
+      }
+      return respond_({ status: aiRes.getResponseCode() < 300 && replyText ? 'ok' : 'error', reply: replyText.slice(0, 4000) }, null);
+    }
     if (Array.isArray(payload.entries)) {
       let c = 0;
       for (let i = 0; i < payload.entries.length; i++) {

@@ -93,7 +93,19 @@
     },
 
     mark(status) {
+      const item = quiz.items[quiz.idx];
       quiz.statuses[quiz.idx] = status;
+      if (status === "wrong" && item && JobPrep.modules.wrongNotebook) {
+        JobPrep.modules.wrongNotebook.record({
+          exam: "CBT Mini-Quiz",
+          subject: item.tag || "General",
+          question: item.q,
+          selectedAnswer: "Marked Wrong",
+          correctAnswer: item.a,
+          explanation: item.a,
+          errorType: "Concept Gap",
+        });
+      }
       if (quiz.idx < quiz.items.length - 1) {
         quiz.idx += 1;
         this.renderStep();
@@ -115,6 +127,7 @@
       const maxScore = quiz.statuses.length * m.right;
       const attempted = right + wrong;
       const acc = attempted ? Math.round((right / attempted) * 100) : 0;
+      JobPrep.modules.practiceArena?.logAttempt({ mode: `CBT Quiz (${m.label})`, score, maxScore, accuracy: acc });
 
       document.getElementById("cbtPlayArea")?.classList.add("hidden");
       const res = document.getElementById("cbtResultArea");

@@ -4,7 +4,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#080b18" />
+  <meta name="theme-color" content="#040611" />
   <meta name="description"
     content="Job Prep — Premium Exam Preparation & Productivity Platform for SSC CGL, Banking & Railways with Pomodoro Focus Studio, Mock Analytics, Spaced Repetition & Google Sheets Sync." />
   <meta name="robots" content="index, follow" />
@@ -45,13 +45,18 @@
   <link rel="stylesheet" href="./css/sections/analytics.css" />
   <link rel="stylesheet" href="./css/sections/resources.css" />
   <link rel="stylesheet" href="./css/sections/intelligence.css" />
+  <link rel="stylesheet" href="./css/sections/pyq.css" />
+  <!-- Aurora 3D Glass Identity Layer -->
+  <link rel="stylesheet" href="./css/aurora-3d.css" />
+  <link rel="stylesheet" href="./css/sections/aurora-extras.css" />
   <link rel="stylesheet" href="./css/print.css" />
 
-  <!-- Consolidated Responsive Layer -->
+  <!-- Consolidated Responsive Layer (loaded last so mobile rules always win) -->
   <link rel="stylesheet" href="./css/responsive.css" />
 </head>
 
 <body>
+  <div class="aurora-bg" aria-hidden="true"><span></span><span></span><span></span></div>
   <a href="#mainContent" class="skip-link">Skip to main content</a>
   <!-- Shared SVG Gradients for Rings -->
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -85,122 +90,94 @@
           <div class="brand-name">Job Prep</div>
           <div class="brand-tag">SSC • Banking • Railways</div>
         </div>
+        <button type="button" class="sidebar-close-btn" id="sidebarCloseBtn" aria-label="Close navigation menu">✕</button>
       </div>
 
       <nav class="sidebar-nav">
         <div class="nav-group">
-          <div class="nav-group-label">Workspace</div>
+          <div class="nav-group-label">Overview</div>
           <button type="button" class="nav-item is-active" data-view="dashboard" aria-current="page">
-            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <rect x="3" y="3" width="7" height="7" rx="1.5" />
-              <rect x="14" y="3" width="7" height="7" rx="1.5" />
-              <rect x="14" y="14" width="7" height="7" rx="1.5" />
-              <rect x="3" y="14" width="7" height="7" rx="1.5" />
-            </svg>
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg>
             <span class="nav-label">Dashboard</span>
           </button>
+          <button type="button" class="nav-item" data-view="intelligence">
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+            <span class="nav-label">Exam Intelligence</span>
+          </button>
+          <button type="button" class="nav-item" data-view="analytics">
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="M18 9l-5 5-4-4-3 3"/></svg>
+            <span class="nav-label">Analytics</span>
+          </button>
+        </div>
+
+        <div class="nav-group">
+          <div class="nav-group-label">Plan &amp; Focus</div>
+          <button type="button" class="nav-item" data-view="planner">
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+            <span class="nav-label">Study Planner</span>
+          </button>
           <button type="button" class="nav-item" data-view="timetable">
-            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <rect x="3" y="4" width="18" height="18" rx="2" />
-              <line x1="16" y1="2" x2="16" y2="6" />
-              <line x1="8" y1="2" x2="8" y2="6" />
-              <line x1="3" y1="10" x2="21" y2="10" />
-            </svg>
-            <span class="nav-label">My Timetable</span>
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+            <span class="nav-label">Timetable</span>
           </button>
           <button type="button" class="nav-item" data-view="tasks">
-            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <path d="M9 11l3 3L22 4" />
-              <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" />
-            </svg>
-            <span class="nav-label">Study Tasks</span>
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+            <span class="nav-label">Tasks</span>
             <span class="nav-badge" id="navBadgeTasks">0</span>
           </button>
           <button type="button" class="nav-item" data-view="focus">
-            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <circle cx="12" cy="12" r="9" />
-              <polyline points="12 7 12 12 15 15" />
-            </svg>
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg>
             <span class="nav-label">Focus Studio</span>
           </button>
         </div>
 
         <div class="nav-group">
-          <div class="nav-group-label">Preparation</div>
+          <div class="nav-group-label">Practice &amp; Learn</div>
+          <button type="button" class="nav-item" data-view="practice">
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+            <span class="nav-label">Practice Arena</span>
+          </button>
+          <button type="button" class="nav-item" data-view="speed-math">
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="8" y1="11" x2="10" y2="11"/><line x1="14" y1="11" x2="16" y2="11"/><line x1="8" y1="16" x2="16" y2="16"/></svg>
+            <span class="nav-label">Speed Math</span>
+          </button>
           <button type="button" class="nav-item" data-view="mocks">
-            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <path d="M18 20V10" />
-              <path d="M12 20V4" />
-              <path d="M6 20v-6" />
-            </svg>
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 20V10"/><path d="M12 20V4"/><path d="M6 20v-6"/></svg>
             <span class="nav-label">Mock Tests</span>
             <span class="nav-badge" id="navBadgeMocks">0</span>
           </button>
           <button type="button" class="nav-item" data-view="current-affairs">
-            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <path
-                d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2" />
-              <path d="M18 14h-8" />
-              <path d="M15 18h-5" />
-              <path d="M10 6h8v4h-8z" />
-            </svg>
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"/><path d="M18 14h-8"/><path d="M15 18h-5"/><path d="M10 6h8v4h-8z"/></svg>
             <span class="nav-label">Current Affairs</span>
             <span class="nav-badge" id="navBadgeCA">0</span>
-          </button>
-          <button type="button" class="nav-item" data-view="flashcards">
-            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <rect x="2" y="6" width="16" height="12" rx="2" />
-              <path d="M6 6V4a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-2" />
-            </svg>
-            <span class="nav-label">Flashcards</span>
-          </button>
-          <button type="button" class="nav-item" data-view="revision">
-            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8" />
-              <path d="M21 3v5h-5" />
-            </svg>
-            <span class="nav-label">Revision Hub</span>
-            <span class="nav-badge" id="navBadgeDue">0</span>
-          </button>
-          <button type="button" class="nav-item" data-view="weak-areas">
-            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <path d="M12 2c.5 4.5-2 6-2 9a4 4 0 0 0 8 0c0-2-1-4-3-6 0 2-1 3-2 3 0-2.5-.5-4.5-1-6z" />
-              <path d="M8.5 14.5A2.5 2.5 0 0 0 11 17" />
-            </svg>
-            <span class="nav-label">Weak Areas</span>
           </button>
         </div>
 
         <div class="nav-group">
-          <div class="nav-group-label">Insights &amp; System</div>
-          <button type="button" class="nav-item" data-view="analytics">
-            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <path d="M3 3v18h18" />
-              <path d="M18 9l-5 5-4-4-3 3" />
-            </svg>
-            <span class="nav-label">Analytics</span>
+          <div class="nav-group-label">Retain &amp; System</div>
+          <button type="button" class="nav-item" data-view="flashcards">
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="16" height="12" rx="2"/><path d="M6 6V4a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-2"/></svg>
+            <span class="nav-label">Flashcards</span>
           </button>
-          <button type="button" class="nav-item" data-view="command-center">
-            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <polygon points="12 2 2 7 12 12 22 7 12 2" />
-              <polyline points="2 17 12 22 22 17" />
-              <polyline points="2 12 12 17 22 12" />
-            </svg>
-            <span class="nav-label">Exam Command</span>
+          <button type="button" class="nav-item" data-view="revision">
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg>
+            <span class="nav-label">Revision Hub</span>
+            <span class="nav-badge" id="navBadgeDue">0</span>
+          </button>
+          <button type="button" class="nav-item" data-view="vault">
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/></svg>
+            <span class="nav-label">Knowledge Vault</span>
+          </button>
+          <button type="button" class="nav-item" data-view="mentor">
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+            <span class="nav-label">AI Study Mentor</span>
           </button>
           <button type="button" class="nav-item" data-view="resources">
-            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
-              <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
-            </svg>
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
             <span class="nav-label">Resources</span>
           </button>
           <button type="button" class="nav-item" data-view="settings">
-            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <circle cx="12" cy="12" r="3" />
-              <path
-                d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 .99-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 .99 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51.99H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
-            </svg>
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 .99-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 .99 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51.99H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
             <span class="nav-label">Settings</span>
           </button>
         </div>
@@ -219,19 +196,19 @@
         </button>
       </div>
     </aside>
-    <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+    <div class="sidebar-backdrop" id="sidebarBackdrop" aria-hidden="true"></div>
 
     <!-- ==================== MAIN CONTENT AREA ==================== -->
     <div class="main-area">
       <!-- Top Glass Navigation -->
       <header class="topbar">
         <div class="topbar-left">
-          <button type="button" class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Open menu">
-            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <line x1="3" y1="6" x2="21" y2="6" />
-              <line x1="3" y1="12" x2="21" y2="12" />
-              <line x1="3" y1="18" x2="21" y2="18" />
-            </svg>
+          <button type="button" class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Open navigation menu" aria-expanded="false" aria-controls="sidebar">
+            <span class="hamburger-box" aria-hidden="true">
+              <span class="hamburger-line"></span>
+              <span class="hamburger-line"></span>
+              <span class="hamburger-line"></span>
+            </span>
           </button>
 
           <div class="global-search-wrap">
@@ -258,19 +235,45 @@
             <span class="streak-text-long">day streak</span>
           </div>
 
-          <button type="button" class="topbar-icon-btn" id="topbarNotifBtn" aria-label="Notifications & reminders"
-            title="Notifications & Alarms">
-            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
-              <path d="M13.73 21a2 2 0 0 1-3.46 0" />
-            </svg>
-            <span class="notif-dot hidden" id="topbarNotifDot"></span>
-          </button>
+          <div class="notif-wrap">
+            <button type="button" class="topbar-icon-btn" id="topbarNotifBtn" aria-label="Exam notification center" title="Notification Center">
+              <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
+                <path d="M13.73 21a2 2 0 0 1-3.46 0" />
+              </svg>
+              <span class="notif-dot hidden" id="topbarNotifDot"></span>
+            </button>
+            <div class="notif-popover hidden" id="notifPopover" role="region" aria-label="Exam Notification Center">
+              <div class="notif-popover-head">
+                <div style="display:flex;align-items:center;gap:8px;">
+                  <strong>Notifications</strong>
+                  <span class="badge badge-cyan" id="notifCountBadge">0</span>
+                </div>
+                <button type="button" class="btn btn-ghost btn-sm" id="notifClearAllBtn">Clear</button>
+              </div>
+              <div id="notifPopoverList"></div>
+            </div>
+          </div>
 
           <button type="button" class="topbar-icon-btn" id="topbarCmdBtn" aria-label="Open command palette (Ctrl+K)"
             title="Command Palette (Ctrl+K)">
             <span style="font-size:0.75rem;font-weight:700;">⌘K</span>
           </button>
+
+          <div class="menu-popover-wrap">
+            <button type="button" class="topbar-icon-btn" id="quickCreateBtn" aria-label="Quick create menu" title="Quick Actions (+)">
+              <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            </button>
+            <div class="menu-popover hidden" id="quickCreatePopover" role="menu" aria-label="Quick create actions">
+              <button type="button" class="menu-popover-item" data-qa-action="task">+ New Study Task</button>
+              <button type="button" class="menu-popover-item" data-qa-action="mock">📊 Log Mock Test</button>
+              <button type="button" class="menu-popover-item" data-qa-action="card">🃏 Create Flashcard</button>
+              <button type="button" class="menu-popover-item" data-qa-action="ca">📰 Add Current Affair</button>
+              <div class="menu-popover-divider"></div>
+              <button type="button" class="menu-popover-item" data-qa-action="focus">⏱ Start 25m Focus</button>
+              <button type="button" class="menu-popover-item" data-qa-action="paper">📝 Paper Mock Clock</button>
+            </div>
+          </div>
 
           <button type="button" class="topbar-icon-btn" id="topbarThemeBtn" aria-label="Cycle color theme"
             title="Switch theme">
@@ -285,21 +288,51 @@
             </svg>
           </button>
 
-          <button type="button" class="profile-chip" data-view="settings" title="Profile & Settings">
-            <span class="profile-avatar" id="topbarAvatar">A</span>
-            <span class="profile-meta">
-              <span class="profile-name" id="topbarProfileName">Achiever</span>
-              <span class="profile-rank" id="topbarProfileRank">Lvl 1 • Aspirant</span>
-            </span>
-          </button>
+          <div class="menu-popover-wrap">
+            <button type="button" class="profile-chip" id="profileMenuBtn" aria-label="Open profile menu" title="Profile & Quick Menu">
+              <span class="profile-avatar" id="topbarAvatar">A</span>
+              <span class="profile-meta">
+                <span class="profile-name" id="topbarProfileName">Achiever</span>
+                <span class="profile-rank" id="topbarProfileRank">Lvl 1 • Aspirant</span>
+              </span>
+            </button>
+            <div class="menu-popover hidden" id="profileMenuPopover" role="menu" aria-label="User profile menu">
+              <button type="button" class="menu-popover-item" data-pm-action="mentor">✨ AI Study Mentor</button>
+              <button type="button" class="menu-popover-item" data-pm-action="analytics">📈 Full Analytics</button>
+              <button type="button" class="menu-popover-item" data-pm-action="settings">⚙ Preferences &amp; Sync</button>
+              <div class="menu-popover-divider"></div>
+              <button type="button" class="menu-popover-item" data-pm-action="sync">☁ Sync All Data</button>
+              <button type="button" class="menu-popover-item" data-pm-action="export">💾 Export JSON Backup</button>
+              <button type="button" class="menu-popover-item" data-pm-action="print">🖨 Print Weekly Sheet</button>
+            </div>
+          </div>
         </div>
       </header>
 
       <main class="content-wrap" id="mainContent" tabindex="-1">
         <!-- ==================== 1. DASHBOARD ==================== -->
         <section class="view-section is-active" data-section="dashboard" id="section-dashboard">
+          <div style="display:flex;justify-content:flex-end;margin-bottom:12px;">
+            <button type="button" class="btn btn-secondary btn-sm" id="dashCustomizeBtn">⚙ Customize Dashboard</button>
+          </div>
+          <div class="dash-customize-bar hidden" id="dashCustomizeBar">
+            <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;width:100%;gap:10px;">
+              <div>
+                <strong>Customize Dashboard Widgets</strong>
+                <div class="field-hint">Drag to reorder, use ↑/↓ on mobile, toggle 1×/2× width, or show/hide widgets below.</div>
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <button type="button" class="btn btn-ghost btn-sm" id="dashResetLayoutBtn">Restore Default</button>
+                <button type="button" class="btn btn-primary btn-sm" id="dashDoneLayoutBtn">Save &amp; Done</button>
+              </div>
+            </div>
+            <div class="dash-widget-pool" id="dashWidgetPool"></div>
+          </div>
+
+          <div class="dash-custom-grid" id="dashboardCustomGrid">
+          <div class="dash-widget-slot" data-dash-widget="hero" data-span="2">
           <div class="dashboard-hero">
-            <div class="glass-card welcome-card accent-purple">
+            <div class="glass-card welcome-card accent-purple aurora-glow-frame">
               <div>
                 <span class="badge badge-purple" style="margin-bottom:10px;">Command Center</span>
                 <h1 class="hero-welcome-title">Welcome back, <span class="text-gradient"
@@ -344,7 +377,9 @@
               </div>
             </div>
           </div>
+          </div>
 
+          <div class="dash-widget-slot" data-dash-widget="kpis" data-span="2">
           <!-- 4 KPI Cards -->
           <div class="grid-4" style="margin-bottom:18px;">
             <article class="glass-card kpi-card accent-purple">
@@ -398,7 +433,9 @@
               <div class="kpi-hint">Keep showing up every day</div>
             </article>
           </div>
+          </div>
 
+          <div class="dash-widget-slot" data-dash-widget="exams" data-span="2">
           <!-- Upcoming Exams Card -->
           <article class="glass-card card-pad accent-violet" style="margin-bottom:18px;">
             <div class="card-head">
@@ -410,7 +447,9 @@
             </div>
             <div class="countdown-list" id="dashExamsList"></div>
           </article>
+          </div>
 
+          <div class="dash-widget-slot" data-dash-widget="bento" data-span="2">
           <!-- Main Bento Grid -->
           <div class="grid-sidebar" style="margin-bottom:18px;">
             <article class="glass-card card-pad accent-blue">
@@ -482,10 +521,13 @@
               </article>
             </div>
           </div>
+          </div>
 
+          <div class="dash-widget-slot" data-dash-widget="weekly" data-span="2">
           <!-- Bottom Row: Weekly Study Analytics + Subject Performance -->
           <div class="grid-2">
-            <article class="glass-card card-pad accent-emerald">
+  
+          <article class="glass-card card-pad accent-emerald">
               <div class="card-head">
                 <div>
                   <h2 class="card-title">Weekly Study Analytics</h2>
@@ -502,12 +544,53 @@
                   <h2 class="card-title">Subject Performance</h2>
                   <p class="card-subtitle">Estimated readiness from mock logs &amp; SRS cards</p>
                 </div>
-                <button type="button" class="btn btn-ghost btn-sm" data-view="weak-areas">Heatmap →</button>
+                <button type="button" class="btn btn-ghost btn-sm" data-view="intelligence">Intelligence →</button>
               </div>
               <div class="subject-perf-list" id="dashSubjectPerf"></div>
             </article>
           </div>
+          </div>
 
+          <div class="dash-widget-slot" data-dash-widget="revisions" data-span="2">
+          <!-- Dashboard Row: Upcoming Revisions + Mock-Test Analytics + Weak-Topic Indicators -->
+          <div class="grid-2" style="margin-top:18px;">
+            <article class="glass-card card-pad accent-purple">
+              <div class="card-head">
+                <div>
+                  <h2 class="card-title">Upcoming Revisions</h2>
+                  <p class="card-subtitle">Due items from your 1–3–7–21 SRS queue</p>
+                </div>
+                <button type="button" class="btn btn-ghost btn-sm" data-view="revision">Review →</button>
+              </div>
+              <div class="sync-log" id="dashUpcomingRevList"></div>
+            </article>
+
+            <article class="glass-card card-pad accent-cyan">
+              <div class="card-head">
+                <div>
+                  <h2 class="card-title">Mock-Test Analytics</h2>
+                  <p class="card-subtitle" id="dashMockSummary">Loading mock summary...</p>
+                </div>
+                <button type="button" class="btn btn-ghost btn-sm" data-view="mocks">All Mocks →</button>
+              </div>
+              <div class="svg-chart-wrap" id="dashMockMiniChart" style="min-height:150px;"></div>
+            </article>
+          </div>
+          </div>
+
+          <div class="dash-widget-slot" data-dash-widget="weak" data-span="2">
+          <article class="glass-card card-pad accent-amber" style="margin-top:0;">
+            <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;">
+              <div>
+                <h2 class="card-title">Weak-Topic Indicators</h2>
+                <p class="card-subtitle">Detected from real mock weak sections &amp; active SRS cards</p>
+              </div>
+              <div class="chip-row" id="dashWeakTopics"></div>
+            </div>
+          </article>
+          </div>
+
+          <div class="dash-widget-slot" data-dash-widget="readiness" data-span="2">
           <!-- Stage 4: Exam Readiness Score + Smart Insights & Recommendations -->
           <div class="grid-sidebar" style="margin-top:18px;">
             <article class="glass-card card-pad accent-violet">
@@ -550,7 +633,8 @@
                 <div class="insight-list" id="smartInsightsList"></div>
               </article>
 
-              <article class="glass-card card-pad accent-emerald">
+    
+          <article class="glass-card card-pad accent-emerald">
                 <div class="card-head">
                   <div>
                     <h2 class="card-title">Smart Recommendations</h2>
@@ -560,6 +644,8 @@
                 <div class="insight-list" id="smartRecommendationsList"></div>
               </article>
             </div>
+          </div>
+          </div>
           </div>
         </section>
 
@@ -598,47 +684,7 @@
               </div>
             </div>
             <div class="timetable-week-grid" id="timetableWeekGrid"></div>
-          </article>
-
-          <!-- Stage 4: Personalised Daily Study Planner -->
-          <article class="glass-card card-pad accent-violet" style="margin-top:18px;">
-            <div class="card-head">
-              <div>
-                <h2 class="card-title">Personalised Daily Study Planner</h2>
-                <p class="card-subtitle" id="plannerSummaryMeta">Prioritises overdue revision, weak subjects &amp;
-                  breaks — never overwrites without confirmation</p>
-              </div>
-              <button type="button" class="btn btn-emerald btn-sm" id="plannerApplyBtn" disabled>Apply to Today's
-                Timetable</button>
-            </div>
-            <form id="plannerForm" class="form-grid-3" style="margin-bottom:16px;">
-              <div class="field"><label class="field-label">Available Hours</label><input type="number" step="0.5"
-                  min="0.5" max="14" value="3" id="planHoursInput" class="input" required /></div>
-              <div class="field"><label class="field-label">Start Hour (0–23)</label><input type="number" min="0"
-                  max="23" value="9" id="planStartHourInput" class="input" required /></div>
-              <div class="field"><label class="field-label">Priority Subject</label>
-                <select id="planPrioritySelect" class="select">
-                  <option>Quant</option>
-                  <option>Reasoning</option>
-                  <option>English</option>
-                  <option>General Awareness</option>
-                  <option>Current Affairs</option>
-                </select>
-              </div>
-              <div class="field"><label class="field-label">Target Exam</label>
-                <select id="planExamSelect" class="select">
-                  <option>SSC CGL</option>
-                  <option>Banking</option>
-                  <option>Railways</option>
-                </select>
-              </div>
-              <div class="field" style="justify-content:flex-end;">
-                <button type="submit" class="btn btn-primary">Generate Daily Plan</button>
-              </div>
-            </form>
-            <div class="stack-md" id="plannerOutputList"></div>
-          </article>
-        </section>
+          </article></section>
 
         <!-- ==================== 3. STUDY TASKS ==================== -->
         <section class="view-section" data-section="tasks" id="section-tasks">
@@ -694,7 +740,8 @@
             </article>
 
             <div class="stack-md">
-              <article class="glass-card card-pad accent-emerald">
+    
+          <article class="glass-card card-pad accent-emerald">
                 <div class="card-head">
                   <h2 class="card-title">Tomorrow's Top 3 Priorities</h2>
                 </div>
@@ -845,47 +892,8 @@
             </div>
           </div>
 
-          <!-- Speed Math & Mental Calculation Trainer -->
-          <article class="glass-card card-pad accent-emerald" style="margin-top:18px;">
-            <div class="card-head">
-              <div>
-                <h2 class="card-title">Speed Math &amp; Mental Calc Trainer</h2>
-                <p class="card-subtitle">Tables up to 30, squares/cubes, % ↔ fractions &amp; rapid arithmetic</p>
-              </div>
-              <span class="badge badge-emerald" id="smBestBadge">Best: 0 • 0% acc</span>
-            </div>
-            <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px;">
-              <select id="smModeSelect" class="select" style="width:auto;" aria-label="Speed math mode">
-                <option value="mixed">Mixed Drill</option>
-                <option value="table">Tables (12–29)</option>
-                <option value="square">Squares &amp; Cubes</option>
-                <option value="frac">% ↔ Fractions</option>
-                <option value="arith">Add / Subtract</option>
-              </select>
-              <select id="smDurationSelect" class="select" style="width:auto;" aria-label="Speed math duration">
-                <option value="60">60 seconds</option>
-                <option value="120">2 minutes</option>
-                <option value="180">3 minutes</option>
-              </select>
-              <button type="button" class="btn btn-primary btn-sm" id="smStartBtn">Start Drill</button>
-            </div>
-            <div id="smPlayArea" class="hidden glass-sub" style="padding:18px;text-align:center;">
-              <div style="display:flex;justify-content:center;gap:12px;margin-bottom:10px;">
-                <span class="badge badge-cyan" id="smTimerLive">60s</span>
-                <span class="badge badge-purple" id="smScoreLive">0 / 0</span>
-              </div>
-              <div id="smQuestionText" style="font-size:1.85rem;font-weight:750;margin-bottom:12px;"></div>
-              <form id="smAnswerForm" style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">
-                <input type="number" step="0.01" id="smAnswerInput" class="input"
-                  style="max-width:170px;text-align:center;font-size:1.1rem;" placeholder="Answer"
-                  aria-label="Speed math answer" />
-                <button type="submit" class="btn btn-emerald">Submit</button>
-                <button type="button" class="btn btn-ghost" id="smStopBtn">Stop</button>
-              </form>
-              <p id="smFeedback" class="field-hint" style="margin-top:8px;font-weight:600;"></p>
-            </div>
-          </article>
-        </section>
+          
+            </section>
 
         <!-- ==================== 5. MOCK TESTS ==================== -->
         <section class="view-section" data-section="mocks" id="section-mocks">
@@ -922,6 +930,32 @@
               <div class="kpi-value" id="mockStatAvgPerc">0.0%</div>
             </article>
           </div>
+
+          <article class="glass-card card-pad accent-purple" style="margin-bottom:18px;">
+            <div class="card-head" style="flex-wrap:wrap;">
+              <div>
+                <h2 class="card-title">Full-Screen CBT Mock Engine</h2>
+                <p class="card-subtitle">Section-timed exam shell • auto-save on every pick • negative marking • auto-submit</p>
+              </div>
+              <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+                <select id="mockEngSource" class="select" style="width:auto;min-height:34px;font-size:0.8rem;" aria-label="Mock source">
+                  <option value="all">PYQ + SRS Pool</option>
+                  <option value="pyq">PYQ Bank Only</option>
+                  <option value="wrong">Wrong Notebook</option>
+                  <option value="srs">SRS Flashcards</option>
+                </select>
+                <select id="mockEngScheme" class="select" style="width:auto;min-height:34px;font-size:0.8rem;" aria-label="Marking scheme">
+                  <option value="ssc">SSC (+2 / −0.5)</option>
+                  <option value="bank">Bank (+1 / −0.25)</option>
+                  <option value="rail">Railways (+1 / −0.33)</option>
+                  <option value="none">Practice (+1 / 0)</option>
+                </select>
+                <input type="number" id="mockEngMins" class="input" min="1" max="60" value="10" style="width:82px;min-height:34px;" aria-label="Minutes per section" title="Minutes per section" />
+                <button type="button" class="btn btn-primary btn-sm" id="launchFullMockBtn">Launch Full-Screen Mock</button>
+                <button type="button" class="btn btn-secondary btn-sm" id="resumeFullMockBtn">Resume Saved</button>
+              </div>
+            </div>
+          </article>
 
           <article class="glass-card card-pad accent-blue" style="margin-bottom:18px;">
             <div class="card-head">
@@ -1155,8 +1189,11 @@
                 <option>Defence</option>
                 <option>Reports &amp; Indexes</option>
               </select>
-              <input type="date" id="caDateFilter" class="input" style="width:auto;min-width:145px;"
+              <input type="date" id="caDateFilter" class="input" style="width:auto;min-width:0;max-width:100%;"
                 aria-label="Filter by date" />
+              <select id="caMonthFilter" class="select" style="width:auto;min-width:0;max-width:100%;" aria-label="Monthly compilation filter">
+                <option value="all">All Months</option>
+              </select>
               <button type="button" class="chip" id="caUnreadFilter">Unread Only</button>
               <button type="button" class="chip" id="caBookmarkFilter">★ Bookmarked</button>
             </div>
@@ -1194,6 +1231,11 @@
                 <option>Hard</option>
               </select>
               <button type="button" class="btn btn-primary btn-sm" id="fcNewBtn">+ New Card</button>
+              <button type="button" class="btn btn-secondary btn-sm" id="fcExportBtn">Export JSON</button>
+              <label class="btn btn-ghost btn-sm" style="cursor:pointer;">
+                Import JSON
+                <input type="file" id="fcImportInput" accept="application/json" class="hidden" />
+              </label>
             </div>
           </div>
 
@@ -1320,7 +1362,8 @@
               </div>
               <div class="stack-md" id="srsQueueList"></div>
             </article>
-            <article class="glass-card card-pad accent-emerald">
+  
+          <article class="glass-card card-pad accent-emerald">
               <div class="card-head">
                 <h2 class="card-title">Mastered Archive</h2>
               </div>
@@ -1362,11 +1405,11 @@
         </section>
 
         <!-- ==================== 9. WEAK AREAS ==================== -->
-        <section class="view-section" data-section="weak-areas" id="section-weak-areas">
+        <section class="view-section" data-section="intelligence" id="section-intelligence">
           <div class="section-header">
             <div>
               <div class="section-eyebrow">Diagnostics</div>
-              <h1 class="section-title">Weak Areas</h1>
+              <h1 class="section-title">Exam Intelligence</h1>
               <p class="section-subtitle">Topic-wise heatmap combining mock weak sections &amp; active SRS mistakes</p>
             </div>
           </div>
@@ -1444,211 +1487,358 @@
             </form>
             <div class="stack-md" id="errLogList"></div>
           </article>
-        </section>
-
-        <!-- ==================== 10. ANALYTICS ==================== -->
-        <section class="view-section" data-section="analytics" id="section-analytics">
-          <div class="section-header">
+                  <div style="margin-top:26px;padding-top:22px;border-top:1px solid var(--border-glass);">
+<div class="section-header">
             <div>
-              <div class="section-eyebrow">Insights</div>
-              <h1 class="section-title">Analytics</h1>
-              <p class="section-subtitle">Study hours, goal completion trends &amp; 28-day consistency tracking</p>
+              <div class="section-eyebrow">Multi-Exam HQ</div>
+              <h1 class="section-title" id="ccExamTitle">SSC CGL Command Centre</h1>
+              <p class="section-subtitle">Independent countdown, checklist, readiness &amp; mock history per exam</p>
+            </div>
+            <div class="chip-row">
+              <button type="button" class="chip is-active" data-cc-exam="SSC CGL">SSC CGL</button>
+              <button type="button" class="chip" data-cc-exam="Banking">Banking</button>
+              <button type="button" class="chip" data-cc-exam="Railways">Railways</button>
+              <button type="button" class="chip" data-cc-exam="UPSC">UPSC</button>
+              <button type="button" class="chip" data-cc-exam="State PSC">State PSC</button>
+              <button type="button" class="chip" data-cc-exam="Defence">Defence</button>
+              <button type="button" class="chip" data-cc-exam="Teaching">Teaching</button>
+              <button type="button" class="chip" data-cc-exam="Custom">Custom</button>
             </div>
           </div>
 
           <div class="grid-4" style="margin-bottom:18px;">
-            <article class="glass-card kpi-card accent-purple"><span class="kpi-label">Avg Completion</span>
-              <div class="kpi-value" id="anaAvgCompletion">0%</div>
+            <article class="glass-card kpi-card accent-purple"><span class="kpi-label">Countdown</span>
+              <div class="kpi-value" id="ccCountdownVal">—</div>
             </article>
-            <article class="glass-card kpi-card accent-cyan"><span class="kpi-label">Weekly Hours</span>
-              <div class="kpi-value" id="anaWeeklyHours">0.0h</div>
+            <article class="glass-card kpi-card accent-cyan"><span class="kpi-label">Readiness Score</span>
+              <div class="kpi-value" id="ccReadinessVal">—</div>
             </article>
-            <article class="glass-card kpi-card accent-emerald"><span class="kpi-label">Tasks Done (7d)</span>
-              <div class="kpi-value" id="anaTasksDone">0</div>
+            <article class="glass-card kpi-card accent-emerald"><span class="kpi-label">Checklist Done</span>
+              <div class="kpi-value" id="ccChecklistPct">0%</div>
             </article>
-            <article class="glass-card kpi-card accent-amber"><span class="kpi-label">Active Streak</span>
-              <div class="kpi-value" id="anaStreak">0d</div>
-            </article>
-          </div>
-
-          <div class="grid-2" style="margin-bottom:18px;">
-            <article class="glass-card card-pad accent-purple">
-              <div class="card-head">
-                <h2 class="card-title">Weekly Goal Completion</h2>
-              </div>
-              <div class="analytics-bars" id="analyticsWeeklyBars"></div>
-            </article>
-            <article class="glass-card card-pad accent-cyan">
-              <div class="card-head">
-                <h2 class="card-title">14-Day Study Minutes Trend</h2>
-              </div>
-              <div class="svg-chart-wrap" id="analyticsHoursTrend"></div>
+            <article class="glass-card kpi-card accent-amber"><span class="kpi-label">Mocks Logged</span>
+              <div class="kpi-value" id="ccMocksCount">0</div>
             </article>
           </div>
 
-          <div class="grid-2" style="margin-bottom:18px;">
-            <article class="glass-card card-pad accent-emerald">
-              <div class="card-head">
-                <h2 class="card-title">Monthly Study Trends (4 Weeks)</h2>
-              </div>
-              <div class="svg-chart-wrap" id="analyticsMonthlyChart"></div>
-            </article>
-            <article class="glass-card card-pad accent-violet">
-              <div class="card-head">
-                <h2 class="card-title">Mock Test Score History</h2>
-              </div>
-              <div class="svg-chart-wrap" id="analyticsMockChart"></div>
-            </article>
-          </div>
-
-          <div class="grid-2" style="margin-bottom:18px;">
-            <article class="glass-card card-pad accent-rose">
-              <div class="card-head">
-                <h2 class="card-title">Subject-Wise Performance</h2>
-              </div>
-              <div class="subject-perf-list" id="analyticsSubjectPerf"></div>
-            </article>
-            <article class="glass-card card-pad accent-amber">
+          <div class="grid-2">
+  
+          <article class="glass-card card-pad accent-emerald">
               <div class="card-head">
                 <div>
-                  <h2 class="card-title">Revision Mastery Progress</h2>
-                  <p class="card-subtitle">Cards completing the 1–3–7–21 day cycle</p>
+                  <h2 class="card-title">Preparation Checklist</h2>
+                  <p class="card-subtitle">Saved independently for each exam</p>
                 </div>
-                <span class="badge badge-emerald" id="anaRevProgress">0%</span>
               </div>
-              <div class="progress-track" style="margin-bottom:18px;">
-                <div class="progress-fill emerald" id="anaRevProgressBar" style="width:0%"></div>
+              <div class="progress-track" style="margin-bottom:14px;">
+                <div class="progress-fill emerald" id="ccChecklistBar" style="width:0%"></div>
               </div>
-              <h3 class="card-title" style="margin-bottom:10px;">28-Day Consistency Heatmap</h3>
-              <div class="consistency-grid" id="consistencyGrid"></div>
+              <div class="stack-md" id="ccChecklistList"></div>
+            </article>
+
+            <article class="glass-card card-pad accent-purple">
+              <div class="card-head">
+                <h2 class="card-title">Exam Mock History</h2>
+              </div>
+              <div class="sync-log" id="ccMockHistory"></div>
             </article>
           </div>
 
-          <!-- Stage 4: Readiness Trend + Consistency Intelligence + Achievements -->
-          <div class="grid-2" style="margin-bottom:18px;">
-            <article class="glass-card card-pad accent-violet">
+          <!-- Target Score & Cutoff Planner + Exam-Day Document Checklist -->
+          <div class="grid-2" style="margin-top:18px;">
+            <article class="glass-card card-pad accent-amber">
               <div class="card-head">
-                <h2 class="card-title">Readiness Score Progression</h2>
+                <h2 class="card-title">Target Score &amp; Cutoff Planner</h2>
               </div>
-              <div class="svg-chart-wrap" id="analyticsReadinessChart"></div>
+              <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px;">
+                <input type="number" step="0.5" id="ccTargetScoreInput" class="input" style="max-width:170px;"
+                  placeholder="Target marks" aria-label="Target cutoff score" />
+                <button type="button" class="btn btn-primary btn-sm" id="ccSaveTargetBtn">Save Target</button>
+              </div>
+              <div id="ccTargetGapText" class="field-hint">Set your target cutoff score to track the gap.</div>
+              <div id="ccPhaseSummary" style="margin-top:12px;"></div>
             </article>
+
             <article class="glass-card card-pad accent-cyan">
               <div class="card-head">
-                <h2 class="card-title">Consistency Intelligence (30 Days)</h2>
+                <h2 class="card-title">Exam-Day Document Checklist</h2>
               </div>
-              <div class="grid-2">
-                <div class="glass-sub" style="padding:12px;">
-                  <div class="field-label">Longest Streak</div><strong style="font-size:1.3rem;"
-                    id="consLongestStreak">0d</strong>
-                </div>
-                <div class="glass-sub" style="padding:12px;">
-                  <div class="field-label">Weekly Frequency</div><strong style="font-size:1.3rem;" id="consWeeklyFreq">0
-                    / 7 days</strong>
-                </div>
-                <div class="glass-sub" style="padding:12px;">
-                  <div class="field-label">Missed Days (30d)</div><strong style="font-size:1.3rem;"
-                    id="consMissedDays">30d</strong>
-                </div>
-                <div class="glass-sub" style="padding:12px;">
-                  <div class="field-label">Monthly Hours</div><strong style="font-size:1.3rem;"
-                    id="consMonthlyHours">0.0h</strong>
-                </div>
-              </div>
-              <div class="glass-sub"
-                style="padding:12px;margin-top:10px;display:flex;justify-content:space-between;align-items:center;">
-                <span class="field-label">Avg Goal Completion</span>
-                <strong id="consAvgGoal">No data</strong>
-              </div>
+              <div class="stack-md" id="ccExamDayList"></div>
             </article>
           </div>
 
-          <article class="glass-card card-pad accent-emerald">
-            <div class="card-head">
+          <article class="glass-card card-pad accent-blue" style="margin-top:18px;">
+            <div class="card-head" style="flex-wrap:wrap;">
               <div>
-                <h2 class="card-title">Achievements &amp; Milestones</h2>
-                <p class="card-subtitle">Subtle rewards unlocked purely from real progress</p>
+                <h2 class="card-title">Deadlines, Eligibility &amp; Official Cutoffs</h2>
+                <p class="card-subtitle" id="ccRecordUpdatedMeta">Enter verified official notification details only — never fabricated dates or cutoffs.</p>
               </div>
             </div>
-            <div class="badges-grid" id="achievementsGrid"></div>
-            <div style="margin-top:16px;display:flex;justify-content:flex-end;">
-              <button type="button" class="btn btn-secondary btn-sm" id="printWeeklyBtn">🖨 Print Weekly Review
-                Sheet</button>
+            <form id="ccExamRecordForm" class="stack-md">
+              <div class="form-grid-3">
+                <div class="field"><label class="field-label">Application Deadline</label><input type="date" id="ccAppDeadline" class="input" /></div>
+                <div class="field"><label class="field-label">Admit Card Date</label><input type="date" id="ccAdmitDate" class="input" /></div>
+                <div class="field"><label class="field-label">Official Source URL</label><input type="url" id="ccSourceUrl" class="input" placeholder="https://ssc.gov.in/..." /></div>
+              </div>
+              <div class="form-grid-2">
+                <div class="field"><label class="field-label">Eligibility Notes</label><input type="text" id="ccEligibility" class="input" placeholder="Age, degree, category relaxation..." /></div>
+                <div class="field"><label class="field-label">Previous-Year Cutoff Notes</label><input type="text" id="ccCutoffNote" class="input" placeholder="e.g., 2024 Tier-1 UR cutoff (with source)" /></div>
+              </div>
+              <button type="submit" class="btn btn-primary btn-sm" style="align-self:flex-start;">Save Exam Details</button>
+            </form>
+          </article>
+        
+          </div>
+        </section>
+
+        <!-- ==================== PROMOTED: STUDY PLANNER ==================== -->
+        <section class="view-section" data-section="planner" id="section-planner">
+          <div class="section-header">
+            <div>
+              <div class="section-eyebrow">Smart Scheduling</div>
+              <h1 class="section-title">Study Planner</h1>
+              <p class="section-subtitle">Auto-balanced non-overlapping blocks prioritising overdue revision &amp; weak subjects</p>
+            </div>
+          </div>
+<!-- Stage 4: Personalised Daily Study Planner -->
+          <article class="glass-card card-pad accent-violet" style="margin-top:18px;">
+            <div class="card-head">
+              <div>
+                <h2 class="card-title">Personalised Daily Study Planner</h2>
+                <p class="card-subtitle" id="plannerSummaryMeta">Prioritises overdue revision, weak subjects &amp;
+                  breaks — never overwrites without confirmation</p>
+              </div>
+              <button type="button" class="btn btn-emerald btn-sm" id="plannerApplyBtn" disabled>Apply to Today's
+                Timetable</button>
+            </div>
+            <form id="plannerForm" class="form-grid-3" style="margin-bottom:16px;">
+              <div class="field"><label class="field-label">Available Hours</label><input type="number" step="0.5"
+                  min="0.5" max="14" value="3" id="planHoursInput" class="input" required /></div>
+              <div class="field"><label class="field-label">Start Hour (0–23)</label><input type="number" min="0"
+                  max="23" value="9" id="planStartHourInput" class="input" required /></div>
+              <div class="field"><label class="field-label">Priority Subject</label>
+                <select id="planPrioritySelect" class="select">
+                  <option>Quant</option>
+                  <option>Reasoning</option>
+                  <option>English</option>
+                  <option>General Awareness</option>
+                  <option>Current Affairs</option>
+                </select>
+              </div>
+              <div class="field"><label class="field-label">Target Exam</label>
+                <select id="planExamSelect" class="select">
+                  <option>SSC CGL</option>
+                  <option>Banking</option>
+                  <option>Railways</option>
+                </select>
+              </div>
+              <div class="field" style="justify-content:flex-end;">
+                <button type="submit" class="btn btn-primary">Generate Daily Plan</button>
+              </div>
+            </form>
+            <div class="stack-md" id="plannerOutputList"></div>
+          </article>
+
+          <!-- v26: Interactive Monthly Study Calendar -->
+          <article class="glass-card card-pad accent-cyan" style="margin-top:18px;">
+            <div class="card-head" style="flex-wrap:wrap;">
+              <div>
+                <h2 class="card-title">Monthly Study Calendar</h2>
+                <p class="card-subtitle">Real focus minutes, completed tasks &amp; logged mocks (●) per day</p>
+              </div>
+              <div style="display:flex;align-items:center;gap:8px;">
+                <button type="button" class="btn btn-ghost btn-sm" id="plannerCalPrevBtn" aria-label="Previous month">◀</button>
+                <strong id="plannerCalMonthLabel" style="min-width:130px;text-align:center;"></strong>
+                <button type="button" class="btn btn-ghost btn-sm" id="plannerCalNextBtn" aria-label="Next month">▶</button>
+              </div>
+            </div>
+            <div id="plannerMonthlyCal" style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;"></div>
+          </article>
+        </section>
+
+        <!-- ==================== PROMOTED: SPEED MATH ==================== -->
+        <section class="view-section" data-section="speed-math" id="section-speed-math">
+          <div class="section-header">
+            <div>
+              <div class="section-eyebrow">Quant Reflexes</div>
+              <h1 class="section-title">Speed Math</h1>
+              <p class="section-subtitle">High-ROI daily mental calculation drills for SSC CGL, Banking &amp; Railways</p>
+            </div>
+          </div>
+<!-- Speed Math & Mental Calculation Trainer -->
+          <article class="glass-card card-pad accent-emerald" style="margin-top:18px;">
+            <div class="card-head">
+              <div>
+                <h2 class="card-title">Speed Math &amp; Mental Calc Trainer</h2>
+                <p class="card-subtitle">Tables up to 30, squares/cubes, % ↔ fractions &amp; rapid arithmetic</p>
+              </div>
+              <span class="badge badge-emerald" id="smBestBadge">Best: 0 • 0% acc</span>
+            </div>
+            <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px;">
+              <select id="smModeSelect" class="select" style="width:auto;" aria-label="Speed challenge mode">
+                <option value="mixed">Mixed Math</option>
+                <option value="table">Tables (12–29)</option>
+                <option value="square">Squares &amp; Cubes</option>
+                <option value="frac">% ↔ Fractions</option>
+                <option value="arith">Add / Subtract</option>
+                <option value="reasoning">Reasoning Series &amp; Codes</option>
+                <option value="vocab">Vocabulary (Your Vault)</option>
+              </select>
+              <select id="smDurationSelect" class="select" style="width:auto;" aria-label="Speed math duration">
+                <option value="60">60 seconds</option>
+                <option value="120">2 minutes</option>
+                <option value="180">3 minutes</option>
+              </select>
+              <button type="button" class="btn btn-primary btn-sm" id="smStartBtn">Start Drill</button>
+            </div>
+            <div id="smPlayArea" class="hidden glass-sub" style="padding:18px;text-align:center;">
+              <div style="display:flex;justify-content:center;gap:12px;margin-bottom:10px;">
+                <span class="badge badge-cyan" id="smTimerLive">60s</span>
+                <span class="badge badge-purple" id="smScoreLive">0 / 0</span>
+              </div>
+              <div id="smQuestionText" style="font-size:1.85rem;font-weight:750;margin-bottom:12px;"></div>
+              <form id="smAnswerForm" style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">
+                <input type="number" step="0.01" id="smAnswerInput" class="input"
+                  style="max-width:170px;text-align:center;font-size:1.1rem;" placeholder="Answer"
+                  aria-label="Speed math answer" />
+                <button type="submit" class="btn btn-emerald">Submit</button>
+                <button type="button" class="btn btn-ghost" id="smStopBtn">Stop</button>
+              </form>
+              <p id="smFeedback" class="field-hint" style="margin-top:8px;font-weight:600;"></p>
             </div>
           </article>
         </section>
 
-        <!-- ==================== 11. RESOURCES ==================== -->
-        <section class="view-section" data-section="resources" id="section-resources">
+        <!-- ==================== NEW: PRACTICE ARENA ==================== -->
+        <section class="view-section" data-section="practice" id="section-practice">
           <div class="section-header">
             <div>
-              <div class="section-eyebrow">Library</div>
-              <h1 class="section-title">Resources</h1>
-              <p class="section-subtitle">Official exam portals, free monthly magazines (EN/HI) &amp; bookmarks</p>
+              <div class="section-eyebrow">Exam Simulation</div>
+              <h1 class="section-title">Practice Arena</h1>
+              <p class="section-subtitle">Launch CBT timed quizzes, CA quizzes, speed drills &amp; review quiz history</p>
             </div>
           </div>
+          <div class="grid-4" style="margin-bottom:20px;">
+            <article class="arena-card accent-purple">
+              <span class="badge badge-purple" style="align-self:flex-start;">Negative Marking</span>
+              <h2 class="card-title">CBT Timed Quiz</h2>
+              <p class="card-subtitle">Real exam palette &amp; scoring from your saved SRS + CA pool</p>
+              <button type="button" class="btn btn-primary btn-sm" id="arenaLaunchCbtBtn" style="margin-top:auto;">Launch CBT</button>
+            </article>
+            <article class="arena-card accent-cyan">
+              <span class="badge badge-cyan" style="align-self:flex-start;">Current Affairs</span>
+              <h2 class="card-title">Daily CA Quiz</h2>
+              <p class="card-subtitle">Rapid recall on verifiable news you saved &amp; bookmarked</p>
+              <button type="button" class="btn btn-secondary btn-sm" id="arenaLaunchCaQuizBtn" style="margin-top:auto;">Start CA Quiz</button>
+            </article>
+            <article class="arena-card accent-emerald">
+              <span class="badge badge-emerald" style="align-self:flex-start;">Mental Calc</span>
+              <h2 class="card-title">Speed Math Drill</h2>
+              <p class="card-subtitle">Tables, squares, cubes &amp; % ? fraction lightning rounds</p>
+              <button type="button" class="btn btn-emerald btn-sm" id="arenaLaunchSpeedBtn" style="margin-top:auto;">Start Drill</button>
+            </article>
+            <article class="arena-card accent-amber">
+              <span class="badge badge-amber" style="align-self:flex-start;">Active Recall</span>
+              <h2 class="card-title">3D Flashcards</h2>
+              <p class="card-subtitle">Flip cards with voice read-aloud &amp; 1–3–7–21 SRS grading</p>
+              <button type="button" class="btn btn-ghost btn-sm" id="arenaLaunchFcBtn" style="margin-top:auto;">Open Deck</button>
+            </article>
+          </div>
+          <article class="glass-card card-pad accent-violet" style="margin-bottom:18px;">
+            <div class="card-head"><h2 class="card-title">Recent Practice History</h2></div>
+            <div class="sync-log" id="arenaHistoryList"></div>
+          </article>
 
+          <!-- v25: PYQ Question Bank -->
           <article class="glass-card card-pad accent-cyan" style="margin-bottom:18px;">
-            <div class="card-head">
-              <h2 class="card-title">Official Preparation Links</h2>
-            </div>
-            <form id="addResourceLinkForm" style="display:flex;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
-              <input type="text" id="resLinkLabel" class="input" style="flex:1;min-width:160px;"
-                placeholder="Portal / link name" required />
-              <input type="url" id="resLinkUrl" class="input" style="flex:1.5;min-width:200px;"
-                placeholder="https://..." required />
-              <button type="submit" class="btn btn-primary btn-sm">+ Add Link</button>
-            </form>
-            <div class="resource-grid" id="resourcesQuickLinksGrid"></div>
-          </article>
-
-          <article class="glass-card card-pad accent-purple">
-            <div class="card-head">
+            <div class="card-head" style="flex-wrap:wrap;">
               <div>
-                <h2 class="card-title">Free Monthly Current Affairs Magazines</h2>
-                <p class="card-subtitle">Filter by exam category or add your own free PDF links</p>
+                <h2 class="card-title">PYQ Question Bank</h2>
+                <p class="card-subtitle">Import your verified previous-year questions (CSV/JSON) or add manually — zero fabricated questions</p>
               </div>
-              <div class="chip-row">
-                <button type="button" class="btn btn-ghost btn-sm" id="pullMagsBtn">Pull Sheet</button>
-                <button type="button" class="chip is-active" data-res-exam="all">All</button>
-                <button type="button" class="chip" data-res-exam="SSC Exams">SSC</button>
-                <button type="button" class="chip" data-res-exam="Banking">Banking</button>
-                <button type="button" class="chip" data-res-exam="UPSC / IAS">UPSC</button>
-                <button type="button" class="chip" data-res-exam="State PSC">State PSC</button>
+              <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+                <span class="badge badge-cyan" id="pyqStatsBadge">0 shown • 0 total • 0 bookmarked</span>
+                <button type="button" class="btn btn-ghost btn-sm" id="pyqTemplateBtn">CSV Template</button>
+                <button type="button" class="btn btn-secondary btn-sm" id="pyqExportBtn">Export JSON</button>
+                <label class="btn btn-secondary btn-sm" style="cursor:pointer;">
+                  Import CSV/JSON
+                  <input type="file" id="pyqImportInput" accept=".csv,.json,text/csv,application/json" class="hidden" />
+                </label>
+                <button type="button" class="btn btn-primary btn-sm" id="pyqStartCustomTestBtn">Run Filtered Test</button>
               </div>
             </div>
-
-            <form id="addMagazineForm" class="form-grid-3" style="margin-bottom:16px;">
-              <input type="text" id="magTitle" class="input" placeholder="Magazine title" required />
-              <input type="text" id="magPublisher" class="input" placeholder="Publisher" required />
-              <input type="text" id="magMonth" class="input" placeholder="e.g., December 2026" required />
-              <select id="magExam" class="select">
-                <option>SSC Exams</option>
-                <option>Banking</option>
-                <option>UPSC / IAS</option>
-                <option>Railway</option>
-                <option>State PSC</option>
-              </select>
-              <select id="magLang" class="select">
-                <option>English</option>
-                <option>Hindi</option>
-                <option>Both</option>
-              </select>
-              <input type="url" id="magUrl" class="input" placeholder="PDF / Read URL (https://...)" required />
-              <button type="submit" class="btn btn-secondary">Save Magazine</button>
+            <div class="pyq-filter-grid">
+              <select id="pyqFilterExam" class="select" aria-label="Filter PYQ exam"><option value="all">All Exams</option><option>SSC CGL</option><option>Banking</option><option>Railways</option><option>UPSC</option><option>State PSC</option><option>Defence</option><option>Teaching</option><option>Custom</option></select>
+              <select id="pyqFilterYear" class="select" aria-label="Filter PYQ year"><option value="all">All Years</option></select>
+              <select id="pyqFilterSubject" class="select" aria-label="Filter PYQ subject"><option value="all">All Subjects</option><option>Quantitative Aptitude</option><option>Reasoning</option><option>English</option><option>General Awareness</option><option>Current Affairs</option></select>
+              <select id="pyqFilterDiff" class="select" aria-label="Filter PYQ difficulty"><option value="all">All Difficulty</option><option>Easy</option><option>Medium</option><option>Hard</option></select>
+              <input type="search" id="pyqFilterTopic" class="input" placeholder="Search topic or text..." aria-label="Search PYQ topic" />
+              <button type="button" class="chip" id="pyqFilterBmBtn">★ Bookmarked</button>
+            </div>
+            <form id="pyqAddForm" class="glass-sub stack-md" style="padding:14px;margin-bottom:14px;">
+              <div class="form-grid-3">
+                <select id="pyqExamInput" class="select" aria-label="PYQ exam"><option>SSC CGL</option><option>Banking</option><option>Railways</option><option>UPSC</option><option>State PSC</option><option>Defence</option><option>Teaching</option><option>Custom</option></select>
+                <input type="text" id="pyqYearInput" class="input" placeholder="Year (e.g. 2024)" />
+                <select id="pyqSubjectInput" class="select" aria-label="PYQ subject"><option>Quantitative Aptitude</option><option>Reasoning</option><option>English</option><option>General Awareness</option><option>Current Affairs</option></select>
+              </div>
+              <div class="form-grid-2">
+                <input type="text" id="pyqTopicInput" class="input" placeholder="Topic (e.g. Percentage)" />
+                <select id="pyqDiffInput" class="select" aria-label="PYQ difficulty"><option>Easy</option><option selected>Medium</option><option>Hard</option></select>
+              </div>
+              <textarea id="pyqQuestionInput" class="textarea" rows="2" placeholder="Paste verified PYQ question..." required></textarea>
+              <div class="form-grid-2">
+                <input type="text" id="pyqOptA" class="input" placeholder="Option A (optional)" />
+                <input type="text" id="pyqOptB" class="input" placeholder="Option B (optional)" />
+                <input type="text" id="pyqOptC" class="input" placeholder="Option C (optional)" />
+                <input type="text" id="pyqOptD" class="input" placeholder="Option D (optional)" />
+              </div>
+              <div class="form-grid-3">
+                <select id="pyqCorrectIdx" class="select" aria-label="Correct option"><option value="0">Correct: A</option><option value="1">Correct: B</option><option value="2">Correct: C</option><option value="3">Correct: D</option></select>
+                <input type="text" id="pyqExplainInput" class="input" placeholder="Detailed solution / formula" />
+                <input type="text" id="pyqNoteInput" class="input" placeholder="Personal note (optional)" />
+              </div>
+              <button type="submit" class="btn btn-primary btn-sm" style="align-self:flex-start;">+ Save PYQ</button>
             </form>
-
-            <div class="resource-grid" id="resourcesMagazinesGrid"></div>
+            <div class="stack-md" id="pyqListWrap"></div>
           </article>
 
-          <!-- Formula & Static GK Cheat-Sheet Vault -->
+          <!-- v25: Wrong Answer Notebook -->
+          <article class="glass-card card-pad accent-rose">
+            <div class="card-head" style="flex-wrap:wrap;">
+              <div>
+                <h2 class="card-title">Wrong Answer Notebook</h2>
+                <p class="card-subtitle">Auto-captures incorrect answers from CBT &amp; Full-Screen Mocks • tracks repeated mistakes</p>
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+                <span class="badge badge-rose" id="wnCountBadge">0 saved • 0 repeated</span>
+                <button type="button" class="btn btn-primary btn-sm" id="wnRevisionTestBtn">Launch Revision Test</button>
+              </div>
+            </div>
+            <div class="stack-md" id="wrongNotebookList"></div>
+          </article>
+        </section>
+
+        <!-- ==================== PROMOTED: KNOWLEDGE VAULT ==================== -->
+        <section class="view-section" data-section="vault" id="section-vault">
+          <div class="section-header">
+            <div>
+              <div class="section-eyebrow">Reference Library</div>
+              <h1 class="section-title">Personal Knowledge Vault</h1>
+              <p class="card-subtitle">Formulas, Static GK, English Vocabulary &amp; Mnemonics — searchable &amp; pinned</p>
+            </div>
+          </div>
+<!-- Formula & Static GK Cheat-Sheet Vault -->
           <article class="glass-card card-pad accent-violet" style="margin-top:18px;">
             <div class="card-head" style="flex-wrap:wrap;">
               <div>
                 <h2 class="card-title">Formula &amp; Static GK Cheat-Sheet Vault</h2>
                 <p class="card-subtitle">Pin your high-yield formulas, articles &amp; banking terms</p>
               </div>
-              <input type="search" id="vaultSearchInput" class="input" style="max-width:260px;"
-                placeholder="Search formulas or GK..." />
+              <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+                <input type="search" id="vaultSearchInput" class="input" style="max-width:260px;"
+                  placeholder="Search formulas or GK..." />
+                <button type="button" class="btn btn-secondary btn-sm" id="vaultExportBtn">Export Vault JSON</button>
+              </div>
             </div>
             <form id="vaultAddForm" class="form-grid-3" style="margin-bottom:14px;">
               <select id="vaultCatSelect" class="select" aria-label="Cheat-sheet category">
@@ -1723,83 +1913,249 @@
           </article>
         </section>
 
-        <!-- ==================== 12. SETTINGS ==================== -->
-        <!-- ==================== EXAM COMMAND CENTRE (STAGE 4) ==================== -->
-        <section class="view-section" data-section="command-center" id="section-command-center">
+        <!-- ==================== NEW: AI STUDY MENTOR ==================== -->
+        <section class="view-section" data-section="mentor" id="section-mentor">
           <div class="section-header">
             <div>
-              <div class="section-eyebrow">Multi-Exam HQ</div>
-              <h1 class="section-title" id="ccExamTitle">SSC CGL Command Centre</h1>
-              <p class="section-subtitle">Independent countdown, checklist, readiness &amp; mock history per exam</p>
+              <div class="section-eyebrow">Local Rule-Based Coach</div>
+              <h1 class="section-title">AI Study Mentor</h1>
+              <p class="section-subtitle">Explainable guidance computed strictly from your LocalStorage records — zero external API calls</p>
             </div>
-            <div class="chip-row">
-              <button type="button" class="chip is-active" data-cc-exam="SSC CGL">SSC CGL</button>
-              <button type="button" class="chip" data-cc-exam="Banking">Banking</button>
-              <button type="button" class="chip" data-cc-exam="Railways">Railways</button>
+            <span class="badge badge-cyan" id="mentorModeBadge">Local Rule-Based Mode (No API Key)</span>
+          </div>
+          <article class="glass-card card-pad aurora-glow-frame">
+            <div class="mentor-stream" id="mentorChatStream"></div>
+            <div class="mentor-prompt-row" id="mentorPromptChips"></div>
+            <form id="mentorAskForm" style="display:flex;gap:10px;flex-wrap:wrap;">
+              <input type="text" id="mentorQuestionInput" class="input" style="flex:1 1 200px;min-width:0;" placeholder="Ask about today's plan, mock scores, 7-day sprint, or readiness..." aria-label="Ask Study Mentor" />
+              <button type="submit" class="btn btn-primary">Ask Mentor</button>
+            </form>
+          </article>
+
+          <!-- v26: Note Summarizer & Flashcard Draft Extractor (Local + Optional AI) -->
+          <article class="glass-card card-pad accent-cyan" style="margin-top:18px;">
+            <div class="card-head" style="flex-wrap:wrap;">
+              <div>
+                <h2 class="card-title">Notes Summarizer &amp; Flashcard Draft Tool</h2>
+                <p class="card-subtitle">Uses optional HTTPS AI proxy when connected; otherwise runs instant local extraction (zero fake AI)</p>
+              </div>
+            </div>
+            <textarea id="mentorNotesInput" class="textarea" rows="4" placeholder="Paste study notes (or 'Term: Definition' lines to extract SRS flashcard drafts)..." style="margin-bottom:10px;"></textarea>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
+              <button type="button" class="btn btn-secondary btn-sm" id="mentorSummarizeBtn">Summarize Notes</button>
+              <button type="button" class="btn btn-primary btn-sm" id="mentorDraftCardsBtn">Draft Flashcards</button>
+            </div>
+            <div id="mentorToolsOutput"></div>
+          </article>
+        </section>
+
+        <!-- ==================== 10. ANALYTICS ==================== -->
+        <section class="view-section" data-section="analytics" id="section-analytics">
+          <div class="section-header">
+            <div>
+              <div class="section-eyebrow">Insights</div>
+              <h1 class="section-title">Analytics</h1>
+              <p class="section-subtitle">Study hours, goal completion trends &amp; 28-day consistency tracking</p>
             </div>
           </div>
 
           <div class="grid-4" style="margin-bottom:18px;">
-            <article class="glass-card kpi-card accent-purple"><span class="kpi-label">Countdown</span>
-              <div class="kpi-value" id="ccCountdownVal">—</div>
+            <article class="glass-card kpi-card accent-purple"><span class="kpi-label">Avg Completion</span>
+              <div class="kpi-value" id="anaAvgCompletion">0%</div>
             </article>
-            <article class="glass-card kpi-card accent-cyan"><span class="kpi-label">Readiness Score</span>
-              <div class="kpi-value" id="ccReadinessVal">—</div>
+            <article class="glass-card kpi-card accent-cyan"><span class="kpi-label">Weekly Hours</span>
+              <div class="kpi-value" id="anaWeeklyHours">0.0h</div>
             </article>
-            <article class="glass-card kpi-card accent-emerald"><span class="kpi-label">Checklist Done</span>
-              <div class="kpi-value" id="ccChecklistPct">0%</div>
+            <article class="glass-card kpi-card accent-emerald"><span class="kpi-label">Tasks Done (7d)</span>
+              <div class="kpi-value" id="anaTasksDone">0</div>
             </article>
-            <article class="glass-card kpi-card accent-amber"><span class="kpi-label">Mocks Logged</span>
-              <div class="kpi-value" id="ccMocksCount">0</div>
+            <article class="glass-card kpi-card accent-amber"><span class="kpi-label">Active Streak</span>
+              <div class="kpi-value" id="anaStreak">0d</div>
             </article>
           </div>
 
-          <div class="grid-2">
-            <article class="glass-card card-pad accent-emerald">
-              <div class="card-head">
-                <div>
-                  <h2 class="card-title">Preparation Checklist</h2>
-                  <p class="card-subtitle">Saved independently for each exam</p>
-                </div>
-              </div>
-              <div class="progress-track" style="margin-bottom:14px;">
-                <div class="progress-fill emerald" id="ccChecklistBar" style="width:0%"></div>
-              </div>
-              <div class="stack-md" id="ccChecklistList"></div>
-            </article>
-
+          <div class="grid-2" style="margin-bottom:18px;">
             <article class="glass-card card-pad accent-purple">
               <div class="card-head">
-                <h2 class="card-title">Exam Mock History</h2>
+                <h2 class="card-title">Weekly Goal Completion</h2>
               </div>
-              <div class="sync-log" id="ccMockHistory"></div>
+              <div class="analytics-bars" id="analyticsWeeklyBars"></div>
             </article>
-          </div>
-
-          <!-- Target Score & Cutoff Planner + Exam-Day Document Checklist -->
-          <div class="grid-2" style="margin-top:18px;">
-            <article class="glass-card card-pad accent-amber">
-              <div class="card-head">
-                <h2 class="card-title">Target Score &amp; Cutoff Planner</h2>
-              </div>
-              <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px;">
-                <input type="number" step="0.5" id="ccTargetScoreInput" class="input" style="max-width:170px;"
-                  placeholder="Target marks" aria-label="Target cutoff score" />
-                <button type="button" class="btn btn-primary btn-sm" id="ccSaveTargetBtn">Save Target</button>
-              </div>
-              <div id="ccTargetGapText" class="field-hint">Set your target cutoff score to track the gap.</div>
-              <div id="ccPhaseSummary" style="margin-top:12px;"></div>
-            </article>
-
             <article class="glass-card card-pad accent-cyan">
               <div class="card-head">
-                <h2 class="card-title">Exam-Day Document Checklist</h2>
+                <h2 class="card-title">14-Day Study Minutes Trend</h2>
               </div>
-              <div class="stack-md" id="ccExamDayList"></div>
+              <div class="svg-chart-wrap" id="analyticsHoursTrend"></div>
             </article>
           </div>
+
+          <div class="grid-2" style="margin-bottom:18px;">
+  
+          <article class="glass-card card-pad accent-emerald">
+              <div class="card-head">
+                <h2 class="card-title">Monthly Study Trends (4 Weeks)</h2>
+              </div>
+              <div class="svg-chart-wrap" id="analyticsMonthlyChart"></div>
+            </article>
+            <article class="glass-card card-pad accent-violet">
+              <div class="card-head">
+                <h2 class="card-title">Mock Test Score History</h2>
+              </div>
+              <div class="svg-chart-wrap" id="analyticsMockChart"></div>
+            </article>
+          </div>
+
+          <div class="grid-2" style="margin-bottom:18px;">
+            <article class="glass-card card-pad accent-rose">
+              <div class="card-head">
+                <h2 class="card-title">Subject-Wise Performance</h2>
+              </div>
+              <div class="subject-perf-list" id="analyticsSubjectPerf"></div>
+            </article>
+            <article class="glass-card card-pad accent-amber">
+              <div class="card-head">
+                <div>
+                  <h2 class="card-title">Revision Mastery Progress</h2>
+                  <p class="card-subtitle">Cards completing the 1–3–7–21 day cycle</p>
+                </div>
+                <span class="badge badge-emerald" id="anaRevProgress">0%</span>
+              </div>
+              <div class="progress-track" style="margin-bottom:18px;">
+                <div class="progress-fill emerald" id="anaRevProgressBar" style="width:0%"></div>
+              </div>
+              <h3 class="card-title" style="margin-bottom:10px;">28-Day Consistency Heatmap</h3>
+              <div class="consistency-grid" id="consistencyGrid"></div>
+            </article>
+          </div>
+
+          <!-- Stage 4: Readiness Trend + Consistency Intelligence + Achievements -->
+          <div class="grid-2" style="margin-bottom:18px;">
+            <article class="glass-card card-pad accent-violet">
+              <div class="card-head">
+                <h2 class="card-title">Readiness Score Progression</h2>
+              </div>
+              <div class="svg-chart-wrap" id="analyticsReadinessChart"></div>
+            </article>
+            <article class="glass-card card-pad accent-cyan">
+              <div class="card-head">
+                <h2 class="card-title">Consistency Intelligence (30 Days)</h2>
+              </div>
+              <div class="grid-2">
+                <div class="glass-sub" style="padding:12px;">
+                  <div class="field-label">Longest Streak</div><strong style="font-size:1.3rem;"
+                    id="consLongestStreak">0d</strong>
+                </div>
+                <div class="glass-sub" style="padding:12px;">
+                  <div class="field-label">Weekly Frequency</div><strong style="font-size:1.3rem;" id="consWeeklyFreq">0
+                    / 7 days</strong>
+                </div>
+                <div class="glass-sub" style="padding:12px;">
+                  <div class="field-label">Missed Days (30d)</div><strong style="font-size:1.3rem;"
+                    id="consMissedDays">30d</strong>
+                </div>
+                <div class="glass-sub" style="padding:12px;">
+                  <div class="field-label">Monthly Hours</div><strong style="font-size:1.3rem;"
+                    id="consMonthlyHours">0.0h</strong>
+                </div>
+              </div>
+              <div class="glass-sub"
+                style="padding:12px;margin-top:10px;display:flex;justify-content:space-between;align-items:center;">
+                <span class="field-label">Avg Goal Completion</span>
+                <strong id="consAvgGoal">No data</strong>
+              </div>
+            </article>
+          </div>
+
+          <article class="glass-card card-pad accent-cyan" style="margin-bottom:18px;">
+            <div class="card-head">
+              <div>
+                <h2 class="card-title">Mock Engine Speed vs Accuracy</h2>
+                <p class="card-subtitle">Recorded from Full-Screen CBT Mock runs (score, accuracy % &amp; avg solving time s/Q)</p>
+              </div>
+            </div>
+            <div class="sync-log" id="analyticsEngineSpeedList"></div>
+          </article>
+
+          <article class="glass-card card-pad accent-emerald" id="achievementsCard">
+            <div class="card-head">
+              <div>
+                <h2 class="card-title">Achievements &amp; Milestones</h2>
+                <p class="card-subtitle">Subtle rewards unlocked purely from real progress</p>
+              </div>
+            </div>
+            <div class="badges-grid" id="achievementsGrid"></div>
+            <div style="margin-top:16px;display:flex;justify-content:flex-end;">
+              <button type="button" class="btn btn-secondary btn-sm" id="printWeeklyBtn">🖨 Print Weekly Review
+                Sheet</button>
+            </div>
+          </article>
         </section>
 
+        <!-- ==================== 11. RESOURCES ==================== -->
+        <section class="view-section" data-section="resources" id="section-resources">
+          <div class="section-header">
+            <div>
+              <div class="section-eyebrow">Library</div>
+              <h1 class="section-title">Resources</h1>
+              <p class="section-subtitle">Official exam portals, free monthly magazines (EN/HI) &amp; bookmarks</p>
+            </div>
+          </div>
+
+          <article class="glass-card card-pad accent-cyan" style="margin-bottom:18px;">
+            <div class="card-head">
+              <h2 class="card-title">Official Preparation Links</h2>
+            </div>
+            <form id="addResourceLinkForm" style="display:flex;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
+              <input type="text" id="resLinkLabel" class="input" style="flex:1 1 160px;min-width:0;"
+                placeholder="Portal / link name" required />
+              <input type="url" id="resLinkUrl" class="input" style="flex:1.5 1 200px;min-width:0;"
+                placeholder="https://..." required />
+              <button type="submit" class="btn btn-primary btn-sm">+ Add Link</button>
+            </form>
+            <div class="resource-grid" id="resourcesQuickLinksGrid"></div>
+          </article>
+
+          <article class="glass-card card-pad accent-purple">
+            <div class="card-head">
+              <div>
+                <h2 class="card-title">Free Monthly Current Affairs Magazines</h2>
+                <p class="card-subtitle">Filter by exam category or add your own free PDF links</p>
+              </div>
+              <div class="chip-row">
+                <button type="button" class="btn btn-ghost btn-sm" id="pullMagsBtn">Pull Sheet</button>
+                <button type="button" class="chip is-active" data-res-exam="all">All</button>
+                <button type="button" class="chip" data-res-exam="SSC Exams">SSC</button>
+                <button type="button" class="chip" data-res-exam="Banking">Banking</button>
+                <button type="button" class="chip" data-res-exam="UPSC / IAS">UPSC</button>
+                <button type="button" class="chip" data-res-exam="State PSC">State PSC</button>
+              </div>
+            </div>
+
+            <form id="addMagazineForm" class="form-grid-3" style="margin-bottom:16px;">
+              <input type="text" id="magTitle" class="input" placeholder="Magazine title" required />
+              <input type="text" id="magPublisher" class="input" placeholder="Publisher" required />
+              <input type="text" id="magMonth" class="input" placeholder="e.g., December 2026" required />
+              <select id="magExam" class="select">
+                <option>SSC Exams</option>
+                <option>Banking</option>
+                <option>UPSC / IAS</option>
+                <option>Railway</option>
+                <option>State PSC</option>
+              </select>
+              <select id="magLang" class="select">
+                <option>English</option>
+                <option>Hindi</option>
+                <option>Both</option>
+              </select>
+              <input type="url" id="magUrl" class="input" placeholder="PDF / Read URL (https://...)" required />
+              <button type="submit" class="btn btn-secondary">Save Magazine</button>
+            </form>
+
+            <div class="resource-grid" id="resourcesMagazinesGrid"></div>
+          </article>
+        </section>
+
+        <!-- ==================== 12. SETTINGS ==================== -->
         <section class="view-section" data-section="settings" id="section-settings">
           <div class="section-header">
             <div>
@@ -1831,22 +2187,54 @@
                 <h2 class="card-title">Theme Preferences</h2>
               </div>
               <div class="theme-grid">
-                <button type="button" class="theme-option is-active" data-theme-choice="midnight">
-                  <span class="theme-swatch" style="background:linear-gradient(135deg,#080b18,#7c3aed,#22d3ee)"></span>
+                <button type="button" class="theme-option is-active" data-theme-choice="aurora">
+                  <span class="theme-swatch" style="background:linear-gradient(135deg,#080b18,#8b5cf6,#22d3ee)"></span>
+                  <strong style="font-size:0.8rem;">Aurora Dark</strong>
+                </button>
+                <button type="button" class="theme-option" data-theme-choice="midnight">
+                  <span class="theme-swatch" style="background:linear-gradient(135deg,#040611,#6366f1,#3b82f6)"></span>
                   <strong style="font-size:0.8rem;">Midnight</strong>
                 </button>
-                <button type="button" class="theme-option" data-theme-choice="ocean">
-                  <span class="theme-swatch" style="background:linear-gradient(135deg,#04121b,#06b6d4,#10b981)"></span>
-                  <strong style="font-size:0.8rem;">Ocean</strong>
-                </button>
-                <button type="button" class="theme-option" data-theme-choice="sunset">
-                  <span class="theme-swatch" style="background:linear-gradient(135deg,#120c16,#f97316,#ec4899)"></span>
-                  <strong style="font-size:0.8rem;">Sunset</strong>
+                <button type="button" class="theme-option" data-theme-choice="amoled">
+                  <span class="theme-swatch" style="background:linear-gradient(135deg,#000000,#111827,#8b5cf6)"></span>
+                  <strong style="font-size:0.8rem;">AMOLED</strong>
                 </button>
                 <button type="button" class="theme-option" data-theme-choice="light">
                   <span class="theme-swatch" style="background:linear-gradient(135deg,#eef2ff,#a5b4fc,#67e8f9)"></span>
-                  <strong style="font-size:0.8rem;">Daylight</strong>
+                  <strong style="font-size:0.8rem;">Light</strong>
                 </button>
+              </div>
+              <div style="margin-top:12px;">
+                <div class="field-label" style="margin-bottom:6px;">Accent Color</div>
+                <div class="accent-swatch-row">
+                  <button type="button" class="accent-swatch is-active" data-accent-choice="violet"><span class="swatch-dot" style="background:#8b5cf6;"></span>Violet</button>
+                  <button type="button" class="accent-swatch" data-accent-choice="cyan"><span class="swatch-dot" style="background:#22d3ee;"></span>Cyan</button>
+                  <button type="button" class="accent-swatch" data-accent-choice="blue"><span class="swatch-dot" style="background:#3b82f6;"></span>Blue</button>
+                  <button type="button" class="accent-swatch" data-accent-choice="emerald"><span class="swatch-dot" style="background:#34d399;"></span>Emerald</button>
+                </div>
+              </div>
+              <div class="form-grid-2" style="margin-top:12px;">
+                <div class="field"><label class="field-label">Desktop Layout</label>
+                  <select id="setLayoutSelect" class="select">
+                    <option value="floating">Floating Glass</option>
+                    <option value="expanded">Expanded Sidebar</option>
+                    <option value="compact">Compact Sidebar</option>
+                  </select>
+                </div>
+                <div class="field"><label class="field-label">Animation Level</label>
+                  <select id="setMotionSelect" class="select">
+                    <option value="full">Full Aurora</option>
+                    <option value="balanced">Balanced</option>
+                    <option value="reduced">Reduced</option>
+                    <option value="disabled">Disabled</option>
+                  </select>
+                </div>
+              </div>
+              <div class="settings-row" style="margin-top:10px;">
+                <div><strong>Gamification (XP, Streaks &amp; Badges)</strong>
+                  <div class="field-hint">Toggle subtle achievement UI on or off</div>
+                </div>
+                <label class="switch"><input type="checkbox" id="setGamificationToggle" checked /><span class="switch-track"></span></label>
               </div>
               <div class="settings-row" style="margin-top:12px;">
                 <div><strong>Auto Day / Night Theme</strong>
@@ -1898,7 +2286,8 @@
               </div>
             </article>
 
-            <article class="glass-card card-pad accent-emerald">
+  
+          <article class="glass-card card-pad accent-emerald">
               <div class="card-head">
                 <h2 class="card-title">Data Backup &amp; Restore</h2>
               </div>
@@ -1916,6 +2305,16 @@
                   <input type="file" id="setImportCsvInput" accept=".csv,text/csv" class="hidden" />
                 </label>
                 <span class="badge badge-slate" id="setBackupBadge">Backup status</span>
+                <button type="button" class="btn btn-ghost btn-sm" id="restoreRecoveryBtn">Restore Pre-Upgrade</button>
+              </div>
+              <div class="settings-row">
+                <div><strong>Optional AI Backend Endpoint</strong>
+                  <div class="field-hint">HTTPS proxy only — never paste API keys in browser code</div>
+                </div>
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+                <input type="url" id="setAiEndpointInput" class="input" style="flex:1 1 200px;min-width:0;" placeholder="https://your-proxy.example/ai" aria-label="Optional AI backend endpoint URL" />
+                <button type="button" class="btn btn-secondary btn-sm" id="setSaveAiBtn">Save Endpoint</button>
               </div>
               <div class="settings-row">
                 <div><strong>Interactive 3D Guide</strong>
@@ -1929,7 +2328,7 @@
           <article class="glass-card card-pad accent-violet">
             <div class="card-head">
               <div>
-                <h2 class="card-title">Google Sheets Synchronisation (Code.gs v5)</h2>
+                <h2 class="card-title">Google Sheets Synchronisation (Code.gs v7)</h2>
                 <p class="card-subtitle">Connected endpoint stays safely hidden in
                   <code>integrations/google-sheets.js</code>
                 </p>
@@ -1951,6 +2350,10 @@
               <button type="button" class="btn btn-ghost btn-sm" id="setTestSyncBtn">Test Connection</button>
             </div>
             <p class="field-hint" id="setLastSyncText" style="margin-bottom:10px;">Last synced: not yet</p>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px;">
+              <input type="password" id="setSyncTokenInput" class="input" style="max-width:260px;min-height:34px;" placeholder="Optional SHARED_SECRET token" aria-label="Optional Google Sheets shared secret token" />
+              <button type="button" class="btn btn-ghost btn-sm" id="setSaveTokenBtn">Save Token</button>
+            </div>
             <div class="sync-log" id="syncActivityLog"></div>
           </article>
         </section>
@@ -2297,8 +2700,72 @@
     <button type="button" class="mbnav-btn" data-view="tasks"><span>✅</span><span>Tasks</span></button>
     <button type="button" class="mbnav-btn" data-view="focus"><span>⏱</span><span>Focus</span></button>
     <button type="button" class="mbnav-btn" data-view="mocks"><span>📊</span><span>Mocks</span></button>
-    <button type="button" class="mbnav-btn" id="mbnavMoreBtn"><span>☰</span><span>More</span></button>
+    <button type="button" class="mbnav-btn" id="mbnavMoreBtn" aria-label="Open navigation menu" aria-expanded="false" aria-controls="sidebar"><span>☰</span><span>More</span></button>
   </nav>
+
+  <!-- Custom Glass Confirmation Modal (replaces native window.confirm) -->
+  <div class="modal-backdrop hidden" id="confirmModal" role="dialog" aria-modal="true" aria-labelledby="confirmModalTitle">
+    <div class="modal-card" style="max-width:440px;">
+      <div class="modal-head">
+        <h2 class="modal-title" id="confirmModalTitle">Confirm Action</h2>
+      </div>
+      <p class="card-subtitle" id="confirmModalMessage" style="margin-bottom:16px;"></p>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-ghost" id="confirmModalCancelBtn">Cancel</button>
+        <button type="button" class="btn btn-primary" id="confirmModalOkBtn">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- v25: Full-Screen Section-Timed Mock Test Engine Overlay -->
+  <div class="exam-fs-overlay hidden" id="mockFsOverlay" role="dialog" aria-modal="true" aria-label="Full-Screen Mock Test">
+    <div class="exam-fs-head">
+      <div>
+        <strong id="mockFsTitle">Full-Screen CBT Mock</strong>
+        <div class="exam-fs-sections" id="mockFsSections" style="margin-top:6px;"></div>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+        <span class="badge badge-cyan" id="mockFsTimer">10:00</span>
+        <button type="button" class="btn btn-ghost btn-sm" id="mockFsExitBtn">Save &amp; Exit</button>
+        <button type="button" class="btn btn-emerald btn-sm" id="mockFsSubmitBtn">Submit Test</button>
+      </div>
+    </div>
+    <div class="exam-fs-body">
+      <div class="exam-fs-main">
+        <div class="exam-fs-qcard">
+          <div class="field-label" id="mockFsQMeta">Section • Q1</div>
+          <div id="mockFsQText" style="font-size:1.05rem;font-weight:600;line-height:1.55;margin-top:8px;"></div>
+          <div class="exam-fs-options" id="mockFsOptions"></div>
+        </div>
+      </div>
+      <aside class="exam-fs-side">
+        <div class="field-label">Question Palette</div>
+        <div class="exam-fs-palette" id="mockFsPalette"></div>
+        <div class="field-hint">Green: Answered • Amber: Review • Click to jump</div>
+      </aside>
+    </div>
+    <div class="exam-fs-foot">
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button type="button" class="btn btn-secondary btn-sm" id="mockFsReviewBtn">Mark for Review</button>
+        <button type="button" class="btn btn-ghost btn-sm" id="mockFsClearBtn">Clear</button>
+      </div>
+      <div style="display:flex;gap:8px;">
+        <button type="button" class="btn btn-secondary btn-sm" id="mockFsPrevBtn">← Prev</button>
+        <button type="button" class="btn btn-primary btn-sm" id="mockFsNextBtn">Save &amp; Next →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- v25: Mock Engine Detailed Result Modal -->
+  <div class="modal-backdrop hidden" id="mockEngineResultModal" role="dialog" aria-modal="true" aria-labelledby="mockEngineResultTitle">
+    <div class="modal-card modal-lg">
+      <div class="modal-head">
+        <h2 class="modal-title" id="mockEngineResultTitle">Detailed Mock Analysis</h2>
+        <button type="button" class="icon-btn" data-close-modal="mockEngineResultModal" aria-label="Close">✕</button>
+      </div>
+      <div id="mockEngineResultBody"></div>
+    </div>
+  </div>
 
   <div class="toast-container" id="toastContainer" aria-live="polite"></div>
 
@@ -2338,6 +2805,13 @@
   <script src="./js/modules/command-palette.js"></script>
   <script src="./js/modules/study-vault.js"></script>
   <script src="./js/modules/study-extras.js"></script>
+  <script src="./js/modules/study-mentor.js"></script>
+  <script src="./js/modules/notification-center.js"></script>
+  <script src="./js/modules/practice-arena.js"></script>
+  <script src="./js/modules/dashboard-customizer.js"></script>
+  <script src="./js/modules/mock-engine.js"></script>
+  <script src="./js/modules/pyq-bank.js"></script>
+  <script src="./js/modules/wrong-notebook.js"></script>
   <script src="./js/app.js"></script>
 </body>
 
