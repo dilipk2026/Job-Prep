@@ -9,6 +9,15 @@
   const { storage, STORAGE_KEYS } = JobPrep;
   const sheets = () => JobPrep.integrations.googleSheets;
 
+  function hashString(str) {
+    let h = 5381;
+    const s = String(str || "");
+    for (let i = 0; i < s.length; i += 1) {
+      h = ((h << 5) + h) ^ s.charCodeAt(i);
+    }
+    return (h >>> 0).toString(16);
+  }
+
   let autoSyncTimer = null;
 
   const sync = {
@@ -43,6 +52,22 @@
         lastEl.textContent = last && last.timestamp
           ? `Last synced: ${new Date(last.timestamp).toLocaleString()}`
           : "Last synced: not yet";
+      }
+      this.updateQueueDashboard();
+    },
+
+    updateQueueDashboard() {
+      const q = storage.getJSON(STORAGE_KEYS.syncQueue, []);
+      const count = Array.isArray(q) ? q.length : 0;
+      const conn = document.getElementById("syncConnBadge");
+      const qEl = document.getElementById("syncQueueBadge");
+      if (conn) {
+        conn.textContent = navigator.onLine ? "Online" : "Offline";
+        conn.className = `badge ${navigator.onLine ? "badge-emerald" : "badge-amber"}`;
+      }
+      if (qEl) {
+        qEl.textContent = `${count} pending`;
+        qEl.className = `badge ${count > 0 ? "badge-amber" : "badge-slate"}`;
       }
     },
 
@@ -156,8 +181,8 @@
       }
     },
 
-    /** Verified Code.gs v5 AppState cloud sync (SRS, revision history, habits, exams, links, profile) */
-    async syncAppState({ silent = false } = {}) {
+    /** Verified Code.gs AppState cloud sync with incremental checksum skip */
+    async syncAppState({ silent = false, force = false } = {}) {
       if (!sheets().getScriptUrl() || !navigator.onLine) return false;
       const data = {
         srs: storage.getJSON(STORAGE_KEYS.srs, []),
@@ -168,10 +193,23 @@
         mockLinks: storage.getJSON(STORAGE_KEYS.mockLinks, []),
         profile: storage.getJSON(STORAGE_KEYS.profile, { name: "Achiever" }),
         customSlots: storage.getJSON(STORAGE_KEYS.customSlots, {}),
+        digitalNotes: storage.getJSON(STORAGE_KEYS.digitalNotes, []),
+        dailyGoals: storage.getJSON(STORAGE_KEYS.dailyGoals, null),
+        srsConfig: storage.getJSON(STORAGE_KEYS.srsConfig, null),
+        personalization: storage.getJSON(STORAGE_KEYS.personalization, null),
       };
+      const digest = hashString(JSON.stringify(data));
+      const hashes = storage.getJSON(STORAGE_KEYS.syncHashes, {}) || {};
+      if (!force && hashes.appstate === digest) {
+        if (!silent) JobPrep.components.showToast("AppState unchanged — incremental sync skipped.", "info");
+        return true;
+      }
+      data.updatedAt = new Date().toISOString();
       try {
         await sheets().post({ type: "appstate", data });
-        this.addLog("ok", "Synced AppState (SRS, history, habits, exams)");
+        hashes.appstate = digest;
+        storage.setJSON(STORAGE_KEYS.syncHashes, hashes);
+        this.addLog("ok", "Synced AppState (SRS, notes, goals, habits, exams)");
         if (!silent) JobPrep.components.showToast("Cloud AppState synced!", "success");
         return true;
       } catch {
@@ -191,7 +229,7 @@
       if (Array.isArray(ca) && ca.length > 0) {
         await sheets().post({ type: "ca_batch", items: ca }).catch(() => {});
       }
-      await this.syncAppState({ silent: true });
+      await this.syncAppState({ silent: true, force: true });
       this.addLog("ok", "Full suite sync complete");
       this.updateStatusUI("ok", "Cloud Synced");
       JobPrep.components.showToast("All study data synced to Google Sheets!", "success");
@@ -262,7 +300,7 @@
           }
           if (res.data.tasksJson) {
             try {
-              const parsed = JSON.parse(res.data.tasksJson);
+              const parsed = JobPrep.utils.stripDangerousKeys(JSON.parse(res.data.tasksJson));
               if (Array.isArray(parsed)) storage.setJSON(`${STORAGE_KEYS.tasksPrefix}${todayISO}`, parsed);
             } catch {
               // ignore malformed JSON
@@ -432,6 +470,58 @@
       document.getElementById("setSyncWeekBtn")?.addEventListener("click", () => this.syncFullWeek());
       document.getElementById("setSyncAllBtn")?.addEventListener("click", () => this.syncAllData());
       document.getElementById("setPullTodayBtn")?.addEventListener("click", () => this.pullToday());
+      document.getElementById("setRetryQueueBtn")?.addEventListener("click", async () => {
+        const q = storage.getJSON(STORAGE_KEYS.syncQueue, []);
+        if (!Array.isArray(q) || q.length === 0) {
+          JobPrep.components.showToast("No pending offline operations to retry.", "info");
+          return;
+        }
+        if (!navigator.onLine) {
+          JobPrep.components.showToast("Still offline — queue will retry automatically on reconnect.", "warn");
+          return;
+        }
+        await this.flushQueue();
+        this.updateQueueDashboard();
+      });
+      document.getElementById("setPullAppStateBtn")?.addEventListener("click", async () => {
+        if (!navigator.onLine || !sheets().getScriptUrl()) {
+          JobPrep.components.showToast("Connect online to pull cloud AppState.", "warn");
+          return;
+        }
+        try {
+          const res = await sheets().fetchJson({ action: "appstate" });
+          const remote = res && res.status === "ok" && res.data && typeof res.data === "object" ? JobPrep.utils.stripDangerousKeys(res.data) : null;
+          if (!remote) {
+            JobPrep.components.showToast("No cloud AppState found yet.", "info");
+            return;
+          }
+          const ok = await JobPrep.components.confirmModal({
+            title: "Pull Cloud AppState?",
+            message: `Cloud snapshot timestamp: ${remote.updatedAt ? new Date(remote.updatedAt).toLocaleString() : "unknown"}. Merge missing or replace matching local AppState keys? A recovery snapshot will be kept if none exists.`,
+            confirmLabel: "Merge from Cloud",
+          });
+          if (!ok) return;
+          storage.createRecoverySnapshot("pre_cloud_pull");
+          const keyMap = {
+            srs: STORAGE_KEYS.srs, srsHistory: STORAGE_KEYS.srsHistory, habits: STORAGE_KEYS.recurringHabits,
+            exams: STORAGE_KEYS.exams, links: STORAGE_KEYS.links, mockLinks: STORAGE_KEYS.mockLinks,
+            digitalNotes: STORAGE_KEYS.digitalNotes, dailyGoals: STORAGE_KEYS.dailyGoals,
+            srsConfig: STORAGE_KEYS.srsConfig, personalization: STORAGE_KEYS.personalization,
+          };
+          let applied = 0;
+          Object.entries(keyMap).forEach(([rk, lk]) => {
+            if (remote[rk] !== undefined && remote[rk] !== null) {
+              storage.setJSON(lk, remote[rk]);
+              applied += 1;
+            }
+          });
+          JobPrep.refreshAll();
+          this.addLog("ok", `Pulled AppState (${applied} keys)`);
+          JobPrep.components.showToast(`Pulled ${applied} cloud AppState key(s)!`, "success");
+        } catch {
+          JobPrep.components.showToast("Could not pull cloud AppState.", "warn");
+        }
+      });
       document.getElementById("setTestSyncBtn")?.addEventListener("click", () => this.testConnection(false));
       document.getElementById("setExportJsonBtn")?.addEventListener("click", () => this.exportJSON());
       document.getElementById("setExportCsvBtn")?.addEventListener("click", () => this.exportCSV());
@@ -486,6 +576,10 @@
               exams: STORAGE_KEYS.exams,
               links: STORAGE_KEYS.links,
               mockLinks: STORAGE_KEYS.mockLinks,
+              digitalNotes: STORAGE_KEYS.digitalNotes,
+              dailyGoals: STORAGE_KEYS.dailyGoals,
+              srsConfig: STORAGE_KEYS.srsConfig,
+              personalization: STORAGE_KEYS.personalization,
             };
             Object.entries(keyMap).forEach(([remoteK, localK]) => {
               const localVal = storage.getJSON(localK, null);

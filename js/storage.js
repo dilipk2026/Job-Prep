@@ -104,6 +104,9 @@
     // Phase 7 additive keys (binaries stay in IndexedDB, never LocalStorage)
     digitalNotes: "examTracker_notesLib_v15",
     docMetaCache: "examTracker_docMeta_v15",
+
+    // Phase 9 additive incremental sync hash cache
+    syncHashes: "examTracker_syncHashes_v16",
   };
 
   /* ---------------- Lightweight Event Bus (Single-Source Reactivity) ---------------- */
