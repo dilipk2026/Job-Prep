@@ -12,7 +12,19 @@
   const { storage, STORAGE_KEYS, utils } = JobPrep;
   const esc = utils.escapeHtml;
 
-  const filters = { exam: "all", year: "all", subject: "all", topic: "", difficulty: "all", bookmarked: false };
+  const filters = { exam: "all", year: "all", subject: "all", topic: "", difficulty: "all", qtype: "all", bookmarked: false, recommended: false };
+  let editingId = null;
+
+  function weakSubjectsSet() {
+    const set = new Set();
+    (storage.getJSON(STORAGE_KEYS.wrongNotebook, []) || []).forEach((w) => {
+      if (w && w.subject) set.add(String(w.subject).toLowerCase());
+    });
+    (storage.getJSON(STORAGE_KEYS.errorLog, []) || []).forEach((e) => {
+      if (e && e.subject) set.add(String(e.subject).toLowerCase());
+    });
+    return set;
+  }
 
   function loadBank() {
     const arr = storage.getJSON(STORAGE_KEYS.pyqBank, []);
@@ -26,14 +38,17 @@
 
   function filteredItems() {
     const q = filters.topic.trim().toLowerCase();
+    const weakSubj = filters.recommended ? weakSubjectsSet() : null;
     return loadBank().filter((item) => {
       if (!item) return false;
       if (filters.exam !== "all" && item.exam !== filters.exam) return false;
       if (filters.year !== "all" && String(item.year) !== String(filters.year)) return false;
       if (filters.subject !== "all" && item.subject !== filters.subject) return false;
       if (filters.difficulty !== "all" && item.difficulty !== filters.difficulty) return false;
+      if (filters.qtype !== "all" && (item.qtype || "mcq") !== filters.qtype) return false;
       if (filters.bookmarked && !item.bookmarked) return false;
-      if (q && !`${item.topic} ${item.question} ${item.notes || ""}`.toLowerCase().includes(q)) return false;
+      if (filters.recommended && !item.forRevision && !(weakSubj && weakSubj.has(String(item.subject || "").toLowerCase()))) return false;
+      if (q && !`${item.topic} ${item.question} ${item.notes || ""} ${item.tags || ""} ${item.source || ""}`.toLowerCase().includes(q)) return false;
       return true;
     });
   }
@@ -75,13 +90,17 @@
             <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:flex-start;">
               <div class="task-meta">
                 <span class="badge badge-purple">${esc(q.exam || "Custom")}</span>
+                <span class="badge badge-indigo">${esc((q.qtype || "mcq").toUpperCase())}</span>
                 ${q.year ? `<span class="badge badge-cyan">${esc(q.year)}</span>` : ""}
                 <span class="badge badge-slate">${esc(q.subject || "General")}</span>
                 ${q.topic ? `<span class="badge badge-slate">${esc(q.topic)}</span>` : ""}
                 <span class="badge badge-amber">${esc(q.difficulty || "Medium")}</span>
+                ${q.forRevision ? `<span class="badge badge-rose">For Revision</span>` : ""}
               </div>
               <div class="task-actions">
                 <button type="button" class="icon-btn" data-pyq-bm="${esc(q.id)}" title="Bookmark">${q.bookmarked ? "★" : "☆"}</button>
+                <button type="button" class="btn btn-ghost btn-sm" data-pyq-rev="${esc(q.id)}">${q.forRevision ? "Unflag" : "Revise"}</button>
+                <button type="button" class="btn btn-ghost btn-sm" data-pyq-edit="${esc(q.id)}">Edit</button>
                 <button type="button" class="btn btn-secondary btn-sm" data-pyq-sol="${esc(q.id)}">Solution</button>
                 <button type="button" class="btn btn-secondary btn-sm" data-pyq-srs="${esc(q.id)}">+ SRS</button>
                 <button type="button" class="icon-btn danger" data-pyq-del="${esc(q.id)}" title="Delete">✕</button>
@@ -89,6 +108,7 @@
             </div>
             <div style="font-weight:600;line-height:1.5;">${esc(q.question)}</div>
             ${opts}
+            ${(q.source || q.tags) ? `<div class="field-hint">${q.source ? `Source: ${esc(q.source)}` : ""}${q.source && q.tags ? " • " : ""}${q.tags ? `Tags: ${esc(q.tags)}` : ""}</div>` : ""}
             <div class="hidden glass-sub" id="pyqSol_${esc(q.id)}" style="padding:10px;font-size:0.84rem;line-height:1.5;">
               <div><strong>Answer:</strong> ${q.correctIndex >= 0 && q.options?.[q.correctIndex] ? `${String.fromCharCode(65 + q.correctIndex)}. ${esc(q.options[q.correctIndex])}` : "See solution"}</div>
               ${q.explanation ? `<div style="margin-top:4px;">${esc(q.explanation)}</div>` : ""}
@@ -115,61 +135,96 @@
       utils.downloadFile("job-prep-pyq-bank.json", JSON.stringify({ exportedAt: new Date().toISOString(), items: data }, null, 2), "application/json");
     },
 
+    exportBankCsv() {
+      const data = loadBank();
+      if (!data.length) {
+        JobPrep.components.showToast("PYQ bank is empty — nothing to export.", "warn");
+        return;
+      }
+      const ce = utils.csvEscape;
+      const rows = [["exam", "year", "subject", "topic", "difficulty", "qtype", "question", "optA", "optB", "optC", "optD", "correctIndex", "explanation", "source", "tags", "notes"]];
+      data.forEach((q) => {
+        const o = Array.isArray(q.options) ? q.options : [];
+        rows.push([q.exam, q.year, q.subject, q.topic, q.difficulty, q.qtype || "mcq", q.question, o[0] || "", o[1] || "", o[2] || "", o[3] || "", q.correctIndex, q.explanation || "", q.source || "", q.tags || "", q.notes || ""]);
+      });
+      utils.downloadFile("job-prep-pyq-bank.csv", rows.map((r) => r.map(ce).join(",")).join("\n"), "text/csv;charset=utf-8");
+      JobPrep.components.showToast(`Exported ${data.length} PYQ question(s) to CSV.`, "success");
+    },
+
     importFile(file) {
       if (!file) return;
       const reader = new FileReader();
+      reader.onerror = () => JobPrep.components.showToast("Could not read import file.", "error");
       reader.onload = () => {
         const text = String(reader.result || "");
+        const existing = loadBank();
+        const seen = new Set(existing.map((x) => String(x.question || "").trim().toLowerCase()));
         const added = [];
+        let dupes = 0;
+        let invalid = 0;
+        const pushSafe = (obj) => {
+          const qt = String(obj.question || "").trim();
+          if (!qt) { invalid += 1; return; }
+          const key = qt.toLowerCase();
+          if (seen.has(key)) { dupes += 1; return; }
+          seen.add(key);
+          added.push({ ...obj, question: qt });
+        };
         try {
           if (file.name.toLowerCase().endsWith(".json")) {
             const parsed = utils.stripDangerousKeys(JSON.parse(text));
             const arr = Array.isArray(parsed) ? parsed : (Array.isArray(parsed.items) ? parsed.items : []);
             arr.forEach((x) => {
-              if (!x || !x.question) return;
-              added.push({
+              if (!x || typeof x !== "object") { invalid += 1; return; }
+              pushSafe({
                 id: utils.uid("pyq"),
                 exam: String(x.exam || "Custom"),
                 year: String(x.year || ""),
                 subject: String(x.subject || "General Awareness"),
                 topic: String(x.topic || "General"),
                 difficulty: String(x.difficulty || "Medium"),
-                question: String(x.question).trim(),
+                qtype: ["mcq", "multi", "tf", "short"].includes(x.qtype) ? x.qtype : "mcq",
+                question: x.question,
                 options: Array.isArray(x.options) ? x.options.map(String) : [],
                 correctIndex: Number.isInteger(Number(x.correctIndex)) ? Number(x.correctIndex) : -1,
                 explanation: String(x.explanation || ""),
+                source: String(x.source || ""),
+                tags: String(x.tags || ""),
                 notes: String(x.notes || ""),
                 bookmarked: Boolean(x.bookmarked),
+                forRevision: Boolean(x.forRevision),
               });
             });
           } else {
             const lines = text.split(/\r?\n/).filter((l) => l.trim());
             lines.slice(1).forEach((line) => {
               const cols = utils.parseCsvLine(line);
-              if (cols.length < 6 || !cols[5]) return;
+              if (cols.length < 6 || !cols[5]) { invalid += 1; return; }
               const options = [cols[6], cols[7], cols[8], cols[9]].filter((o) => o !== undefined && o !== "");
-              added.push({
+              pushSafe({
                 id: utils.uid("pyq"),
                 exam: cols[0] || "Custom",
                 year: cols[1] || "",
                 subject: cols[2] || "General Awareness",
                 topic: cols[3] || "General",
                 difficulty: cols[4] || "Medium",
+                qtype: "mcq",
                 question: cols[5],
                 options,
                 correctIndex: cols[10] !== undefined && cols[10] !== "" ? Number(cols[10]) : -1,
                 explanation: cols[11] || "",
                 notes: cols[12] || "",
                 bookmarked: false,
+                forRevision: false,
               });
             });
           }
           if (!added.length) {
-            JobPrep.components.showToast("No valid PYQ rows found in file.", "warn");
+            JobPrep.components.showToast(`No new PYQs imported (${dupes} duplicate(s), ${invalid} invalid).`, "warn");
             return;
           }
-          saveBank([...loadBank(), ...added]);
-          JobPrep.components.showToast(`Imported ${added.length} PYQ question(s)!`, "success");
+          saveBank([...existing, ...added]);
+          JobPrep.components.showToast(`Imported ${added.length} (${dupes} duplicate(s), ${invalid} invalid skipped).`, "success");
         } catch {
           JobPrep.components.showToast("Could not parse PYQ file. Check JSON/CSV format.", "error");
         }
@@ -212,30 +267,56 @@
 
       document.getElementById("pyqAddForm")?.addEventListener("submit", (e) => {
         e.preventDefault();
-        const opts = [
-          document.getElementById("pyqOptA").value.trim(),
-          document.getElementById("pyqOptB").value.trim(),
-          document.getElementById("pyqOptC").value.trim(),
-          document.getElementById("pyqOptD").value.trim(),
-        ].filter(Boolean);
+        const qtype = document.getElementById("pyqTypeInput")?.value || "mcq";
+        const opts = qtype === "tf"
+          ? ["True", "False"]
+          : (qtype === "short" ? [] : [
+              document.getElementById("pyqOptA").value.trim(),
+              document.getElementById("pyqOptB").value.trim(),
+              document.getElementById("pyqOptC").value.trim(),
+              document.getElementById("pyqOptD").value.trim(),
+            ].filter(Boolean));
         const item = {
-          id: utils.uid("pyq"),
+          id: editingId || utils.uid("pyq"),
           exam: document.getElementById("pyqExamInput").value,
           year: document.getElementById("pyqYearInput").value.trim(),
           subject: document.getElementById("pyqSubjectInput").value,
           topic: document.getElementById("pyqTopicInput").value.trim(),
           difficulty: document.getElementById("pyqDiffInput").value,
+          qtype,
           question: document.getElementById("pyqQuestionInput").value.trim(),
           options: opts,
           correctIndex: opts.length ? Math.min(opts.length - 1, Number(document.getElementById("pyqCorrectIdx").value) || 0) : -1,
           explanation: document.getElementById("pyqExplainInput").value.trim(),
+          source: (document.getElementById("pyqSourceInput")?.value || "").trim(),
+          tags: (document.getElementById("pyqTagsInput")?.value || "").trim(),
           notes: document.getElementById("pyqNoteInput").value.trim(),
           bookmarked: false,
+          forRevision: false,
         };
         if (!item.question) return;
-        saveBank([item, ...loadBank()]);
+        const bank = loadBank();
+        if (editingId) {
+          const idx = bank.findIndex((x) => x.id === editingId);
+          if (idx >= 0) {
+            item.bookmarked = Boolean(bank[idx].bookmarked);
+            item.forRevision = Boolean(bank[idx].forRevision);
+            bank[idx] = item;
+            saveBank(bank);
+            JobPrep.components.showToast("Question updated!", "success");
+          }
+          editingId = null;
+          const submitBtn = document.querySelector("#pyqAddForm button[type='submit']");
+          if (submitBtn) submitBtn.textContent = "+ Save PYQ";
+        } else {
+          if (bank.some((x) => String(x.question || "").trim().toLowerCase() === item.question.toLowerCase())) {
+            JobPrep.components.showToast("Duplicate question prevented — already in Question Bank.", "warn");
+            return;
+          }
+          saveBank([item, ...bank]);
+          JobPrep.components.showToast("PYQ saved to Question Bank!", "success");
+        }
         e.target.reset();
-        JobPrep.components.showToast("PYQ saved to Question Bank!", "success");
       });
 
       const bindFilter = (id, key) => {
@@ -247,14 +328,21 @@
       bindFilter("pyqFilterSubject", "subject");
       bindFilter("pyqFilterTopic", "topic");
       bindFilter("pyqFilterDiff", "difficulty");
+      bindFilter("pyqFilterType", "qtype");
       document.getElementById("pyqFilterBmBtn")?.addEventListener("click", (e) => {
         filters.bookmarked = !filters.bookmarked;
         e.currentTarget.classList.toggle("is-active", filters.bookmarked);
         this.render();
       });
+      document.getElementById("pyqFilterRecBtn")?.addEventListener("click", (e) => {
+        filters.recommended = !filters.recommended;
+        e.currentTarget.classList.toggle("is-active", filters.recommended);
+        this.render();
+      });
 
       document.getElementById("pyqTemplateBtn")?.addEventListener("click", () => this.exportTemplateCsv());
       document.getElementById("pyqExportBtn")?.addEventListener("click", () => this.exportBankJson());
+      document.getElementById("pyqExportCsvBtn")?.addEventListener("click", () => this.exportBankCsv());
       document.getElementById("pyqImportInput")?.addEventListener("change", (e) => {
         this.importFile(e.target.files?.[0]);
         e.target.value = "";
@@ -267,6 +355,40 @@
           const bank = loadBank();
           const it = bank.find((x) => x.id === bmBtn.dataset.pyqBm);
           if (it) { it.bookmarked = !it.bookmarked; saveBank(bank); }
+          return;
+        }
+        const revBtn = e.target.closest("[data-pyq-rev]");
+        if (revBtn) {
+          const bank = loadBank();
+          const it = bank.find((x) => x.id === revBtn.dataset.pyqRev);
+          if (it) { it.forRevision = !it.forRevision; saveBank(bank); }
+          return;
+        }
+        const editBtn = e.target.closest("[data-pyq-edit]");
+        if (editBtn) {
+          const it = loadBank().find((x) => x.id === editBtn.dataset.pyqEdit);
+          if (!it) return;
+          editingId = it.id;
+          const setV = (id, v) => { const el = document.getElementById(id); if (el) el.value = v ?? ""; };
+          setV("pyqExamInput", it.exam || "SSC CGL");
+          setV("pyqYearInput", it.year || "");
+          setV("pyqSubjectInput", it.subject || "Quantitative Aptitude");
+          setV("pyqTopicInput", it.topic || "");
+          setV("pyqDiffInput", it.difficulty || "Medium");
+          setV("pyqTypeInput", it.qtype || "mcq");
+          setV("pyqQuestionInput", it.question || "");
+          setV("pyqOptA", it.options?.[0] || "");
+          setV("pyqOptB", it.options?.[1] || "");
+          setV("pyqOptC", it.options?.[2] || "");
+          setV("pyqOptD", it.options?.[3] || "");
+          setV("pyqCorrectIdx", it.correctIndex >= 0 ? String(it.correctIndex) : "0");
+          setV("pyqExplainInput", it.explanation || "");
+          setV("pyqSourceInput", it.source || "");
+          setV("pyqTagsInput", it.tags || "");
+          setV("pyqNoteInput", it.notes || "");
+          const submitBtn = document.querySelector("#pyqAddForm button[type='submit']");
+          if (submitBtn) submitBtn.textContent = "Save Changes";
+          document.getElementById("pyqQuestionInput")?.focus();
           return;
         }
         const solBtn = e.target.closest("[data-pyq-sol]");

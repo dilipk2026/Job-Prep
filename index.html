@@ -979,6 +979,7 @@
                 <button type="button" class="btn btn-secondary btn-sm" id="resumeFullMockBtn">Resume Saved</button>
               </div>
             </div>
+            <div class="sync-log" id="mockEngineHistoryList" style="margin-top:8px;"></div>
           </article>
 
           <article class="glass-card card-pad accent-blue" style="margin-bottom:18px;">
@@ -1800,6 +1801,7 @@
                 <span class="badge badge-cyan" id="pyqStatsBadge">0 shown • 0 total • 0 bookmarked</span>
                 <button type="button" class="btn btn-ghost btn-sm" id="pyqTemplateBtn">CSV Template</button>
                 <button type="button" class="btn btn-secondary btn-sm" id="pyqExportBtn">Export JSON</button>
+                <button type="button" class="btn btn-secondary btn-sm" id="pyqExportCsvBtn">Export CSV</button>
                 <label class="btn btn-secondary btn-sm" style="cursor:pointer;">
                   Import CSV/JSON
                   <input type="file" id="pyqImportInput" accept=".csv,.json,text/csv,application/json" class="hidden" />
@@ -1812,8 +1814,10 @@
               <select id="pyqFilterYear" class="select" aria-label="Filter PYQ year"><option value="all">All Years</option></select>
               <select id="pyqFilterSubject" class="select" aria-label="Filter PYQ subject"><option value="all">All Subjects</option><option>Quantitative Aptitude</option><option>Reasoning</option><option>English</option><option>General Awareness</option><option>Current Affairs</option></select>
               <select id="pyqFilterDiff" class="select" aria-label="Filter PYQ difficulty"><option value="all">All Difficulty</option><option>Easy</option><option>Medium</option><option>Hard</option></select>
-              <input type="search" id="pyqFilterTopic" class="input" placeholder="Search topic or text..." aria-label="Search PYQ topic" />
+              <select id="pyqFilterType" class="select" aria-label="Filter question type"><option value="all">All Types</option><option value="mcq">MCQ</option><option value="multi">Multi-Select</option><option value="tf">True / False</option><option value="short">Short Answer</option></select>
+              <input type="search" id="pyqFilterTopic" class="input" placeholder="Search topic, source or tags..." aria-label="Search PYQ topic" />
               <button type="button" class="chip" id="pyqFilterBmBtn">★ Bookmarked</button>
+              <button type="button" class="chip" id="pyqFilterRecBtn">🎯 Recommended</button>
             </div>
             <form id="pyqAddForm" class="glass-sub stack-md" style="padding:14px;margin-bottom:14px;">
               <div class="form-grid-3">
@@ -1821,9 +1825,10 @@
                 <input type="text" id="pyqYearInput" class="input" placeholder="Year (e.g. 2024)" />
                 <select id="pyqSubjectInput" class="select" aria-label="PYQ subject"><option>Quantitative Aptitude</option><option>Reasoning</option><option>English</option><option>General Awareness</option><option>Current Affairs</option></select>
               </div>
-              <div class="form-grid-2">
+              <div class="form-grid-3">
                 <input type="text" id="pyqTopicInput" class="input" placeholder="Topic (e.g. Percentage)" />
                 <select id="pyqDiffInput" class="select" aria-label="PYQ difficulty"><option>Easy</option><option selected>Medium</option><option>Hard</option></select>
+                <select id="pyqTypeInput" class="select" aria-label="Question type"><option value="mcq" selected>MCQ</option><option value="multi">Multi-Select</option><option value="tf">True / False</option><option value="short">Short Answer</option></select>
               </div>
               <textarea id="pyqQuestionInput" class="textarea" rows="2" placeholder="Paste verified PYQ question..." required></textarea>
               <div class="form-grid-2">
@@ -1836,6 +1841,10 @@
                 <select id="pyqCorrectIdx" class="select" aria-label="Correct option"><option value="0">Correct: A</option><option value="1">Correct: B</option><option value="2">Correct: C</option><option value="3">Correct: D</option></select>
                 <input type="text" id="pyqExplainInput" class="input" placeholder="Detailed solution / formula" />
                 <input type="text" id="pyqNoteInput" class="input" placeholder="Personal note (optional)" />
+              </div>
+              <div class="form-grid-2">
+                <input type="text" id="pyqSourceInput" class="input" placeholder="Reference / source (e.g. SSC CGL 2024 Shift-1)" />
+                <input type="text" id="pyqTagsInput" class="input" placeholder="Tags (comma-separated, optional)" />
               </div>
               <button type="submit" class="btn btn-primary btn-sm" style="align-self:flex-start;">+ Save PYQ</button>
             </form>
@@ -2797,6 +2806,7 @@
       </div>
       <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
         <span class="badge badge-cyan" id="mockFsTimer">10:00</span>
+        <button type="button" class="btn btn-secondary btn-sm" id="mockFsPauseBtn">Pause</button>
         <button type="button" class="btn btn-ghost btn-sm" id="mockFsExitBtn">Save &amp; Exit</button>
         <button type="button" class="btn btn-emerald btn-sm" id="mockFsSubmitBtn">Submit Test</button>
       </div>

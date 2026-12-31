@@ -121,11 +121,16 @@
 
   function startTimer() {
     if (timerId) window.clearInterval(timerId);
+    if (state && !state.paused) {
+      const sec = state.sections[state.secIdx];
+      if (sec && !sec.endAt) sec.endAt = Date.now() + sec.remainingSec * 1000;
+    }
     timerId = window.setInterval(() => {
-      if (!state || state.submitted) return;
+      if (!state || state.submitted || state.paused) return;
       const sec = state.sections[state.secIdx];
       if (!sec) return;
-      sec.remainingSec = Math.max(0, sec.remainingSec - 1);
+      if (!sec.endAt) sec.endAt = Date.now() + sec.remainingSec * 1000;
+      sec.remainingSec = Math.max(0, Math.ceil((sec.endAt - Date.now()) / 1000));
       const tEl = document.getElementById("mockFsTimer");
       if (tEl) tEl.textContent = utils.date.formatClock(sec.remainingSec);
 
@@ -134,6 +139,7 @@
           recordCurrentTime();
           state.secIdx += 1;
           state.qIdx = 0;
+          state.sections[state.secIdx].endAt = Date.now() + state.sections[state.secIdx].remainingSec * 1000;
           saveInProgress();
           JobPrep.components.showToast(`Time up! Moved to section: ${state.sections[state.secIdx].name}`, "warn");
           mockEngine.render();
@@ -141,7 +147,7 @@
           mockEngine.submit(true);
         }
       }
-    }, 1000);
+    }, 500);
   }
 
   const mockEngine = {
@@ -365,13 +371,79 @@
     exitWithoutSubmit() {
       if (timerId) { window.clearInterval(timerId); timerId = null; }
       recordCurrentTime();
+      if (state) {
+        const sec = state.sections[state.secIdx];
+        if (sec && sec.endAt && !state.paused) {
+          sec.remainingSec = Math.max(0, Math.ceil((sec.endAt - Date.now()) / 1000));
+          sec.endAt = null;
+        }
+      }
       saveInProgress();
       document.exitFullscreen?.().catch(() => {});
       document.getElementById("mockFsOverlay")?.classList.add("hidden");
       JobPrep.components.showToast("Mock progress auto-saved. Resume anytime.", "info");
     },
 
+    togglePause() {
+      if (!state || state.submitted) return;
+      const sec = state.sections[state.secIdx];
+      const btn = document.getElementById("mockFsPauseBtn");
+      if (!state.paused) {
+        state.paused = true;
+        if (sec && sec.endAt) {
+          sec.remainingSec = Math.max(0, Math.ceil((sec.endAt - Date.now()) / 1000));
+          sec.endAt = null;
+        }
+        recordCurrentTime();
+        if (btn) btn.textContent = "Resume";
+        JobPrep.components.showToast("Test paused.", "info");
+      } else {
+        state.paused = false;
+        if (sec) sec.endAt = Date.now() + sec.remainingSec * 1000;
+        questionEnteredAt = Date.now();
+        if (btn) btn.textContent = "Pause";
+        JobPrep.components.showToast("Test resumed.", "success");
+      }
+      saveInProgress();
+    },
+
+    renderHistory() {
+      const el = document.getElementById("mockEngineHistoryList");
+      if (!el) return;
+      const hist = storage.getJSON(STORAGE_KEYS.mockEngineResults, []) || [];
+      if (!hist.length) {
+        el.innerHTML = `<div class="empty-state">Completed Full-Screen Mock Engine attempts will appear here (immutable reports).</div>`;
+        return;
+      }
+      el.innerHTML = [...hist]
+        .reverse()
+        .slice(0, 15)
+        .map(
+          (r) => `
+          <div class="sync-log-item" style="flex-wrap:wrap;gap:8px;">
+            <div><strong>${esc(r.title)}</strong> <span class="text-muted">(${esc(r.date)})</span></div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+              <span class="badge badge-purple">${r.score}/${r.maxScore}</span>
+              <span class="badge badge-emerald">${r.acc}% acc</span>
+              <span class="badge badge-cyan">${r.avgSolve}s/Q</span>
+              <button type="button" class="btn btn-ghost btn-sm" data-mhist-view="${esc(r.id)}">View Report</button>
+            </div>
+          </div>`
+        )
+        .join("");
+    },
+
     init() {
+      this.renderHistory();
+      JobPrep.on("data:changed", () => this.renderHistory());
+      document.getElementById("mockEngineHistoryList")?.addEventListener("click", (e) => {
+        const b = e.target.closest("[data-mhist-view]");
+        if (!b) return;
+        const hist = storage.getJSON(STORAGE_KEYS.mockEngineResults, []) || [];
+        const r = hist.find((x) => x.id === b.dataset.mhistView);
+        if (r) this.renderResultModal(r, false, [r]);
+      });
+      document.getElementById("mockFsPauseBtn")?.addEventListener("click", () => this.togglePause());
       document.getElementById("launchFullMockBtn")?.addEventListener("click", () => {
         const src = document.getElementById("mockEngSource")?.value || "all";
         const mins = Number(document.getElementById("mockEngMins")?.value) || 10;
