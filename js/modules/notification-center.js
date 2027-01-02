@@ -114,6 +114,38 @@
         alerts.push({ id: `ca_${unreadCA}`, cat: "courses", level: "info", title: `${unreadCA} Unread Current Affairs`, meta: "Daily Digest", view: "current-affairs" });
       }
 
+      // Real Recruitment Notice closing-date alerts (from Govt Jobs tracker)
+      (storage.getJSON("examTracker_jobTracker_v21", []) || []).forEach((j) => {
+        if (!j || !j.lastDate || j.status === "Applied" || j.status === "Not Interested") return;
+        const dd = utils.date.daysUntil(j.lastDate);
+        if (dd >= 0 && dd <= 7) {
+          alerts.push({
+            id: `job_${j.id}_${dd}`,
+            cat: "exams",
+            level: dd <= 2 ? "high" : "warn",
+            title: `${j.title}: ${dd === 0 ? "CLOSES TODAY" : `Closes in ${dd}d`}`,
+            meta: `${j.category || "Govt Job"} • Official tracker`,
+            view: "resources",
+          });
+        }
+      });
+
+      // Real Personal Success Goal deadline alerts
+      (storage.getJSON("examTracker_successGoals_v22", []) || []).forEach((g) => {
+        if (!g || !g.deadline || Number(g.cur) >= Number(g.target)) return;
+        const gd = utils.date.daysUntil(g.deadline);
+        if (gd >= 0 && gd <= 3) {
+          alerts.push({
+            id: `goal_${g.id}_${gd}`,
+            cat: "tasks",
+            level: gd === 0 ? "high" : "warn",
+            title: `Goal Due: ${g.title}`,
+            meta: `${g.cur || 0}/${g.target || 1} • ${gd === 0 ? "Due today" : `${gd}d left`}`,
+            view: "success",
+          });
+        }
+      });
+
       return alerts.filter((a) => !dismissed.has(a.id));
     },
 

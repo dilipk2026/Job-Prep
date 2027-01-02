@@ -340,6 +340,77 @@
               .join("")
           : `<div class="empty-state">No mock tests logged yet. Log a result in Mock Tests to track progress!</div>`;
       }
+
+      // V2.0 Unified Personalized Next Best Action (100% real local signals)
+      const naTitle = document.getElementById("dashNextActionTitle");
+      const naDesc = document.getElementById("dashNextActionDesc");
+      const naBtn = document.getElementById("dashNextActionBtn");
+      if (naTitle && naDesc && naBtn) {
+        const urgentJob = (storage.getJSON("examTracker_jobTracker_v21", []) || [])
+          .filter((j) => j && j.lastDate && j.status !== "Applied" && j.status !== "Not Interested")
+          .map((j) => ({ j, d: utils.date.daysUntil(j.lastDate) }))
+          .filter((x) => x.d >= 0 && x.d <= 7)
+          .sort((a, b) => a.d - b.d)[0];
+        const dueSrs = JobPrep.modules.revision ? JobPrep.modules.revision.getDueCount() : 0;
+        const overdueTasks = JobPrep.modules.tasks ? JobPrep.modules.tasks.getOverdueCount() : 0;
+        const urgentGoal = (storage.getJSON("examTracker_successGoals_v22", []) || [])
+          .filter((g) => g && g.deadline && Number(g.cur) < Number(g.target))
+          .map((g) => ({ g, d: utils.date.daysUntil(g.deadline) }))
+          .filter((x) => x.d >= 0 && x.d <= 3)
+          .sort((a, b) => a.d - b.d)[0];
+        const watchingCourse = (storage.getJSON(STORAGE_KEYS.courseVideos, []) || []).find((v) => v && v.status === "Watching");
+        const weekAgo = utils.date.offsetDateISO(-7);
+        const recentMocksCount = (storage.getJSON(STORAGE_KEYS.mocks, []) || []).filter((m) => m && m.date >= weekAgo).length;
+
+        let pick = { title: "Start a 25-minute focused study block", desc: "All urgent alerts are clear — build steady momentum in Focus Studio.", btn: "Start Focus →", view: "focus" };
+        if (urgentJob) {
+          pick = {
+            title: `Application deadline: ${urgentJob.j.title} (${urgentJob.d === 0 ? "TODAY" : `${urgentJob.d}d left`})`,
+            desc: "Review the official recruitment notification and verify submission before closing date.",
+            btn: "Open Tracker →",
+            view: "resources",
+          };
+        } else if (dueSrs > 0) {
+          pick = {
+            title: `Clear ${dueSrs} due SRS revision card(s) first`,
+            desc: "Spaced repetition protects retention before taking on new chapters.",
+            btn: "Open Revision →",
+            view: "revision",
+          };
+        } else if (overdueTasks > 0) {
+          pick = {
+            title: `Finish ${overdueTasks} overdue study task(s)`,
+            desc: "Reschedule or close pending tasks to keep your daily plan realistic.",
+            btn: "Open Tasks →",
+            view: "tasks",
+          };
+        } else if (urgentGoal) {
+          pick = {
+            title: `Personal goal due: ${urgentGoal.g.title}`,
+            desc: `Progress ${urgentGoal.g.cur || 0}/${urgentGoal.g.target || 1} — ${urgentGoal.d === 0 ? "due today" : `${urgentGoal.d}d left`}.`,
+            btn: "Open Success →",
+            view: "success",
+          };
+        } else if (watchingCourse) {
+          pick = {
+            title: `Continue course: ${watchingCourse.title}`,
+            desc: `${watchingCourse.subject || "Course"} • pick up right where you paused.`,
+            btn: "Resume Course →",
+            view: "videos",
+          };
+        } else if (recentMocksCount === 0) {
+          pick = {
+            title: "Log your weekly mock test or CBT drill",
+            desc: "No mocks logged in the last 7 days — benchmark accuracy under a timer.",
+            btn: "Open Mocks →",
+            view: "mocks",
+          };
+        }
+        naTitle.textContent = pick.title;
+        naDesc.textContent = pick.desc;
+        naBtn.textContent = pick.btn;
+        naBtn.dataset.nextView = pick.view;
+      }
     },
 
     renderExamManageList() {
@@ -374,6 +445,11 @@
       document.getElementById("dashEdtechGrid")?.addEventListener("click", (e) => {
         const nav = e.target.closest("[data-dash-nav]");
         if (nav) JobPrep.navigation?.switchView(nav.dataset.dashNav);
+      });
+
+      document.getElementById("dashNextActionBtn")?.addEventListener("click", (e) => {
+        const v = e.currentTarget.dataset.nextView;
+        if (v) JobPrep.navigation?.switchView(v);
       });
 
       document.getElementById("dashDatePicker")?.addEventListener("change", (e) => {

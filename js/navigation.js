@@ -283,6 +283,36 @@
           }
         });
 
+        (storage.getJSON("examTracker_jobTracker_v21", []) || []).forEach((j) => {
+          if (j && `${j.title} ${j.category || ""} ${j.notes || ""}`.toLowerCase().includes(q)) {
+            results.push({ title: j.title, meta: "Recruitment Notice", view: "resources" });
+          }
+        });
+
+        (storage.getJSON("examTracker_examAttempts_v22", []) || []).forEach((a) => {
+          if (a && `${a.exam} ${a.year || ""} ${a.stage || ""} ${a.notes || ""}`.toLowerCase().includes(q)) {
+            results.push({ title: `${a.exam} (${a.year || ""})`, meta: "Exam Attempt", view: "success" });
+          }
+        });
+
+        (storage.getJSON("examTracker_successPortfolio_v22", []) || []).forEach((p) => {
+          if (p && `${p.title} ${p.category || ""} ${p.exam || ""}`.toLowerCase().includes(q)) {
+            results.push({ title: p.title, meta: "Milestone", view: "success" });
+          }
+        });
+
+        (storage.getJSON("examTracker_successGoals_v22", []) || []).forEach((g) => {
+          if (g && `${g.title} ${g.type || ""}`.toLowerCase().includes(q)) {
+            results.push({ title: g.title, meta: "Personal Goal", view: "success" });
+          }
+        });
+
+        (storage.getJSON("examTracker_successStories_v22", []) || []).forEach((s) => {
+          if (s && `${s.title} ${s.exam || ""} ${s.strategy || ""}`.toLowerCase().includes(q)) {
+            results.push({ title: s.title, meta: "Story Draft", view: "success" });
+          }
+        });
+
         if (results.length === 0) {
           box.innerHTML = `<div class="search-result-item"><span class="text-muted">No matches for "${esc(q)}"</span></div>`;
         } else {

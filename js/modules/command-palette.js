@@ -11,6 +11,7 @@
   const COMMANDS = [
     { label: "Go to Dashboard", tag: "Nav", run: () => JobPrep.navigation.switchView("dashboard") },
     { label: "Go to My Exams (SSC / Railway / Banking / UP)", tag: "Nav", run: () => JobPrep.navigation.switchView("exams") },
+    { label: "Go to Success Journey & Portfolio", tag: "Nav", run: () => JobPrep.navigation.switchView("success") },
     { label: "Go to Exam Intelligence", tag: "Nav", run: () => JobPrep.navigation.switchView("intelligence") },
     { label: "Go to Analytics", tag: "Nav", run: () => JobPrep.navigation.switchView("analytics") },
     { label: "Go to Study Planner", tag: "Nav", run: () => JobPrep.navigation.switchView("planner") },
@@ -28,6 +29,7 @@
     { label: "Go to Free Courses & YouTube Library", tag: "Nav", run: () => JobPrep.navigation.switchView("videos") },
     { label: "Go to Resources & Magazines", tag: "Nav", run: () => JobPrep.navigation.switchView("resources") },
     { label: "Go to Settings", tag: "Nav", run: () => JobPrep.navigation.switchView("settings") },
+    { label: "Open Owner CMS (admin.html)", tag: "Admin", run: () => { window.location.href = "./admin.html"; } },
     { label: "Start 25m Focus Timer", tag: "Action", run: () => { JobPrep.modules.focusTimer?.startWithMinutes(25, "Quick 25m Focus"); JobPrep.navigation.switchView("focus"); } },
     { label: "Create New Study Task", tag: "Action", run: () => { JobPrep.navigation.switchView("tasks"); JobPrep.modules.tasks?.openModalForTask(null); } },
     { label: "Launch CBT Timed Mini-Quiz", tag: "Action", run: () => JobPrep.modules.cbtQuiz?.launch() },

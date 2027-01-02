@@ -130,4 +130,19 @@ test("helpers.js unit tests (escapeHtml, safeUrl, csvEscape, parseCsvLine, strip
   assert.equal(({}).polluted, undefined);
 });
 
+// 6. Supabase SQL schema RLS enforcement check
+test("all supabase/*.sql tables enable Row-Level Security (RLS)", () => {
+  const sqlDir = path.join(ROOT, "supabase");
+  const sqlFiles = walkFiles(sqlDir, ".sql");
+  assert.ok(sqlFiles.length >= 4, "Expected at least 4 supabase SQL schema files");
+  for (const file of sqlFiles) {
+    const txt = fs.readFileSync(file, "utf8");
+    const tables = [...txt.matchAll(/^create table if not exists\s+public\.([a-z0-9_]+)/gim)].map((m) => m[1]);
+    const rls = new Set([...txt.matchAll(/^alter table\s+public\.([a-z0-9_]+)\s+enable row level security;/gim)].map((m) => m[1]));
+    for (const t of tables) {
+      assert.ok(rls.has(t), `Table public.${t} missing RLS in ${path.relative(ROOT, file)}`);
+    }
+  }
+});
+
 console.log(`\nALL ${passed} AUTOMATED QA SUITES PASSED.`);
