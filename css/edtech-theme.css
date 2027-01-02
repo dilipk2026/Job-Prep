@@ -456,7 +456,97 @@
 
 @media (max-width: 1024px) {
   .exam-detail-panel,
-  .dash-edu-grid {
+  .dash-edu-grid,
+  .dash-edu-grid.is-three {
     grid-template-columns: 1fr;
+  }
+}
+
+/* ===================== PREMIUM SAAS DASHBOARD POLISH (v41) ===================== */
+:root[data-theme="light"] .welcome-card,
+:root[data-theme="light"] .daily-goal-card {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04), 0 10px 26px -18px rgba(15, 23, 42, 0.14);
+}
+
+:root[data-theme="light"] .goal-ring-track {
+  stroke: #e2e8f0;
+}
+
+.kpi-value,
+.goal-ring-pct,
+.exam-days,
+.mini-timer-clock {
+  font-variant-numeric: tabular-nums;
+}
+
+.dash-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 14px;
+  padding: 10px 14px;
+  border-radius: var(--r-md);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  box-shadow: var(--shadow-card);
+}
+
+.dash-toolbar-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.dash-toolbar .input,
+.dash-toolbar .select {
+  width: auto;
+  min-height: 36px;
+  padding: 6px 10px;
+  font-size: 0.82rem;
+}
+
+.dash-edu-grid.is-three {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+@media (max-width: 1220px) {
+  .dash-edu-grid.is-three {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Collapsed sidebar hover tooltips (desktop) */
+@media (min-width: 1025px) {
+  body.sidebar-collapsed .sidebar-nav {
+    overflow: visible;
+  }
+
+  body.sidebar-collapsed .sidebar .nav-item {
+    position: relative;
+  }
+
+  body.sidebar-collapsed .sidebar .nav-item[data-tooltip]:hover::after,
+  body.sidebar-collapsed .sidebar .nav-item[data-tooltip]:focus-visible::after {
+    content: attr(data-tooltip);
+    position: absolute;
+    left: calc(100% + 12px);
+    top: 50%;
+    transform: translateY(-50%);
+    padding: 6px 11px;
+    border-radius: var(--r-xs);
+    background: #111827;
+    color: #f8fafc;
+    font-size: 0.78rem;
+    font-weight: 600;
+    white-space: nowrap;
+    box-shadow: 0 10px 24px -10px rgba(0, 0, 0, 0.5);
+    border: 1px solid rgba(148, 163, 184, 0.22);
+    z-index: 95;
+    pointer-events: none;
   }
 }

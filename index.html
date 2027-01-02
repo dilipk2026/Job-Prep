@@ -423,8 +423,23 @@
       <main class="content-wrap" id="mainContent" tabindex="-1">
         <!-- ==================== 1. DASHBOARD ==================== -->
         <section class="view-section is-active" data-section="dashboard" id="section-dashboard">
-          <div style="display:flex;justify-content:flex-end;margin-bottom:12px;">
-            <button type="button" class="btn btn-secondary btn-sm" id="dashCustomizeBtn">⚙ Customize Dashboard</button>
+          <div class="dash-toolbar">
+            <div class="dash-toolbar-group">
+              <input type="date" id="dashDatePicker" class="input" aria-label="Select dashboard date" />
+              <select id="dashFocusFilter" class="select" aria-label="Filter dashboard by exam category">
+                <option value="all">All Exams</option>
+                <option value="SSC Exams">SSC Exams</option>
+                <option value="Railway Exams">Railway Exams</option>
+                <option value="Banking Exams">Banking Exams</option>
+                <option value="UP Govt Exams">UP Govt Exams</option>
+              </select>
+              <span class="badge badge-emerald" id="dashCompletedLessonsBadge">0 lessons done</span>
+            </div>
+            <div class="dash-toolbar-group">
+              <button type="button" class="btn btn-primary btn-sm" data-view="tasks">+ Add Task</button>
+              <button type="button" class="btn btn-secondary btn-sm" data-view="focus">Start Focus</button>
+              <button type="button" class="btn btn-ghost btn-sm" id="dashCustomizeBtn">⚙ Customize</button>
+            </div>
           </div>
           <div class="dash-customize-bar hidden" id="dashCustomizeBar">
             <div
@@ -763,7 +778,7 @@
             </div>
           </div>
 
-          <div class="dash-edu-grid" id="dashEdtechGrid">
+          <div class="dash-edu-grid is-three" id="dashEdtechGrid">
             <article class="glass-card card-pad accent-blue">
               <div class="card-head">
                 <div>
@@ -784,6 +799,17 @@
                 <button type="button" class="btn btn-ghost btn-sm" data-dash-nav="exams">My Exams →</button>
               </div>
               <div class="stack-sm" id="dashMyExamsList"></div>
+            </article>
+
+            <article class="glass-card card-pad accent-emerald">
+              <div class="card-head">
+                <div>
+                  <h2 class="card-title">Recent Test Results</h2>
+                  <p class="card-subtitle">Latest logged mock tests &amp; accuracy</p>
+                </div>
+                <button type="button" class="btn btn-ghost btn-sm" data-dash-nav="mocks">All Mocks →</button>
+              </div>
+              <div class="stack-sm" id="dashRecentMocksList"></div>
             </article>
           </div>
         </section>
@@ -1835,7 +1861,8 @@
             </div>
           </article>
 
-          <article class="glass-card card-pad accent-purple" style="margin-top:18px;" id="roadmap180Container"></article>
+          <article class="glass-card card-pad accent-purple" style="margin-top:18px;" id="roadmap180Container">
+          </article>
         </section>
 
         <!-- ==================== PROMOTED: SPEED MATH ==================== -->
@@ -2721,7 +2748,8 @@
               <p class="section-subtitle">Official exam portals, free no-login course videos, monthly magazines (EN/HI)
                 &amp; bookmarks</p>
             </div>
-            <button type="button" class="btn btn-primary btn-sm" id="openVideosFromResourcesBtn">Open Course Videos →</button>
+            <button type="button" class="btn btn-primary btn-sm" id="openVideosFromResourcesBtn">Open Course Videos
+              →</button>
           </div>
 
           <article class="glass-card card-pad accent-cyan" style="margin-bottom:18px;">

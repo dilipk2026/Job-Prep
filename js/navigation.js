@@ -313,6 +313,15 @@
       if (this._initialized) return; // Prevent duplicate event listeners
       this._initialized = true;
 
+      // Sync accessible tooltip labels for collapsed desktop sidebar
+      document.querySelectorAll(".sidebar .nav-item[data-view]").forEach((btn) => {
+        const lbl = btn.querySelector(".nav-label")?.textContent?.trim();
+        if (lbl) {
+          btn.setAttribute("data-tooltip", lbl);
+          if (!btn.getAttribute("title")) btn.setAttribute("title", lbl);
+        }
+      });
+
       // Restore desktop collapse preference
       if (storage.get(STORAGE_KEYS.sidebarCollapsed) === "1") {
         document.body.classList.add("sidebar-collapsed");

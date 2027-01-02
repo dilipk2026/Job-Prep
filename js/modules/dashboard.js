@@ -36,6 +36,8 @@
 
   const GOAL_CIRC = 2 * Math.PI * 48;
   let quoteIdx = Math.floor(Date.now() / 86400000) % QUOTES.length;
+  let selectedDateISO = "";
+  let focusExamCat = "all";
 
   const dashboard = {
     getExams() {
@@ -61,12 +63,23 @@
     },
 
     render() {
-      const tasks = JobPrep.modules.tasks ? JobPrep.modules.tasks.getTasks() : [];
+      const todayISO = dateU.formatDateISO(new Date());
+      const activeISO = selectedDateISO || todayISO;
+      const isToday = activeISO === todayISO;
+      const rawTasks = isToday && JobPrep.modules.tasks
+        ? JobPrep.modules.tasks.getTasks()
+        : (storage.getJSON(`${STORAGE_KEYS.tasksPrefix}${activeISO}`, []) || []);
+      const tasks = Array.isArray(rawTasks) ? rawTasks : [];
       const done = tasks.filter((t) => t && t.completed).length;
       const total = tasks.length;
       const pct = total ? Math.round((done / total) * 100) : 0;
-      const focusMins = JobPrep.modules.focusTimer ? JobPrep.modules.focusTimer.getTodayFocusMinutes() : 0;
+      const focusMins = isToday && JobPrep.modules.focusTimer
+        ? JobPrep.modules.focusTimer.getTodayFocusMinutes()
+        : Math.max(0, Number(storage.get(`${STORAGE_KEYS.focusPrefix}${activeISO}`, "0")) || 0);
       const streak = JobPrep.modules.analytics ? JobPrep.modules.analytics.getStreak() : 0;
+
+      const dateInput = document.getElementById("dashDatePicker");
+      if (dateInput && !dateInput.value) dateInput.value = activeISO;
 
       const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = String(v); };
 
@@ -103,7 +116,16 @@
         ring.style.strokeDashoffset = `${GOAL_CIRC * (1 - pct / 100)}`;
       }
       set("goalRingPct", `${pct}%`);
-      set("goalSummaryText", `${done} of ${total} tasks completed today`);
+      set("goalSummaryText", `${done} of ${total} tasks completed (${isToday ? "today" : activeISO})`);
+
+      // Real Completed Lessons count (completed courses + checked syllabus topics)
+      const doneVideos = (storage.getJSON(STORAGE_KEYS.courseVideos, []) || []).filter((v) => v && v.status === "Completed").length;
+      const sylMap = storage.getJSON(STORAGE_KEYS.examSyllabus, {}) || {};
+      let doneTopics = 0;
+      Object.values(sylMap).forEach((entry) => {
+        if (entry && typeof entry === "object") doneTopics += Object.keys(entry).filter((k) => entry[k]).length;
+      });
+      set("dashCompletedLessonsBadge", `${doneVideos + doneTopics} lessons done`);
 
       // KPIs
       set("kpiDailyPct", `${pct}%`);
@@ -240,9 +262,20 @@
     },
 
     renderEdtechWidgets() {
+      const catMatch = (examLabel) => {
+        if (focusExamCat === "all") return true;
+        const s = String(examLabel || "").toLowerCase();
+        if (s === "all exams") return true;
+        if (focusExamCat === "SSC Exams") return s.includes("ssc");
+        if (focusExamCat === "Railway Exams") return /(rail|rrb)/.test(s);
+        if (focusExamCat === "Banking Exams") return /(bank|ibps|sbi)/.test(s);
+        if (focusExamCat === "UP Govt Exams") return /(uppsc|upsssc|up police|up lekhpal|up ro|uttar)/.test(s);
+        return true;
+      };
+
       const clEl = document.getElementById("dashContinueLearningList");
       if (clEl && JobPrep.modules.courseVideos?.getRecentCourses) {
-        const recent = JobPrep.modules.courseVideos.getRecentCourses(4);
+        const recent = JobPrep.modules.courseVideos.getRecentCourses(12).filter((v) => catMatch(v.exam)).slice(0, 4);
         clEl.innerHTML = recent.length
           ? recent
               .map(
@@ -256,14 +289,17 @@
                 </div>`
               )
               .join("")
-          : `<div class="empty-state">All saved courses completed! Add more free playlists in Free Courses.</div>`;
+          : `<div class="empty-state">No matching courses in progress. Browse Free Courses to start!</div>`;
       }
 
       const exEl = document.getElementById("dashMyExamsList");
       if (exEl && JobPrep.modules.myExams?.getPinnedSummaries) {
-        const pinned = JobPrep.modules.myExams.getPinnedSummaries();
+        const pinned = JobPrep.modules.myExams.getPinnedSummaries().filter(
+          (item) => focusExamCat === "all" || item.exam.category === focusExamCat
+        );
         exEl.innerHTML = pinned.length
           ? pinned
+              .slice(0, 4)
               .map(
                 (item) => `
                 <div class="dash-mini-item" style="flex-direction:column;align-items:stretch;gap:6px;">
@@ -276,7 +312,33 @@
                 </div>`
               )
               .join("")
-          : `<div class="empty-state">Pin target exams inside My Exams to track progress here.</div>`;
+          : `<div class="empty-state">No pinned exams match this filter yet. Open My Exams to pin targets.</div>`;
+      }
+
+      const rmEl = document.getElementById("dashRecentMocksList");
+      if (rmEl) {
+        const allMocks = (storage.getJSON(STORAGE_KEYS.mocks, []) || [])
+          .filter((m) => m && catMatch(m.exam))
+          .slice()
+          .sort((a, b) => String(b.date || "").localeCompare(String(a.date || "")))
+          .slice(0, 4);
+        rmEl.innerHTML = allMocks.length
+          ? allMocks
+              .map((m) => {
+                const max = Math.max(1, Number(m.maxScore) || 100);
+                const sPct = Math.round(((Number(m.score) || 0) / max) * 100);
+                const badgeCls = sPct >= 75 ? "badge-emerald" : (sPct >= 50 ? "badge-cyan" : "badge-amber");
+                return `
+                  <div class="dash-mini-item">
+                    <div class="dash-mini-copy">
+                      <div class="dash-mini-title">${esc(m.testName || m.exam || "Mock Test")}</div>
+                      <div class="dash-mini-meta">${esc(m.exam || "Exam")} • ${esc(m.date || "")}${m.accuracy ? ` • Acc ${esc(m.accuracy)}%` : ""}</div>
+                    </div>
+                    <span class="badge ${badgeCls}">${sPct}%</span>
+                  </div>`;
+              })
+              .join("")
+          : `<div class="empty-state">No mock tests logged yet. Log a result in Mock Tests to track progress!</div>`;
       }
     },
 
@@ -312,6 +374,16 @@
       document.getElementById("dashEdtechGrid")?.addEventListener("click", (e) => {
         const nav = e.target.closest("[data-dash-nav]");
         if (nav) JobPrep.navigation?.switchView(nav.dataset.dashNav);
+      });
+
+      document.getElementById("dashDatePicker")?.addEventListener("change", (e) => {
+        selectedDateISO = e.target.value || "";
+        this.render();
+      });
+
+      document.getElementById("dashFocusFilter")?.addEventListener("change", (e) => {
+        focusExamCat = e.target.value || "all";
+        this.renderEdtechWidgets();
       });
 
       document.getElementById("manageExamsBtn")?.addEventListener("click", () => {
