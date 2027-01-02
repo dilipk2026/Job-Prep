@@ -1416,7 +1416,8 @@
             <div class="card-head" style="flex-wrap:wrap;">
               <div>
                 <h2 class="card-title">Static GK, Banking Awareness &amp; UP GK Library</h2>
-                <p class="card-subtitle">Interactive revision checklists linked to official public sources &amp; 1–3–7–21 SRS</p>
+                <p class="card-subtitle">Interactive revision checklists linked to official public sources &amp;
+                  1–3–7–21 SRS</p>
               </div>
               <div class="chip-row" id="gkHubTabs"></div>
             </div>
@@ -1944,8 +1945,10 @@
                 <p class="card-subtitle" id="plannerRoutineTotal">Total daily study time: 165 min (2h 45m)</p>
               </div>
               <div style="display:flex;gap:8px;flex-wrap:wrap;">
-                <button type="button" class="btn btn-secondary btn-sm" id="plannerRoutineResetBtn">Reset Default</button>
-                <button type="button" class="btn btn-primary btn-sm" id="plannerRoutineGenerateBtn">Build Plan From Routine</button>
+                <button type="button" class="btn btn-secondary btn-sm" id="plannerRoutineResetBtn">Reset
+                  Default</button>
+                <button type="button" class="btn btn-primary btn-sm" id="plannerRoutineGenerateBtn">Build Plan From
+                  Routine</button>
               </div>
             </div>
             <div class="form-grid-3" id="plannerRoutineInputs"></div>
@@ -2535,9 +2538,11 @@
             <span class="badge badge-cyan" id="mentorModeBadge">Local Rule-Based Mode (No API Key)</span>
           </div>
           <article class="glass-card card-pad aurora-glow-frame">
-            <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:12px;">
+            <div
+              style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:12px;">
               <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
-                <select id="mentorExamSelect" class="select" style="width:auto;min-height:34px;font-size:0.8rem;" aria-label="Target exam context">
+                <select id="mentorExamSelect" class="select" style="width:auto;min-height:34px;font-size:0.8rem;"
+                  aria-label="Target exam context">
                   <option>SSC CGL</option>
                   <option>SSC CHSL</option>
                   <option>SSC MTS</option>
@@ -2556,7 +2561,8 @@
                   <option>UP RO/ARO</option>
                   <option>UPSSSC Junior Assistant</option>
                 </select>
-                <select id="mentorSubjectSelect" class="select" style="width:auto;min-height:34px;font-size:0.8rem;" aria-label="Subject tutor mode">
+                <select id="mentorSubjectSelect" class="select" style="width:auto;min-height:34px;font-size:0.8rem;"
+                  aria-label="Subject tutor mode">
                   <option>General Coach</option>
                   <option>Mathematics</option>
                   <option>Reasoning</option>
@@ -2564,7 +2570,8 @@
                   <option>General Studies</option>
                   <option>Uttar Pradesh GK</option>
                 </select>
-                <select id="mentorLangSelect" class="select" style="width:auto;min-height:34px;font-size:0.8rem;" aria-label="Preferred reply language">
+                <select id="mentorLangSelect" class="select" style="width:auto;min-height:34px;font-size:0.8rem;"
+                  aria-label="Preferred reply language">
                   <option value="English">English</option>
                   <option value="Hindi">Hindi (हिंदी)</option>
                   <option value="Hinglish">Hinglish</option>
@@ -2669,9 +2676,11 @@
             <div class="card-head" style="flex-wrap:wrap;">
               <div>
                 <h2 class="card-title">Cross-Module Accuracy &amp; Weak-Topic Intelligence</h2>
-                <p class="card-subtitle">Real PYQ + Mock Engine attempts • requires ≥3 questions before flagging a topic weak</p>
+                <p class="card-subtitle">Real PYQ + Mock Engine attempts • requires ≥3 questions before flagging a topic
+                  weak</p>
               </div>
-              <select id="arExamCatFilter" class="select" style="width:auto;min-height:34px;font-size:0.8rem;" aria-label="Filter analytics by exam category">
+              <select id="arExamCatFilter" class="select" style="width:auto;min-height:34px;font-size:0.8rem;"
+                aria-label="Filter analytics by exam category">
                 <option value="all">All Exams</option>
                 <option value="ssc">SSC Exams</option>
                 <option value="rail">Railway Exams</option>
@@ -2825,7 +2834,8 @@
             <div class="card-head" style="flex-wrap:wrap;">
               <div>
                 <h2 class="card-title">Achievements, Levels &amp; Challenges</h2>
-                <p class="card-subtitle">Real-activity XP, 10-level progression &amp; 14 milestone badges — zero fake rankings</p>
+                <p class="card-subtitle">Real-activity XP, 10-level progression &amp; 14 milestone badges — zero fake
+                  rankings</p>
               </div>
               <button type="button" class="btn btn-secondary btn-sm" id="shareAchievementBtn">Share Milestone</button>
             </div>
@@ -2851,6 +2861,20 @@
           <div class="exam-cat-tabs" id="myExamsCategoryTabs"></div>
           <div class="exam-grid" id="myExamsGrid"></div>
           <div id="myExamsDetail"></div>
+          <article class="glass-card card-pad accent-cyan" style="margin-top:18px;" id="myExamsOverlapCard">
+            <div class="card-head" style="flex-wrap:wrap;">
+              <div>
+                <h2 class="card-title">Multi-Exam Common Syllabus &amp; Timeline Estimator</h2>
+                <p class="card-subtitle">Avoid duplicate study when targeting two exams • calculates pacing from your actual daily routine</p>
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+                <select id="overlapExamA" class="select" style="width:auto;min-height:34px;font-size:0.8rem;" aria-label="Primary target exam"></select>
+                <span class="field-hint">vs</span>
+                <select id="overlapExamB" class="select" style="width:auto;min-height:34px;font-size:0.8rem;" aria-label="Secondary target exam"></select>
+              </div>
+            </div>
+            <div id="myExamsOverlapBody"></div>
+          </article>
         </section>
 
         <!-- ==================== 11. FREE COURSES & VIDEOS ==================== -->
@@ -3079,7 +3103,8 @@
             <div class="card-head">
               <div>
                 <h2 class="card-title">PWA &amp; Offline Readiness Hub</h2>
-                <p class="card-subtitle">Live status of offline-cached study tools vs. online-only external resources</p>
+                <p class="card-subtitle">Live status of offline-cached study tools vs. online-only external resources
+                </p>
               </div>
             </div>
             <div id="offlineHubContent"></div>
@@ -3650,7 +3675,8 @@
   </nav>
 
   <!-- Floating Quick-Access Study Mentor Button (v48) -->
-  <button type="button" class="fab-mentor" id="fabMentorBtn" title="Open AI Study Mentor" aria-label="Open AI Study Mentor">
+  <button type="button" class="fab-mentor" id="fabMentorBtn" title="Open AI Study Mentor"
+    aria-label="Open AI Study Mentor">
     <span aria-hidden="true">✦</span><span>Mentor</span>
   </button>
 

@@ -435,10 +435,93 @@
             </div>
           </div>
         </div>`;
+      this.renderOverlap();
+    },
+
+    renderOverlap() {
+      const selA = document.getElementById("overlapExamA");
+      const selB = document.getElementById("overlapExamB");
+      const body = document.getElementById("myExamsOverlapBody");
+      if (!selA || !selB || !body) return;
+
+      if (selA.options.length === 0) {
+        const opts = EXAMS.map((e) => `<option value="${esc(e.id)}">${esc(e.name)}</option>`).join("");
+        selA.innerHTML = opts;
+        selB.innerHTML = opts;
+        selA.value = "ssc_cgl";
+        selB.value = "rrb_ntpc";
+      }
+
+      const exA = EXAMS.find((e) => e.id === selA.value) || EXAMS[0];
+      const exB = EXAMS.find((e) => e.id === selB.value) || EXAMS[1] || EXAMS[0];
+      const normKey = (s) => {
+        const l = String(s || "").toLowerCase();
+        if (/math|quant|numerical|data analysis|arithmetic/.test(l)) return "Mathematics / Quant";
+        if (/reason|mental|intelligence/.test(l)) return "Reasoning";
+        if (/english/.test(l)) return "English";
+        if (/hindi/.test(l)) return "Hindi";
+        if (/science|engg/.test(l)) return "General Science";
+        if (/polity|governance/.test(l)) return "Polity";
+        if (/history/.test(l)) return "History";
+        if (/geo|environment/.test(l)) return "Geography & Env";
+        if (/economy|bank/.test(l)) return "Economy / Banking";
+        if (/computer/.test(l)) return "Computer Knowledge";
+        if (/up |uttar/.test(l)) return "UP Special GK";
+        return "General Awareness & CA";
+      };
+
+      const setA = new Set(Object.keys(exA.syllabus).map(normKey));
+      const setB = new Set(Object.keys(exB.syllabus).map(normKey));
+      const shared = [...setA].filter((x) => setB.has(x));
+      const onlyA = [...setA].filter((x) => !setB.has(x));
+      const onlyB = [...setB].filter((x) => !setA.has(x));
+
+      const progress = loadProgressMap();
+      const sA = computeExamProgress(exA, progress);
+      const sB = computeExamProgress(exB, progress);
+      const routine = storage.getJSON("examTracker_plannerRoutine_v19", null);
+      const dailyMins = Array.isArray(routine) && routine.length
+        ? Math.max(30, routine.reduce((s, r) => s + (Math.max(0, Number(r.minutes) || 0)), 0))
+        : 150;
+      const remA = Math.max(0, sA.total - sA.done);
+      const remB = Math.max(0, sB.total - sB.done);
+      const estWeeksA = Math.ceil((remA * 45) / (dailyMins * 6));
+      const estWeeksB = Math.ceil((remB * 45) / (dailyMins * 6));
+
+      body.innerHTML = `
+        <div class="grid-3" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-bottom:12px;">
+          <div class="glass-sub" style="padding:12px;">
+            <div class="field-label" style="margin-bottom:6px;">Shared Subjects (${shared.length})</div>
+            <div style="display:flex;flex-wrap:wrap;gap:5px;">
+              ${shared.length ? shared.map((s) => `<span class="badge badge-emerald">${esc(s)}</span>`).join("") : `<span class="field-hint">None overlapping</span>`}
+            </div>
+          </div>
+          <div class="glass-sub" style="padding:12px;">
+            <div class="field-label" style="margin-bottom:6px;">${esc(exA.name)} Only (${onlyA.length})</div>
+            <div style="display:flex;flex-wrap:wrap;gap:5px;">
+              ${onlyA.length ? onlyA.map((s) => `<span class="badge badge-purple">${esc(s)}</span>`).join("") : `<span class="field-hint">Fully shared</span>`}
+            </div>
+          </div>
+          <div class="glass-sub" style="padding:12px;">
+            <div class="field-label" style="margin-bottom:6px;">${esc(exB.name)} Only (${onlyB.length})</div>
+            <div style="display:flex;flex-wrap:wrap;gap:5px;">
+              ${onlyB.length ? onlyB.map((s) => `<span class="badge badge-cyan">${esc(s)}</span>`).join("") : `<span class="field-hint">Fully shared</span>`}
+            </div>
+          </div>
+        </div>
+        <div class="glass-sub" style="padding:12px;">
+          <div style="display:flex;flex-wrap:wrap;gap:14px;justify-content:space-between;align-items:center;">
+            <span style="font-size:0.84rem;"><strong>${esc(exA.name)}:</strong> ${remA} topics remaining (~${estWeeksA} wks at ${dailyMins}m/day × 6d/wk)</span>
+            <span style="font-size:0.84rem;"><strong>${esc(exB.name)}:</strong> ${remB} topics remaining (~${estWeeksB} wks)</span>
+          </div>
+          <p class="field-hint" style="margin:6px 0 0;">Indicative pacing estimate assuming ~45 min per unchecked syllabus topic from your editable Study Planner routine — not a prediction of exam qualification.</p>
+        </div>`;
     },
 
     init() {
       this.render();
+      document.getElementById("overlapExamA")?.addEventListener("change", () => this.renderOverlap());
+      document.getElementById("overlapExamB")?.addEventListener("change", () => this.renderOverlap());
 
       document.getElementById("myExamsCategoryTabs")?.addEventListener("click", (e) => {
         const chip = e.target.closest("[data-exam-cat]");
