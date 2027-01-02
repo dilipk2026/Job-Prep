@@ -11,12 +11,39 @@
   const { storage, STORAGE_KEYS, utils } = JobPrep;
   const esc = utils.escapeHtml;
 
+  const HISTORY_KEY = "examTracker_mentorHistory_v20";
+  const USAGE_KEY = "examTracker_mentorUsage_v20";
+  const DAILY_AI_LIMIT = 30;
+
   const PROMPTS = [
     { id: "today", label: "What should I study today?" },
     { id: "score", label: "Why is my mock score stuck?" },
     { id: "sprint", label: "Build a 7-day revision sprint" },
     { id: "ready", label: "Check my exam readiness" },
+    { id: "math", label: "Math Tutor tip (weak topics)" },
+    { id: "upgk", label: "UP GK revision checklist" },
   ];
+
+  function loadUsage() {
+    const today = utils.date.formatDateISO(new Date());
+    const u = storage.getJSON(USAGE_KEY, null);
+    return u && u.date === today ? u : { date: today, count: 0 };
+  }
+
+  function bumpUsage() {
+    const u = loadUsage();
+    u.count += 1;
+    storage.setJSON(USAGE_KEY, u);
+    return u.count;
+  }
+
+  function getTutorContext() {
+    return {
+      exam: document.getElementById("mentorExamSelect")?.value || "SSC CGL",
+      lang: document.getElementById("mentorLangSelect")?.value || "English",
+      subject: document.getElementById("mentorSubjectSelect")?.value || "General Coach",
+    };
+  }
 
   function analyze(topic) {
     const rev = JobPrep.modules.revisionIntelligence?.computeStats() || { overdueCount: 0, dueTodayCount: 0, total: 0, mastered: 0 };
@@ -90,22 +117,52 @@
       return `Indicative Readiness Score: ${ready.score}/100 (rule-based tracking metric, not a prediction):\n${breakdown}`;
     }
 
+    if (topic === "math") {
+      return "Mathematics Tutor (Local Study Guide):\n• Revise core formulas daily: Percentage, Ratio, Profit/Loss, SI/CI, Time & Work.\n• Do a 15-min Speed Math drill before attempting quantitative mock sections.\n• Log every calculation mistake inside Wrong-Answer Notebook.\n(Connect an optional HTTPS AI backend in Settings for live step-by-step custom problem solving.)";
+    }
+    if (topic === "upgk") {
+      return "Uttar Pradesh GK Checklist (Local Guide):\n• History: Mahajanapadas, 1857 Revolt (Meerut/Lucknow/Jhansi), Freedom Movement.\n• Geography: 75 districts, 18 divisions, Ganga-Yamuna-Gomti-Ghaghara basins.\n• Culture & Economy: Kathak, ODOP, Kumbh Mela, UP Budget & State Schemes.\nOpen Current Affairs → UP GK tab to check off each pillar and add SRS cards.";
+    }
+
     // Free-text simple intent routing
     const q = String(topic || "").toLowerCase();
+    if (/math|quant|percent|ratio|algebra|geometry/.test(q)) return analyze("math");
+    if (/up gk|uttar pradesh|uppsc|upsssc|lekhpal/.test(q)) return analyze("upgk");
     if (/mock|score|acc|stuck/.test(q)) return analyze("score");
     if (/sprint|week|plan|7/.test(q)) return analyze("sprint");
     if (/ready|readiness|exam|cutoff/.test(q)) return analyze("ready");
     return analyze("today");
   }
 
-  function appendBubble(role, text) {
+  function appendBubble(role, text, persist = true) {
     const stream = document.getElementById("mentorChatStream");
     if (!stream) return;
     const div = document.createElement("div");
     div.className = `mentor-bubble is-${role}`;
-    div.textContent = text;
+    const span = document.createElement("div");
+    span.style.whiteSpace = "pre-line";
+    span.textContent = text;
+    div.appendChild(span);
+    if (role === "mentor") {
+      const copyBtn = document.createElement("button");
+      copyBtn.type = "button";
+      copyBtn.className = "btn btn-ghost btn-sm";
+      copyBtn.style.marginTop = "6px";
+      copyBtn.style.padding = "2px 8px";
+      copyBtn.style.fontSize = "0.72rem";
+      copyBtn.textContent = "Copy";
+      copyBtn.addEventListener("click", () => {
+        navigator.clipboard?.writeText(text).then(() => JobPrep.components.showToast("Answer copied!", "success")).catch(() => {});
+      });
+      div.appendChild(copyBtn);
+    }
     stream.appendChild(div);
     stream.scrollTop = stream.scrollHeight;
+    if (persist) {
+      const hist = storage.getJSON(HISTORY_KEY, []) || [];
+      hist.push({ role, text, at: new Date().toISOString() });
+      storage.setJSON(HISTORY_KEY, hist.slice(-40));
+    }
   }
 
   const studyMentor = {
@@ -126,7 +183,14 @@
         JobPrep.components.showToast("AI rate limit reached (10/min). Using local analysis.", "warn");
         return null;
       }
+      const usage = loadUsage();
+      if (usage.count >= DAILY_AI_LIMIT) {
+        JobPrep.components.showToast(`Daily AI limit reached (${DAILY_AI_LIMIT}/day). Using local rule-based mode.`, "warn");
+        return null;
+      }
       this._aiCalls.push(now);
+      const ctx = getTutorContext();
+      const contextualPrompt = `[Exam: ${ctx.exam} | Subject: ${ctx.subject} | Reply Language: ${ctx.lang} | Level: Beginner-friendly | Label generated practice questions as Practice, never official PYQs]\n\n${String(query || "").slice(0, 950)}`;
 
       const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
       const timer = ctrl ? window.setTimeout(() => ctrl.abort(), 12000) : null;
@@ -134,12 +198,17 @@
         const res = await fetch(url, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ type: "ai_assist", prompt: String(query || "").slice(0, 1200) }),
+          body: JSON.stringify({ type: "ai_assist", prompt: contextualPrompt }),
           signal: ctrl ? ctrl.signal : undefined,
         });
         if (!res.ok) return null;
         const data = await res.json();
-        return data && typeof data.reply === "string" && data.reply.trim() ? data.reply.trim() : null;
+        if (data && typeof data.reply === "string" && data.reply.trim()) {
+          bumpUsage();
+          this.renderQuickPrompts();
+          return data.reply.trim();
+        }
+        return null;
       } catch {
         return null;
       } finally {
@@ -169,7 +238,10 @@
       const badge = document.getElementById("mentorModeBadge");
       if (badge) {
         const hasAi = Boolean(this.getAiEndpoint());
-        badge.textContent = hasAi ? "Optional HTTPS AI Connected (Fallback Ready)" : "Local Rule-Based Mode (No API Key)";
+        const u = loadUsage();
+        badge.textContent = hasAi
+          ? `HTTPS AI Connected (${u.count}/${DAILY_AI_LIMIT} today)`
+          : "Local Rule-Based Mode (No API Key)";
         badge.className = `badge ${hasAi ? "badge-emerald" : "badge-cyan"}`;
       }
     },
@@ -203,8 +275,23 @@
       });
       const stream = document.getElementById("mentorChatStream");
       if (stream && stream.children.length === 0) {
-        appendBubble("mentor", "Hi! I'm your local, rule-based Study Mentor. Every answer uses only your saved LocalStorage stats — zero external AI APIs or fabricated numbers. Pick a quick prompt below or ask a question!");
+        const saved = storage.getJSON(HISTORY_KEY, []) || [];
+        if (Array.isArray(saved) && saved.length > 0) {
+          saved.forEach((m) => { if (m && m.role && m.text) appendBubble(m.role, m.text, false); });
+        } else {
+          appendBubble("mentor", "Hi! I'm your Study Mentor. In local mode every insight comes strictly from your saved LocalStorage data (zero fake AI). Connect an optional HTTPS AI proxy in Settings for multilingual (Hindi/English/Hinglish) tutoring!", false);
+        }
       }
+
+      document.getElementById("mentorClearChatBtn")?.addEventListener("click", () => {
+        storage.remove(HISTORY_KEY);
+        if (stream) stream.innerHTML = "";
+        appendBubble("mentor", "Conversation cleared. Ask a question or pick a quick prompt below!", false);
+      });
+
+      document.getElementById("fabMentorBtn")?.addEventListener("click", () => {
+        JobPrep.navigation?.switchView("mentor");
+      });
 
       document.getElementById("mentorPromptChips")?.addEventListener("click", (e) => {
         const btn = e.target.closest("[data-mentor-prompt]");

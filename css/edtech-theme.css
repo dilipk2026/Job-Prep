@@ -620,3 +620,37 @@
   margin-right: 5px;
   vertical-align: middle;
 }
+
+/* ===================== FLOATING MENTOR BUTTON (v48) ===================== */
+.fab-mentor {
+  position: fixed;
+  right: 22px;
+  bottom: 22px;
+  z-index: 45;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 10px 16px;
+  border-radius: var(--r-pill);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: var(--grad-primary);
+  color: #ffffff;
+  font-size: 0.84rem;
+  font-weight: 650;
+  box-shadow: 0 10px 26px -8px rgba(99, 91, 255, 0.6);
+  cursor: pointer;
+  transition: transform var(--t-fast) var(--ease), box-shadow var(--t-fast) var(--ease);
+}
+
+.fab-mentor:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 14px 30px -8px rgba(99, 91, 255, 0.72);
+}
+
+@media (max-width: 768px) {
+  .fab-mentor {
+    right: 14px;
+    bottom: 76px;
+    padding: 9px 13px;
+  }
+}

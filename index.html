@@ -2511,6 +2511,43 @@
             <span class="badge badge-cyan" id="mentorModeBadge">Local Rule-Based Mode (No API Key)</span>
           </div>
           <article class="glass-card card-pad aurora-glow-frame">
+            <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:12px;">
+              <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+                <select id="mentorExamSelect" class="select" style="width:auto;min-height:34px;font-size:0.8rem;" aria-label="Target exam context">
+                  <option>SSC CGL</option>
+                  <option>SSC CHSL</option>
+                  <option>SSC MTS</option>
+                  <option>SSC GD</option>
+                  <option>RRB NTPC</option>
+                  <option>RRB Group D</option>
+                  <option>RRB ALP</option>
+                  <option>IBPS PO</option>
+                  <option>IBPS Clerk</option>
+                  <option>SBI PO</option>
+                  <option>SBI Clerk</option>
+                  <option>UPPSC</option>
+                  <option>UPSSSC PET</option>
+                  <option>UP Police</option>
+                  <option>UP Lekhpal</option>
+                  <option>UP RO/ARO</option>
+                  <option>UPSSSC Junior Assistant</option>
+                </select>
+                <select id="mentorSubjectSelect" class="select" style="width:auto;min-height:34px;font-size:0.8rem;" aria-label="Subject tutor mode">
+                  <option>General Coach</option>
+                  <option>Mathematics</option>
+                  <option>Reasoning</option>
+                  <option>English</option>
+                  <option>General Studies</option>
+                  <option>Uttar Pradesh GK</option>
+                </select>
+                <select id="mentorLangSelect" class="select" style="width:auto;min-height:34px;font-size:0.8rem;" aria-label="Preferred reply language">
+                  <option value="English">English</option>
+                  <option value="Hindi">Hindi (हिंदी)</option>
+                  <option value="Hinglish">Hinglish</option>
+                </select>
+              </div>
+              <button type="button" class="btn btn-ghost btn-sm" id="mentorClearChatBtn">Clear Chat</button>
+            </div>
             <div class="mentor-stream" id="mentorChatStream"></div>
             <div class="mentor-prompt-row" id="mentorPromptChips"></div>
             <form id="mentorAskForm" style="display:flex;gap:10px;flex-wrap:wrap;">
@@ -3574,6 +3611,11 @@
     <button type="button" class="mbnav-btn" id="mbnavMoreBtn" aria-label="Open navigation menu" aria-expanded="false"
       aria-controls="sidebar"><span>☰</span><span>More</span></button>
   </nav>
+
+  <!-- Floating Quick-Access Study Mentor Button (v48) -->
+  <button type="button" class="fab-mentor" id="fabMentorBtn" title="Open AI Study Mentor" aria-label="Open AI Study Mentor">
+    <span aria-hidden="true">✦</span><span>Mentor</span>
+  </button>
 
   <!-- Course Detail & Learning Modal (v42) -->
   <div class="modal-backdrop hidden" id="courseDetailModal" role="dialog" aria-modal="true"
