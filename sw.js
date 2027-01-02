@@ -1,4 +1,4 @@
-const CACHE_NAME = "job-prep-v87";
+const CACHE_NAME = "job-prep-v88";
 const ASSETS = [
   "./",
   "./index.html",
@@ -125,7 +125,7 @@ self.addEventListener("fetch", (event) => {
   if (req.method !== "GET") return;
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
-  if (url.search && url.search.includes("action=")) return;
+  if (url.search && /(?:action|token|secret|auth)=/i.test(url.search)) return;
 
   const isFreshAsset =
     req.mode === "navigate" ||
