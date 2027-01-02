@@ -15,18 +15,24 @@
   <link rel="stylesheet" href="./css/edtech-theme.css" />
   <style>
     .cms-shell { display: flex; min-height: 100vh; }
-    .cms-side { width: 240px; flex-shrink: 0; background: #111827; color: #cbd5e1; padding: 18px 14px; display: flex; flex-direction: column; gap: 14px; }
+    .cms-side { width: 248px; flex-shrink: 0; background: #111827; color: #cbd5e1; padding: 18px 14px; display: flex; flex-direction: column; gap: 8px; }
     .cms-main { flex: 1; min-width: 0; padding: 24px; background: var(--bg-canvas); color: var(--text-primary); }
-    .cms-nav-btn { width: 100%; text-align: left; padding: 10px 12px; border-radius: 10px; color: #cbd5e1; background: transparent; border: 1px solid transparent; font-size: 0.88rem; cursor: pointer; }
+    .cms-nav-btn { width: 100%; text-align: left; padding: 10px 12px; border-radius: 10px; color: #cbd5e1; background: transparent; border: 1px solid transparent; font-size: 0.86rem; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
     .cms-nav-btn:hover { background: rgba(99, 91, 255, 0.16); color: #fff; }
     .cms-nav-btn.is-active { background: rgba(99, 91, 255, 0.28); border-color: rgba(99, 91, 255, 0.45); color: #fff; font-weight: 600; }
+    .cms-nav-pill { font-size: 0.7rem; padding: 1px 7px; border-radius: 999px; background: rgba(148, 163, 184, 0.22); color: #f1f5f9; }
     .cms-view { display: none; }
     .cms-view.is-active { display: block; }
     .cms-card { background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: 14px; padding: 18px; box-shadow: var(--shadow-card); margin-bottom: 16px; }
-    .cms-table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+    .cms-table { width: 100%; border-collapse: collapse; font-size: 0.83rem; min-width: 620px; }
     .cms-table th, .cms-table td { text-align: left; padding: 10px; border-bottom: 1px solid var(--border-subtle); vertical-align: top; }
-    .cms-table th { color: var(--text-muted); font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.04em; }
+    .cms-table th { color: var(--text-muted); font-size: 0.73rem; text-transform: uppercase; letter-spacing: 0.04em; }
     .cms-notice { padding: 12px 14px; border-radius: 10px; border: 1px solid var(--border-glow); background: var(--bg-sub); font-size: 0.82rem; color: var(--text-secondary); margin-bottom: 16px; line-height: 1.5; }
+    .cms-toolbar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+    .cms-textarea { width: 100%; min-height: 150px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.8rem; }
+    .cms-role-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; }
+    .cms-role-box { border: 1px solid var(--border-subtle); background: var(--bg-sub); border-radius: 10px; padding: 12px; font-size: 0.8rem; }
+    .table-wrap { overflow-x: auto; }
     @media (max-width: 820px) {
       .cms-shell { flex-direction: column; }
       .cms-side { width: 100%; flex-direction: row; flex-wrap: wrap; align-items: center; }
@@ -39,7 +45,7 @@
 <body>
   <div class="cms-shell">
     <aside class="cms-side" aria-label="CMS navigation">
-      <div>
+      <div style="margin-bottom:6px;">
         <strong style="color:#f8fafc;font-size:1.05rem;">Job Prep CMS</strong>
         <div style="font-size:0.72rem;color:#94a3b8;">Owner Content Studio</div>
       </div>
@@ -47,29 +53,43 @@
       <button type="button" class="cms-nav-btn" data-cms-view="courses">Courses &amp; Playlists</button>
       <button type="button" class="cms-nav-btn" data-cms-view="pyqs">Question Bank</button>
       <button type="button" class="cms-nav-btn" data-cms-view="ca">Current Affairs</button>
+      <button type="button" class="cms-nav-btn" data-cms-view="jobs">Recruitment Notices</button>
+      <button type="button" class="cms-nav-btn" data-cms-view="import">Bulk Import / Export</button>
+      <button type="button" class="cms-nav-btn" data-cms-view="quality">Quality Checker <span class="cms-nav-pill" id="cmsNavQualityCount">0</span></button>
       <button type="button" class="cms-nav-btn" data-cms-view="audit">Audit Log</button>
-      <button type="button" class="cms-nav-btn" data-cms-view="auth">Backend Auth</button>
-      <a class="cms-nav-btn" href="./index.html" style="margin-top:auto;text-align:center;border-color:rgba(148,163,184,0.28);">← Student App</a>
+      <button type="button" class="cms-nav-btn" data-cms-view="auth">Backend Auth &amp; RBAC</button>
+      <a class="cms-nav-btn" href="./index.html" style="margin-top:auto;justify-content:center;border-color:rgba(148,163,184,0.28);">← Student App</a>
     </aside>
 
     <main class="cms-main">
       <div class="cms-notice">
-        <strong>Security Architecture Notice:</strong> This static GitHub Pages CMS performs <strong>zero fake frontend authentication</strong> and stores zero hardcoded passwords. It manages your real local/browser stores and optionally authenticates writes to your <code>Code.gs</code> v8 backend using a <strong>session-only</strong> <code>SHARED_SECRET</code> token (never saved in Git or <code>localStorage</code>). For multi-admin RBAC (Super Admin, Content Admin, Moderator, Support) with server-side password hashing and session cookies, see <code>docs/ADMIN_BACKEND_ARCHITECTURE.md</code>.
+        <strong>Security Architecture Notice:</strong> This static GitHub Pages CMS performs <strong>zero fake frontend authentication</strong>, stores zero hardcoded passwords, and shows zero fabricated user analytics. It manages your real browser stores and optionally authenticates writes to your <code>Code.gs</code> v8 backend using a <strong>session-only</strong> <code>SHARED_SECRET</code> token (cleared when the tab closes). For true server-enforced multi-role RBAC (<code>super_admin</code>, <code>content_admin</code>, <code>recruitment_admin</code>, <code>moderator</code>, <code>analyst</code>), deploy <code>supabase/admin_cms_schema.sql</code> alongside <code>docs/ADMIN_BACKEND_ARCHITECTURE.md</code>.
       </div>
 
       <section class="cms-view is-active" id="cms-overview">
         <h1 style="font-size:1.5rem;margin-bottom:4px;">Content Overview</h1>
-        <p class="card-subtitle" style="margin-bottom:16px;">Live counts from actual stored Job Prep records (no fake user metrics).</p>
+        <p class="card-subtitle" style="margin-bottom:16px;">Live counts from actual stored Job Prep records (zero fabricated user or traffic metrics).</p>
         <div class="grid-4" id="cmsKpiGrid" style="margin-bottom:18px;"></div>
         <div class="cms-card">
           <h2 class="card-title" style="margin-bottom:8px;">Quick Actions</h2>
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            <button type="button" class="btn btn-primary btn-sm" id="cmsSyncSheetsBtn">Sync Content to Google Sheets</button>
+            <button type="button" class="btn btn-primary btn-sm" id="cmsSyncSheetsBtn">Sync Courses to Google Sheets</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="cmsExportBundleBtn">Export Full CMS Bundle (JSON)</button>
             <button type="button" class="btn btn-secondary btn-sm" id="cmsExportCoursesBtn">Export Courses JSON</button>
             <button type="button" class="btn btn-secondary btn-sm" id="cmsExportPyqBtn">Export PYQ JSON</button>
             <button type="button" class="btn btn-ghost btn-sm" id="cmsToggleThemeBtn">Toggle Light / Dark</button>
           </div>
-          <p class="field-hint" id="cmsStatusText" style="margin-top:10px;"></p>
+          <p class="field-hint" id="cmsStatusText" style="margin-top:10px;" role="status" aria-live="polite"></p>
+        </div>
+        <div class="cms-card">
+          <h2 class="card-title" style="margin-bottom:8px;">Planned Server-Side Capabilities (Requires Backend)</h2>
+          <p class="card-subtitle" style="margin-bottom:10px;">These modules are intentionally NOT mocked on static hosting. Schema support is prepared in <code>supabase/admin_cms_schema.sql</code>.</p>
+          <div class="cms-role-grid">
+            <div class="cms-role-box"><strong>Registered Students &amp; DAU</strong><div class="field-hint">Requires Supabase Auth + analytics table.</div></div>
+            <div class="cms-role-box"><strong>Multi-Admin Approval Locks</strong><div class="field-hint">Enforced via <code>content_approvals</code> RLS policies.</div></div>
+            <div class="cms-role-box"><strong>Live HTTP Link Checking</strong><div class="field-hint">Needs server-side worker (CORS blocks browser probes).</div></div>
+            <div class="cms-role-box"><strong>Email / Push Campaigns</strong><div class="field-hint">Queued via <code>notification_campaigns</code> + backend mailer.</div></div>
+          </div>
         </div>
       </section>
 
@@ -84,33 +104,53 @@
             <select id="cmsCourseExam" class="select">
               <option>All Exams</option>
               <option>SSC CGL</option>
+              <option>SSC CHSL</option>
               <option>RRB NTPC</option>
+              <option>RRB Group D</option>
               <option>IBPS PO</option>
+              <option>SBI Clerk</option>
               <option>UPPSC PCS</option>
               <option>UPSSSC PET</option>
+              <option>UP Police</option>
             </select>
-            <select id="cmsCourseVerify" class="select">
+            <select id="cmsCourseVerify" class="select" aria-label="Link verification status">
               <option value="Needs Review">Needs Review</option>
               <option value="Verified">Verified Public</option>
               <option value="Broken">Broken Link</option>
+            </select>
+            <select id="cmsCourseStage" class="select" aria-label="Editorial workflow stage">
+              <option value="Draft">Draft</option>
+              <option value="Pending Review">Pending Review</option>
+              <option value="Published">Published</option>
             </select>
             <div style="grid-column:1 / -1;">
               <button type="submit" class="btn btn-primary btn-sm">+ Add / Save Course</button>
             </div>
           </form>
         </div>
-        <div class="cms-card table-wrap">
-          <table class="cms-table">
-            <thead><tr><th>Title</th><th>Subject</th><th>Exam</th><th>Channel</th><th>Link Status</th><th>Actions</th></tr></thead>
-            <tbody id="cmsCoursesTbody"></tbody>
-          </table>
+        <div class="cms-card">
+          <div class="cms-toolbar">
+            <input type="search" id="cmsCourseSearch" class="input" style="max-width:280px;" placeholder="Search courses, subject, channel..." />
+            <select id="cmsCourseStageFilter" class="select" style="max-width:190px;" aria-label="Filter by workflow stage">
+              <option value="all">All Stages</option>
+              <option value="Draft">Draft</option>
+              <option value="Pending Review">Pending Review</option>
+              <option value="Published">Published</option>
+            </select>
+          </div>
+          <div class="table-wrap">
+            <table class="cms-table">
+              <thead><tr><th>Title</th><th>Subject</th><th>Exam</th><th>Channel</th><th>Workflow</th><th>Link Status</th><th>Actions</th></tr></thead>
+              <tbody id="cmsCoursesTbody"></tbody>
+            </table>
+          </div>
         </div>
       </section>
 
       <section class="cms-view" id="cms-pyqs">
         <h1 style="font-size:1.5rem;margin-bottom:12px;">Question Bank Manager</h1>
         <div class="cms-card">
-          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-bottom:12px;">
+          <div class="cms-toolbar">
             <input type="search" id="cmsPyqSearch" class="input" style="max-width:300px;" placeholder="Search questions, exam, topic..." />
             <button type="button" class="btn btn-secondary btn-sm" id="cmsPyqExportBtn">Export JSON</button>
           </div>
@@ -141,21 +181,140 @@
               <option>Uttar Pradesh Current Affairs</option>
             </select>
             <input type="url" id="cmsCaUrl" class="input" placeholder="Official source URL (https://...)" />
-            <input type="text" id="cmsCaSummary" class="input" placeholder="Short verified fact / summary" />
-            <button type="submit" class="btn btn-primary btn-sm">+ Publish Entry</button>
+            <input type="text" id="cmsCaSource" class="input" placeholder="Source name (e.g. PIB, RBI)" />
+            <select id="cmsCaStage" class="select" aria-label="Editorial workflow stage">
+              <option value="Draft">Draft</option>
+              <option value="Pending Review">Pending Review</option>
+              <option value="Published" selected>Published</option>
+            </select>
+            <input type="text" id="cmsCaSummary" class="input" style="grid-column:1 / -1;" placeholder="Short verified fact / exam takeaway" />
+            <div style="grid-column:1 / -1;">
+              <button type="submit" class="btn btn-primary btn-sm">+ Save Current Affairs Entry</button>
+            </div>
           </form>
         </div>
         <div class="cms-card table-wrap">
           <table class="cms-table">
-            <thead><tr><th>Date</th><th>Category</th><th>Headline</th><th>Source</th><th>Actions</th></tr></thead>
+            <thead><tr><th>Date</th><th>Category</th><th>Headline</th><th>Stage</th><th>Source</th><th>Actions</th></tr></thead>
             <tbody id="cmsCaTbody"></tbody>
           </table>
+        </div>
+      </section>
+
+      <section class="cms-view" id="cms-jobs">
+        <h1 style="font-size:1.5rem;margin-bottom:4px;">Recruitment Notice Tracker CMS</h1>
+        <p class="card-subtitle" style="margin-bottom:12px;">Shares <code>examTracker_jobTracker_v21</code> with the Student App Resources module. Zero fake vacancies are pre-loaded.</p>
+        <div class="cms-card">
+          <form id="cmsAddJobForm" class="form-grid-3">
+            <input type="text" id="cmsJobTitle" class="input" placeholder="Official recruitment notice title" required />
+            <select id="cmsJobCategory" class="select">
+              <option>SSC</option>
+              <option>Railway</option>
+              <option>Banking</option>
+              <option>UP Govt</option>
+              <option>Other</option>
+            </select>
+            <input type="date" id="cmsJobLastDate" class="input" aria-label="Closing date" />
+            <input type="url" id="cmsJobUrl" class="input" placeholder="Official notification URL (https://...)" />
+            <select id="cmsJobStatus" class="select">
+              <option>Interested</option>
+              <option>Preparing</option>
+              <option>Application Started</option>
+              <option>Applied</option>
+              <option>Not Interested</option>
+            </select>
+            <input type="text" id="cmsJobNotes" class="input" placeholder="Eligibility / fee / note (optional)" />
+            <div style="grid-column:1 / -1;">
+              <button type="submit" class="btn btn-primary btn-sm">+ Add Verified Notice</button>
+            </div>
+          </form>
+        </div>
+        <div class="cms-card">
+          <div class="cms-toolbar">
+            <select id="cmsJobCatFilter" class="select" style="max-width:180px;" aria-label="Filter recruitment category">
+              <option value="all">All Categories</option>
+              <option>SSC</option>
+              <option>Railway</option>
+              <option>Banking</option>
+              <option>UP Govt</option>
+              <option>Other</option>
+            </select>
+            <button type="button" class="btn btn-secondary btn-sm" id="cmsExportJobsBtn">Export Notices JSON</button>
+          </div>
+          <div class="table-wrap">
+            <table class="cms-table">
+              <thead><tr><th>Title</th><th>Category</th><th>Closing Date</th><th>Status</th><th>Official Link</th><th>Actions</th></tr></thead>
+              <tbody id="cmsJobsTbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section class="cms-view" id="cms-import">
+        <h1 style="font-size:1.5rem;margin-bottom:4px;">Bulk Import &amp; Export (Dry-Run Safe)</h1>
+        <p class="card-subtitle" style="margin-bottom:12px;">Preview new, duplicate, and invalid records before committing. Existing records are never silently overwritten.</p>
+        <div class="cms-card">
+          <div class="cms-toolbar" style="justify-content:flex-start;">
+            <select id="cmsImportTarget" class="select" style="max-width:220px;" aria-label="Target dataset">
+              <option value="courses">Courses &amp; Playlists (JSON / CSV)</option>
+              <option value="ca">Current Affairs (JSON / CSV)</option>
+              <option value="jobs">Recruitment Notices (JSON / CSV)</option>
+            </select>
+            <label class="btn btn-secondary btn-sm" style="cursor:pointer;">
+              Load File
+              <input type="file" id="cmsImportFile" accept=".json,.csv,application/json,text/csv" style="display:none;" />
+            </label>
+            <button type="button" class="btn btn-primary btn-sm" id="cmsImportPreviewBtn">Preview / Validate</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="cmsImportCommitBtn" disabled>Import Valid New Rows</button>
+          </div>
+          <p class="field-hint" style="margin-bottom:8px;">
+            CSV headers — Courses: <code>title,url,subject,portal,exam,verifyStatus,editorialStatus</code> • Current Affairs: <code>headline,date,category,sourceUrl,source,summary,editorialStatus</code> • Jobs: <code>title,category,lastDate,url,status,notes</code>
+          </p>
+          <textarea id="cmsImportTextarea" class="input cms-textarea" placeholder='Paste JSON array or CSV rows here...'></textarea>
+          <div id="cmsImportSummary" style="margin-top:12px;font-size:0.84rem;"></div>
+        </div>
+        <div class="cms-card">
+          <h2 class="card-title" style="margin-bottom:8px;">Full Backup Exports</h2>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-secondary btn-sm" id="cmsExportBundleBtn2">Download Full CMS Bundle (JSON)</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="cmsExportCaBtn">Export Current Affairs JSON</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="cmsExportJobsBtn2">Export Recruitment JSON</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="cms-view" id="cms-quality">
+        <h1 style="font-size:1.5rem;margin-bottom:4px;">Content Quality &amp; Metadata Checker</h1>
+        <p class="card-subtitle" style="margin-bottom:12px;">Audits actual local metadata for duplicate URLs/titles, missing attribution, non-HTTPS URLs, broken flags, and expired deadlines. <strong>Note:</strong> Live HTTP 200/404 reachability checks require a server-side worker (CORS blocks browser probes) — no fake check results are reported.</p>
+        <div class="cms-card">
+          <div class="cms-toolbar">
+            <div id="cmsQualitySummary" style="font-size:0.88rem;font-weight:600;"></div>
+            <button type="button" class="btn btn-secondary btn-sm" id="cmsQualityRefreshBtn">Re-run Audit</button>
+          </div>
+          <div class="table-wrap">
+            <table class="cms-table">
+              <thead><tr><th>Severity</th><th>Store</th><th>Issue</th><th>Record</th></tr></thead>
+              <tbody id="cmsQualityTbody"></tbody>
+            </table>
+          </div>
         </div>
       </section>
 
       <section class="cms-view" id="cms-audit">
         <h1 style="font-size:1.5rem;margin-bottom:12px;">Audit Log</h1>
         <div class="cms-card">
+          <div class="cms-toolbar">
+            <select id="cmsAuditEntityFilter" class="select" style="max-width:200px;" aria-label="Filter audit entity">
+              <option value="all">All Entities</option>
+              <option value="Course">Course</option>
+              <option value="PYQ">PYQ</option>
+              <option value="CurrentAffairs">CurrentAffairs</option>
+              <option value="Recruitment">Recruitment</option>
+              <option value="BulkImport">BulkImport</option>
+              <option value="Auth">Auth</option>
+            </select>
+            <button type="button" class="btn btn-secondary btn-sm" id="cmsExportAuditCsvBtn">Export Audit CSV</button>
+          </div>
           <p class="card-subtitle" style="margin-bottom:12px;">Tracks local CMS mutations &amp; sync events. Never logs secrets or tokens.</p>
           <div class="table-wrap">
             <table class="cms-table">
@@ -167,17 +326,27 @@
       </section>
 
       <section class="cms-view" id="cms-auth">
-        <h1 style="font-size:1.5rem;margin-bottom:12px;">Server-Verified Backend Token (`Code.gs` v8)</h1>
+        <h1 style="font-size:1.5rem;margin-bottom:12px;">Server-Verified Backend Token (<code>Code.gs</code> v8) &amp; RBAC</h1>
         <div class="cms-card">
           <p class="card-subtitle" style="margin-bottom:12px;">
             Enter the <code>SHARED_SECRET</code> configured inside your Google Apps Script <code>Code.gs</code>. It is stored ONLY in <strong>sessionStorage</strong> (cleared automatically when this browser tab closes) and sent only over HTTPS to your Web App.
           </p>
           <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
-            <input type="password" id="cmsTokenInput" class="input" style="max-width:300px;" placeholder="Code.gs SHARED_SECRET" />
+            <input type="password" id="cmsTokenInput" class="input" style="max-width:300px;" placeholder="Code.gs SHARED_SECRET" autocomplete="off" />
             <button type="button" class="btn btn-primary btn-sm" id="cmsSaveTokenBtn">Set Session Token</button>
             <button type="button" class="btn btn-ghost btn-sm" id="cmsClearTokenBtn">Clear Token</button>
           </div>
           <p class="field-hint" id="cmsAuthStatus" style="margin-top:10px;"></p>
+        </div>
+        <div class="cms-card">
+          <h2 class="card-title" style="margin-bottom:8px;">Multi-Role RBAC Matrix (Defined in <code>supabase/admin_cms_schema.sql</code>)</h2>
+          <div class="cms-role-grid">
+            <div class="cms-role-box"><strong>Super Admin</strong><div class="field-hint">Full platform, roles, settings, campaigns &amp; audit read.</div></div>
+            <div class="cms-role-box"><strong>Content Admin</strong><div class="field-hint">Courses, playlists, PYQs, mock tests, CA &amp; PDFs.</div></div>
+            <div class="cms-role-box"><strong>Recruitment Admin</strong><div class="field-hint">Verified official notices, dates &amp; link logs.</div></div>
+            <div class="cms-role-box"><strong>Moderator</strong><div class="field-hint">Community reports, hide/lock &amp; safety actions.</div></div>
+            <div class="cms-role-box"><strong>Analyst</strong><div class="field-hint">Read-only access to logs, imports &amp; link reports.</div></div>
+          </div>
         </div>
       </section>
     </main>

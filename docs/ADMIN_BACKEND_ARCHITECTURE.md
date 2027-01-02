@@ -17,6 +17,8 @@ Accordingly, **`admin.html`** serves honestly as an **Owner Content Studio** tha
 
 ## Upgrade Path: True Multi-Role Backend (Supabase / Firebase / Node + Postgres)
 
+A ready-to-apply Postgres RBAC + Editorial CMS migration is included at **`supabase/admin_cms_schema.sql`** (apply after `supabase/schema.sql` and `supabase/community_schema.sql`). It defines the 5 roles (`super_admin`, `content_admin`, `recruitment_admin`, `moderator`, `analyst`), `public.has_admin_permission(resource, action)` RLS helper, `content_revisions`, `content_approvals`, `recruitment_notices`, `import_jobs`, `link_verification_logs`, `platform_settings`, `notification_campaigns`, and append-only `admin_audit_logs` with zero hardcoded passwords.
+
 When moving from a personal/single-owner deployment to a multi-user platform, adopt this relational schema and server-side API contract:
 
 ### Core Database Tables

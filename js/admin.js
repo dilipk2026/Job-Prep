@@ -1,7 +1,7 @@
 /**
  * js/admin.js — Owner CMS & Content Management Studio Controller
  * Manages real browser stores & optional Code.gs v8 server-verified writes.
- * ZERO hardcoded passwords, ZERO fake auth, ZERO fake user counts.
+ * ZERO hardcoded passwords, ZERO fake auth, ZERO fake user counts, ZERO fake HTTP checks.
  * Admin token is kept strictly in sessionStorage (cleared on tab close).
  */
 
@@ -9,13 +9,18 @@
   "use strict";
 
   const JobPrep = (window.JobPrep = window.JobPrep || {});
-  const esc = (s) => (JobPrep.utils?.escapeHtml ? JobPrep.utils.escapeHtml(s) : String(s ?? ""));
-  const safeUrl = (u) => (JobPrep.utils?.safeUrl ? JobPrep.utils.safeUrl(u) : "");
+  const utils = JobPrep.utils || {};
+  const esc = (s) => (utils.escapeHtml ? utils.escapeHtml(s) : String(s ?? ""));
+  const safeUrl = (u) => (utils.safeUrl ? utils.safeUrl(u) : "");
+  const csvEscape = (v) => (utils.csvEscape ? utils.csvEscape(v) : `"${String(v ?? "").replace(/"/g, '""')}"`);
+  const parseCsvLine = (line) => (utils.parseCsvLine ? utils.parseCsvLine(line) : String(line || "").split(",").map((x) => x.trim()));
+  const stripDangerous = (obj) => (utils.stripDangerousKeys ? utils.stripDangerousKeys(obj) : obj);
 
   const KEYS = {
     courses: "examTracker_courseVideos_v17",
     pyqs: "examTracker_pyqBank_v13",
     ca: "examTracker_currentAffairs_v4",
+    jobs: "examTracker_jobTracker_v21",
     mocks: "examTracker_mocks_v3",
     srs: "examTracker_srs_v3",
     notes: "examTracker_notesLib_v15",
@@ -25,10 +30,16 @@
     sessionToken: "jobPrep_cmsSessionToken_v1",
   };
 
+  const STAGES = ["Draft", "Pending Review", "Published"];
+  const VERIFY_STATES = ["Needs Review", "Verified", "Broken"];
+  const JOB_STATUSES = ["Interested", "Preparing", "Application Started", "Applied", "Not Interested"];
+
+  let pendingImport = null; // { target, rows: [] }
+
   function readJSON(key, fallback) {
     try {
       const raw = window.localStorage.getItem(key);
-      return raw ? JSON.parse(raw) : fallback;
+      return raw ? stripDangerous(JSON.parse(raw)) : fallback;
     } catch {
       return fallback;
     }
@@ -47,6 +58,23 @@
     try { return window.sessionStorage.getItem(KEYS.sessionToken) || ""; } catch { return ""; }
   }
 
+  function todayIso() {
+    const d = new Date();
+    const m = String(d.getMonth() + 1).padStart(2, "0");
+    const day = String(d.getDate()).padStart(2, "0");
+    return `${d.getFullYear()}-${m}-${day}`;
+  }
+
+  function isHttpsUrl(raw) {
+    const s = String(raw || "").trim();
+    if (!s) return false;
+    try {
+      return new URL(s).protocol === "https:";
+    } catch {
+      return false;
+    }
+  }
+
   function logAudit(action, entity, recordId) {
     const arr = readJSON(KEYS.audit, []);
     arr.unshift({
@@ -55,12 +83,18 @@
       entity: String(entity || ""),
       recordId: String(recordId || ""),
     });
-    writeJSON(KEYS.audit, arr.slice(0, 100));
+    writeJSON(KEYS.audit, arr.slice(0, 200));
   }
 
   function setStatus(msg) {
     const el = document.getElementById("cmsStatusText");
     if (el) el.textContent = msg;
+  }
+
+  function stageBadgeClass(stage) {
+    if (stage === "Published") return "badge-emerald";
+    if (stage === "Pending Review") return "badge-amber";
+    return "badge-slate";
   }
 
   async function postToSheet(payload) {
@@ -76,27 +110,112 @@
     }
   }
 
+  function computeQualityIssues() {
+    const issues = [];
+    const courses = readJSON(KEYS.courses, []) || [];
+    const ca = readJSON(KEYS.ca, []) || [];
+    const jobs = readJSON(KEYS.jobs, []) || [];
+    const today = todayIso();
+
+    const seenCourseUrls = new Set();
+    const seenCourseTitles = new Set();
+    courses.forEach((c) => {
+      if (!c) return;
+      const label = String(c.title || c.id || "Untitled course");
+      if (!isHttpsUrl(c.url)) {
+        issues.push({ severity: "High", store: "Courses", issue: "Missing or non-HTTPS URL", record: label });
+      } else {
+        const keyUrl = String(c.url).trim().toLowerCase().replace(/\/+$/, "");
+        if (seenCourseUrls.has(keyUrl)) {
+          issues.push({ severity: "Medium", store: "Courses", issue: "Duplicate course URL", record: label });
+        }
+        seenCourseUrls.add(keyUrl);
+      }
+      const keyTitle = String(c.title || "").trim().toLowerCase();
+      if (keyTitle) {
+        if (seenCourseTitles.has(keyTitle)) {
+          issues.push({ severity: "Low", store: "Courses", issue: "Duplicate course title", record: label });
+        }
+        seenCourseTitles.add(keyTitle);
+      }
+      if (!String(c.subject || "").trim()) {
+        issues.push({ severity: "Low", store: "Courses", issue: "Missing subject tag", record: label });
+      }
+      if (!String(c.portal || "").trim()) {
+        issues.push({ severity: "Low", store: "Courses", issue: "Missing channel / teacher attribution", record: label });
+      }
+      if (c.verifyStatus === "Broken") {
+        issues.push({ severity: "High", store: "Courses", issue: "Marked Broken — needs replacement URL", record: label });
+      } else if (!c.verifyStatus || c.verifyStatus === "Needs Review") {
+        issues.push({ severity: "Low", store: "Courses", issue: "Link verification status: Needs Review", record: label });
+      }
+    });
+
+    const seenHeadlines = new Set();
+    ca.forEach((a) => {
+      if (!a) return;
+      const label = String(a.headline || a.id || "Untitled CA");
+      const hKey = String(a.headline || "").trim().toLowerCase();
+      if (hKey && seenHeadlines.has(hKey)) {
+        issues.push({ severity: "Medium", store: "Current Affairs", issue: "Duplicate headline", record: label });
+      }
+      if (hKey) seenHeadlines.add(hKey);
+      if (a.sourceUrl && !isHttpsUrl(a.sourceUrl)) {
+        issues.push({ severity: "High", store: "Current Affairs", issue: "Non-HTTPS source URL", record: label });
+      }
+      if (!String(a.sourceUrl || "").trim() && !String(a.source || "").trim()) {
+        issues.push({ severity: "Medium", store: "Current Affairs", issue: "Missing source attribution", record: label });
+      }
+      if (!String(a.summary || a.keyFact || "").trim()) {
+        issues.push({ severity: "Low", store: "Current Affairs", issue: "Missing summary / key fact", record: label });
+      }
+    });
+
+    jobs.forEach((j) => {
+      if (!j) return;
+      const label = String(j.title || j.id || "Untitled notice");
+      if (j.url && !isHttpsUrl(j.url)) {
+        issues.push({ severity: "High", store: "Recruitment", issue: "Non-HTTPS official URL", record: label });
+      }
+      if (!String(j.url || "").trim()) {
+        issues.push({ severity: "Medium", store: "Recruitment", issue: "Missing official notification URL", record: label });
+      }
+      if (j.lastDate && j.lastDate < today && j.status !== "Applied" && j.status !== "Not Interested") {
+        issues.push({ severity: "Medium", store: "Recruitment", issue: `Closing date passed (${j.lastDate})`, record: label });
+      }
+    });
+
+    return issues;
+  }
+
   function renderOverview() {
     const grid = document.getElementById("cmsKpiGrid");
     if (!grid) return;
     const courses = readJSON(KEYS.courses, []) || [];
     const pyqs = readJSON(KEYS.pyqs, []) || [];
     const ca = readJSON(KEYS.ca, []) || [];
+    const jobs = readJSON(KEYS.jobs, []) || [];
     const mocks = readJSON(KEYS.mocks, []) || [];
-    const srs = readJSON(KEYS.srs, []) || [];
     const notes = readJSON(KEYS.notes, []) || [];
     const audit = readJSON(KEYS.audit, []) || [];
-    const unverified = courses.filter((c) => c && c.verifyStatus === "Needs Review").length;
+    const issues = computeQualityIssues();
+    const highIssues = issues.filter((x) => x.severity === "High").length;
+    const pendingItems =
+      courses.filter((c) => c && (c.editorialStatus === "Draft" || c.editorialStatus === "Pending Review")).length +
+      ca.filter((a) => a && (a.editorialStatus === "Draft" || a.editorialStatus === "Pending Review")).length;
+
+    const pill = document.getElementById("cmsNavQualityCount");
+    if (pill) pill.textContent = String(issues.length);
 
     const cards = [
-      ["Free Courses / Playlists", courses.length, `${unverified} needing link review`],
+      ["Free Courses / Playlists", courses.length, `${courses.filter((c) => c && c.verifyStatus === "Needs Review").length} needing link review`],
       ["PYQ Bank Questions", pyqs.length, "Verified / user-entered"],
       ["Current Affairs", ca.length, "Saved / RSS-fetched"],
+      ["Recruitment Notices", jobs.length, `${jobs.filter((j) => j && j.lastDate && j.lastDate >= todayIso()).length} active closing dates`],
+      ["Draft / Pending Review", pendingItems, "Editorial workflow queue"],
+      ["Quality Flags", issues.length, `${highIssues} high severity`],
       ["Logged Mock Tests", mocks.length, "Actual student history"],
-      ["SRS Flashcards", srs.length, "1–3–7–21 revision queue"],
-      ["Digital Notes", notes.length, "Workspace records"],
-      ["Audit Log Events", audit.length, "CMS mutations logged"],
-      ["Backend Token", getSessionToken() ? "Set (Session)" : "Not Set", "sessionStorage only"],
+      ["Digital Notes", notes.length, `${audit.length} audit events • ${getSessionToken() ? "Token set" : "No token"}`],
     ];
 
     grid.innerHTML = cards
@@ -114,26 +233,38 @@
   function renderCourses() {
     const tb = document.getElementById("cmsCoursesTbody");
     if (!tb) return;
-    const list = readJSON(KEYS.courses, []) || [];
+    const q = (document.getElementById("cmsCourseSearch")?.value || "").trim().toLowerCase();
+    const stFilter = document.getElementById("cmsCourseStageFilter")?.value || "all";
+    const list = (readJSON(KEYS.courses, []) || []).filter((c) => {
+      if (!c) return false;
+      const stage = c.editorialStatus || "Published";
+      if (stFilter !== "all" && stage !== stFilter) return false;
+      if (q && !`${c.title} ${c.subject} ${c.portal} ${c.exam}`.toLowerCase().includes(q)) return false;
+      return true;
+    });
     if (!list.length) {
-      tb.innerHTML = `<tr><td colspan="6" class="text-muted">No courses saved yet.</td></tr>`;
+      tb.innerHTML = `<tr><td colspan="7" class="text-muted">No matching courses found.</td></tr>`;
       return;
     }
     tb.innerHTML = list
       .map((c) => {
         const st = c.verifyStatus || "Needs Review";
         const badgeCls = st === "Verified" ? "badge-emerald" : (st === "Broken" ? "badge-rose" : "badge-amber");
+        const stage = c.editorialStatus || "Published";
+        const href = safeUrl(c.url);
         return `
           <tr>
             <td><strong>${esc(c.title)}</strong><div class="field-hint">${esc(c.url || "")}</div></td>
             <td>${esc(c.subject || "")}</td>
             <td>${esc(c.exam || "All Exams")}</td>
             <td>${esc(c.portal || "")}</td>
+            <td><span class="badge ${stageBadgeClass(stage)}">${esc(stage)}</span></td>
             <td><span class="badge ${badgeCls}">${esc(st)}</span></td>
             <td>
               <div style="display:flex;gap:6px;flex-wrap:wrap;">
-                <a class="btn btn-ghost btn-sm" href="${esc(safeUrl(c.url) || "#")}" target="_blank" rel="noopener noreferrer">Open ↗</a>
-                <button type="button" class="btn btn-secondary btn-sm" data-cms-c-verify="${esc(c.id)}">Cycle Status</button>
+                ${href ? `<a class="btn btn-ghost btn-sm" href="${esc(href)}" target="_blank" rel="noopener noreferrer">Open ↗</a>` : ""}
+                <button type="button" class="btn btn-secondary btn-sm" data-cms-c-stage="${esc(c.id)}">Stage</button>
+                <button type="button" class="btn btn-secondary btn-sm" data-cms-c-verify="${esc(c.id)}">Link</button>
                 <button type="button" class="icon-btn danger" data-cms-c-del="${esc(c.id)}" title="Delete">✕</button>
               </div>
             </td>
@@ -173,30 +304,95 @@
     if (!tb) return;
     const list = readJSON(KEYS.ca, []) || [];
     if (!list.length) {
-      tb.innerHTML = `<tr><td colspan="5" class="text-muted">No Current Affairs saved yet.</td></tr>`;
+      tb.innerHTML = `<tr><td colspan="6" class="text-muted">No Current Affairs saved yet.</td></tr>`;
       return;
     }
     tb.innerHTML = list
       .slice(0, 60)
-      .map(
-        (a) => `
+      .map((a) => {
+        const stage = a.editorialStatus || "Published";
+        const href = safeUrl(a.sourceUrl);
+        return `
         <tr>
           <td>${esc(a.date || "")}</td>
           <td><span class="badge badge-cyan">${esc(a.category || "News")}</span></td>
           <td><strong>${esc(a.headline)}</strong><div class="field-hint">${esc(a.summary || a.keyFact || "")}</div></td>
-          <td>${a.sourceUrl ? `<a href="${esc(safeUrl(a.sourceUrl) || "#")}" target="_blank" rel="noopener noreferrer">${esc(a.source || "Source")} ↗</a>` : esc(a.source || "Manual")}</td>
-          <td><button type="button" class="icon-btn danger" data-cms-ca-del="${esc(a.id)}" title="Delete">✕</button></td>
-        </tr>`
-      )
+          <td><span class="badge ${stageBadgeClass(stage)}">${esc(stage)}</span></td>
+          <td>${href ? `<a href="${esc(href)}" target="_blank" rel="noopener noreferrer">${esc(a.source || "Source")} ↗</a>` : esc(a.source || "Manual")}</td>
+          <td>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <button type="button" class="btn btn-secondary btn-sm" data-cms-ca-stage="${esc(a.id)}">Stage</button>
+              <button type="button" class="icon-btn danger" data-cms-ca-del="${esc(a.id)}" title="Delete">✕</button>
+            </div>
+          </td>
+        </tr>`;
+      })
+      .join("");
+  }
+
+  function renderJobs() {
+    const tb = document.getElementById("cmsJobsTbody");
+    if (!tb) return;
+    const cat = document.getElementById("cmsJobCatFilter")?.value || "all";
+    const list = (readJSON(KEYS.jobs, []) || []).filter((j) => j && (cat === "all" || j.category === cat));
+    if (!list.length) {
+      tb.innerHTML = `<tr><td colspan="6" class="text-muted">No recruitment notices recorded yet.</td></tr>`;
+      return;
+    }
+    const today = todayIso();
+    tb.innerHTML = list
+      .map((j) => {
+        const href = safeUrl(j.url);
+        const closed = j.lastDate && j.lastDate < today;
+        return `
+          <tr>
+            <td><strong>${esc(j.title)}</strong>${j.notes ? `<div class="field-hint">${esc(j.notes)}</div>` : ""}</td>
+            <td><span class="badge badge-purple">${esc(j.category || "Govt")}</span></td>
+            <td>${j.lastDate ? `${esc(j.lastDate)} ${closed ? `<span class="badge badge-slate">Closed</span>` : `<span class="badge badge-emerald">Open</span>`}` : "—"}</td>
+            <td>
+              <select class="select" style="width:auto;min-height:30px;padding:3px 8px;font-size:0.75rem;" data-cms-job-status="${esc(j.id)}" aria-label="Status">
+                ${JOB_STATUSES.map((s) => `<option value="${esc(s)}" ${j.status === s ? "selected" : ""}>${esc(s)}</option>`).join("")}
+              </select>
+            </td>
+            <td>${href ? `<a href="${esc(href)}" target="_blank" rel="noopener noreferrer">Official ↗</a>` : "—"}</td>
+            <td><button type="button" class="icon-btn danger" data-cms-job-del="${esc(j.id)}" title="Delete">✕</button></td>
+          </tr>`;
+      })
+      .join("");
+  }
+
+  function renderQuality() {
+    const tb = document.getElementById("cmsQualityTbody");
+    const sum = document.getElementById("cmsQualitySummary");
+    if (!tb) return;
+    const issues = computeQualityIssues();
+    const hi = issues.filter((i) => i.severity === "High").length;
+    const med = issues.filter((i) => i.severity === "Medium").length;
+    const lo = issues.filter((i) => i.severity === "Low").length;
+    if (sum) {
+      sum.textContent = issues.length
+        ? `${issues.length} local metadata flag(s): ${hi} High • ${med} Medium • ${lo} Low`
+        : "No local metadata issues found.";
+    }
+    if (!issues.length) {
+      tb.innerHTML = `<tr><td colspan="4" class="text-muted">All local metadata checks passed (live HTTP link reachability requires a server worker).</td></tr>`;
+      return;
+    }
+    tb.innerHTML = issues
+      .map((i) => {
+        const cls = i.severity === "High" ? "badge-rose" : (i.severity === "Medium" ? "badge-amber" : "badge-slate");
+        return `<tr><td><span class="badge ${cls}">${esc(i.severity)}</span></td><td>${esc(i.store)}</td><td>${esc(i.issue)}</td><td>${esc(i.record)}</td></tr>`;
+      })
       .join("");
   }
 
   function renderAudit() {
     const tb = document.getElementById("cmsAuditTbody");
     if (!tb) return;
-    const localAudit = readJSON(KEYS.audit, []) || [];
+    const filter = document.getElementById("cmsAuditEntityFilter")?.value || "all";
+    const localAudit = (readJSON(KEYS.audit, []) || []).filter((r) => r && (filter === "all" || r.entity === filter));
     if (!localAudit.length) {
-      tb.innerHTML = `<tr><td colspan="4" class="text-muted">No CMS actions recorded yet.</td></tr>`;
+      tb.innerHTML = `<tr><td colspan="4" class="text-muted">No matching CMS actions recorded yet.</td></tr>`;
       return;
     }
     tb.innerHTML = localAudit
@@ -209,6 +405,8 @@
     renderCourses();
     renderPyqs();
     renderCa();
+    renderJobs();
+    renderQuality();
     renderAudit();
     const authEl = document.getElementById("cmsAuthStatus");
     if (authEl) {
@@ -216,6 +414,134 @@
         ? "Session token is set (kept in sessionStorage only — cleared when tab closes)."
         : "No session token set. Local edits work; server-protected Code.gs calls require your SHARED_SECRET.";
     }
+  }
+
+  function downloadJson(name, data) {
+    if (utils.downloadFile) {
+      utils.downloadFile(name, JSON.stringify(data, null, 2), "application/json");
+    }
+  }
+
+  function exportBundle() {
+    const bundle = {
+      schemaVersion: "job-prep-cms-bundle-v1",
+      exportedAt: new Date().toISOString(),
+      courses: readJSON(KEYS.courses, []),
+      pyqs: readJSON(KEYS.pyqs, []),
+      currentAffairs: readJSON(KEYS.ca, []),
+      recruitmentNotices: readJSON(KEYS.jobs, []),
+      auditLog: readJSON(KEYS.audit, []),
+    };
+    downloadJson("job-prep-cms-full-bundle.json", bundle);
+    logAudit("export_bundle", "BulkImport", "all");
+    renderAudit();
+    setStatus("Exported full CMS JSON bundle (courses, PYQs, CA, recruitment notices & audit log).");
+  }
+
+  function parseImportPayload(raw, target) {
+    const text = String(raw || "").trim();
+    if (!text) return { error: "Paste JSON array or CSV content first." };
+    let rows = [];
+    if (text.startsWith("[") || text.startsWith("{")) {
+      try {
+        const parsed = stripDangerous(JSON.parse(text));
+        rows = Array.isArray(parsed) ? parsed : [parsed];
+      } catch {
+        return { error: "Invalid JSON syntax." };
+      }
+    } else {
+      const lines = text.split(/\r?\n/).filter((l) => l.trim());
+      if (lines.length < 2) return { error: "CSV requires a header row plus at least one data row." };
+      const headers = parseCsvLine(lines[0]).map((h) => h.trim());
+      rows = lines.slice(1).map((line) => {
+        const cols = parseCsvLine(line);
+        const obj = {};
+        headers.forEach((h, idx) => { obj[h] = cols[idx] ?? ""; });
+        return obj;
+      });
+    }
+
+    const existingKey = target === "courses" ? KEYS.courses : (target === "ca" ? KEYS.ca : KEYS.jobs);
+    const existing = readJSON(existingKey, []) || [];
+    const dupSet = new Set(
+      existing.map((item) => {
+        if (target === "courses") return String(item?.url || "").trim().toLowerCase();
+        if (target === "ca") return String(item?.headline || "").trim().toLowerCase();
+        return `${String(item?.title || "").trim().toLowerCase()}|${String(item?.lastDate || "").trim()}`;
+      }).filter(Boolean)
+    );
+
+    const validNew = [];
+    let duplicateCount = 0;
+    let invalidCount = 0;
+
+    rows.forEach((r) => {
+      if (!r || typeof r !== "object") { invalidCount += 1; return; }
+      if (target === "courses") {
+        const title = String(r.title || "").trim();
+        const url = safeUrl(r.url);
+        if (!title || !isHttpsUrl(url)) { invalidCount += 1; return; }
+        const dk = url.toLowerCase();
+        if (dupSet.has(dk)) { duplicateCount += 1; return; }
+        dupSet.add(dk);
+        validNew.push({
+          id: utils.uid ? utils.uid("vid") : `vid_${Date.now()}_${validNew.length}`,
+          title,
+          url,
+          subject: String(r.subject || "General Knowledge").trim(),
+          portal: String(r.portal || r.channel || "Open Portal").trim(),
+          exam: String(r.exam || "All Exams").trim(),
+          language: String(r.language || "English").trim(),
+          level: String(r.level || "Beginner").trim(),
+          status: "Not Started",
+          bookmarked: false,
+          verifyStatus: VERIFY_STATES.includes(r.verifyStatus) ? r.verifyStatus : "Needs Review",
+          editorialStatus: STAGES.includes(r.editorialStatus) ? r.editorialStatus : "Draft",
+        });
+      } else if (target === "ca") {
+        const headline = String(r.headline || "").trim();
+        const date = String(r.date || r.publishedDate || todayIso()).trim();
+        if (!headline) { invalidCount += 1; return; }
+        const dk = headline.toLowerCase();
+        if (dupSet.has(dk)) { duplicateCount += 1; return; }
+        dupSet.add(dk);
+        const srcUrl = r.sourceUrl ? safeUrl(r.sourceUrl) : "";
+        validNew.push({
+          id: utils.uid ? utils.uid("ca") : `ca_${Date.now()}_${validNew.length}`,
+          headline,
+          date,
+          publishedDate: date,
+          category: String(r.category || "National News").trim(),
+          sourceUrl: srcUrl && isHttpsUrl(srcUrl) ? srcUrl : "",
+          source: String(r.source || "CMS Bulk Import").trim(),
+          summary: String(r.summary || r.keyFact || "").trim(),
+          keyFact: String(r.keyFact || r.summary || "").trim(),
+          editorialStatus: STAGES.includes(r.editorialStatus) ? r.editorialStatus : "Draft",
+          read: false,
+          bookmarked: false,
+        });
+      } else {
+        const title = String(r.title || "").trim();
+        if (!title) { invalidCount += 1; return; }
+        const lastDate = String(r.lastDate || "").trim();
+        const dk = `${title.toLowerCase()}|${lastDate}`;
+        if (dupSet.has(dk)) { duplicateCount += 1; return; }
+        dupSet.add(dk);
+        const jUrl = r.url ? safeUrl(r.url) : "";
+        validNew.push({
+          id: utils.uid ? utils.uid("job") : `job_${Date.now()}_${validNew.length}`,
+          title,
+          category: String(r.category || "Other").trim(),
+          lastDate,
+          url: jUrl && isHttpsUrl(jUrl) ? jUrl : "",
+          status: JOB_STATUSES.includes(r.status) ? r.status : "Interested",
+          notes: String(r.notes || "").trim(),
+          addedAt: new Date().toISOString(),
+        });
+      }
+    });
+
+    return { validNew, duplicateCount, invalidCount, total: rows.length };
   }
 
   function init() {
@@ -253,14 +579,18 @@
       renderAll();
     });
 
+    // Courses
+    document.getElementById("cmsCourseSearch")?.addEventListener("input", () => renderCourses());
+    document.getElementById("cmsCourseStageFilter")?.addEventListener("change", () => renderCourses());
+
     document.getElementById("cmsAddCourseForm")?.addEventListener("submit", async (e) => {
       e.preventDefault();
       const url = safeUrl(document.getElementById("cmsCourseUrl").value.trim());
       const title = document.getElementById("cmsCourseTitle").value.trim();
-      if (!title || !url) return setStatus("Enter a valid https/http URL and title.");
+      if (!title || !isHttpsUrl(url)) return setStatus("Enter a valid HTTPS URL and course title.");
       const list = readJSON(KEYS.courses, []) || [];
       const rec = {
-        id: JobPrep.utils?.uid ? JobPrep.utils.uid("vid") : `vid_${Date.now()}`,
+        id: utils.uid ? utils.uid("vid") : `vid_${Date.now()}`,
         title,
         url,
         subject: document.getElementById("cmsCourseSubject").value.trim() || "General Knowledge",
@@ -271,6 +601,7 @@
         status: "Not Started",
         bookmarked: false,
         verifyStatus: document.getElementById("cmsCourseVerify").value,
+        editorialStatus: document.getElementById("cmsCourseStage").value,
       };
       list.unshift(rec);
       writeJSON(KEYS.courses, list);
@@ -282,15 +613,25 @@
     });
 
     document.getElementById("cmsCoursesTbody")?.addEventListener("click", async (e) => {
+      const stageBtn = e.target.closest("[data-cms-c-stage]");
+      if (stageBtn) {
+        const list = readJSON(KEYS.courses, []) || [];
+        const c = list.find((x) => x.id === stageBtn.dataset.cmsCStage);
+        if (!c) return;
+        c.editorialStatus = STAGES[(STAGES.indexOf(c.editorialStatus || "Published") + 1) % STAGES.length];
+        writeJSON(KEYS.courses, list);
+        logAudit(`stage:${c.editorialStatus}`, "Course", c.id);
+        renderAll();
+        return;
+      }
       const cyc = e.target.closest("[data-cms-c-verify]");
       if (cyc) {
-        const order = ["Needs Review", "Verified", "Broken"];
         const list = readJSON(KEYS.courses, []) || [];
         const c = list.find((x) => x.id === cyc.dataset.cmsCVerify);
         if (!c) return;
-        c.verifyStatus = order[(order.indexOf(c.verifyStatus || "Needs Review") + 1) % order.length];
+        c.verifyStatus = VERIFY_STATES[(VERIFY_STATES.indexOf(c.verifyStatus || "Needs Review") + 1) % VERIFY_STATES.length];
         writeJSON(KEYS.courses, list);
-        logAudit("status_change", "Course", c.id);
+        logAudit(`verify:${c.verifyStatus}`, "Course", c.id);
         renderAll();
         return;
       }
@@ -304,6 +645,7 @@
       }
     });
 
+    // PYQs
     document.getElementById("cmsPyqSearch")?.addEventListener("input", () => renderPyqs());
     document.getElementById("cmsPyqTbody")?.addEventListener("click", (e) => {
       const del = e.target.closest("[data-cms-p-del]");
@@ -314,36 +656,52 @@
       renderAll();
     });
 
+    // Current Affairs
     document.getElementById("cmsAddCaForm")?.addEventListener("submit", async (e) => {
       e.preventDefault();
       const headline = document.getElementById("cmsCaHeadline").value.trim();
       const date = document.getElementById("cmsCaDate").value;
       if (!headline || !date) return;
-      const srcUrl = safeUrl(document.getElementById("cmsCaUrl").value.trim());
+      const rawUrl = document.getElementById("cmsCaUrl").value.trim();
+      if (rawUrl && !isHttpsUrl(rawUrl)) return setStatus("Current Affairs source URL must use HTTPS.");
+      const srcUrl = rawUrl ? safeUrl(rawUrl) : "";
+      const summary = document.getElementById("cmsCaSummary").value.trim();
       const item = {
-        id: JobPrep.utils?.uid ? JobPrep.utils.uid("ca") : `ca_${Date.now()}`,
+        id: utils.uid ? utils.uid("ca") : `ca_${Date.now()}`,
         headline,
         date,
         publishedDate: date,
         category: document.getElementById("cmsCaCategory").value,
         sourceUrl: srcUrl,
-        source: "CMS Verified Entry",
-        summary: document.getElementById("cmsCaSummary").value.trim(),
-        keyFact: document.getElementById("cmsCaSummary").value.trim(),
+        source: document.getElementById("cmsCaSource").value.trim() || "CMS Verified Entry",
+        summary,
+        keyFact: summary,
+        editorialStatus: document.getElementById("cmsCaStage").value,
         read: false,
         bookmarked: false,
       };
       const list = readJSON(KEYS.ca, []) || [];
       list.unshift(item);
       writeJSON(KEYS.ca, list);
-      logAudit("publish", "CurrentAffairs", item.id);
+      logAudit(`save:${item.editorialStatus}`, "CurrentAffairs", item.id);
       e.target.reset();
       renderAll();
-      const sync = await postToSheet({ type: "ca", item });
-      setStatus(sync.ok ? "Current affair published & synced!" : "Saved locally (sheet sync unavailable or token missing).");
+      const sync = item.editorialStatus === "Published" ? await postToSheet({ type: "ca", item }) : { ok: false };
+      setStatus(sync.ok ? "Current affair published & synced!" : `Saved locally as ${item.editorialStatus}.`);
     });
 
     document.getElementById("cmsCaTbody")?.addEventListener("click", async (e) => {
+      const stBtn = e.target.closest("[data-cms-ca-stage]");
+      if (stBtn) {
+        const list = readJSON(KEYS.ca, []) || [];
+        const a = list.find((x) => x.id === stBtn.dataset.cmsCaStage);
+        if (!a) return;
+        a.editorialStatus = STAGES[(STAGES.indexOf(a.editorialStatus || "Published") + 1) % STAGES.length];
+        writeJSON(KEYS.ca, list);
+        logAudit(`stage:${a.editorialStatus}`, "CurrentAffairs", a.id);
+        renderAll();
+        return;
+      }
       const del = e.target.closest("[data-cms-ca-del]");
       if (!del) return;
       const id = del.dataset.cmsCaDel;
@@ -353,26 +711,148 @@
       await postToSheet({ type: "ca_delete", id });
     });
 
-    const dl = (name, data) => {
-      if (JobPrep.utils?.downloadFile) {
-        JobPrep.utils.downloadFile(name, JSON.stringify(data, null, 2), "application/json");
+    // Recruitment Notices
+    document.getElementById("cmsJobCatFilter")?.addEventListener("change", () => renderJobs());
+    document.getElementById("cmsAddJobForm")?.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const title = document.getElementById("cmsJobTitle").value.trim();
+      const rawUrl = document.getElementById("cmsJobUrl").value.trim();
+      if (!title) return;
+      if (rawUrl && !isHttpsUrl(rawUrl)) return setStatus("Official recruitment URL must use HTTPS.");
+      const list = readJSON(KEYS.jobs, []) || [];
+      const rec = {
+        id: utils.uid ? utils.uid("job") : `job_${Date.now()}`,
+        title,
+        category: document.getElementById("cmsJobCategory").value,
+        lastDate: document.getElementById("cmsJobLastDate").value,
+        url: rawUrl ? safeUrl(rawUrl) : "",
+        status: document.getElementById("cmsJobStatus").value,
+        notes: document.getElementById("cmsJobNotes").value.trim(),
+        addedAt: new Date().toISOString(),
+      };
+      list.unshift(rec);
+      writeJSON(KEYS.jobs, list);
+      logAudit("create", "Recruitment", rec.id);
+      e.target.reset();
+      renderAll();
+      setStatus("Verified recruitment notice saved to tracker.");
+    });
+
+    document.getElementById("cmsJobsTbody")?.addEventListener("change", (e) => {
+      const sel = e.target.closest("[data-cms-job-status]");
+      if (!sel) return;
+      const list = readJSON(KEYS.jobs, []) || [];
+      const j = list.find((x) => x.id === sel.dataset.cmsJobStatus);
+      if (!j) return;
+      j.status = sel.value;
+      writeJSON(KEYS.jobs, list);
+      logAudit(`status:${sel.value}`, "Recruitment", j.id);
+      renderAll();
+    });
+
+    document.getElementById("cmsJobsTbody")?.addEventListener("click", (e) => {
+      const del = e.target.closest("[data-cms-job-del]");
+      if (!del) return;
+      const id = del.dataset.cmsJobDel;
+      writeJSON(KEYS.jobs, (readJSON(KEYS.jobs, []) || []).filter((x) => x.id !== id));
+      logAudit("delete", "Recruitment", id);
+      renderAll();
+    });
+
+    // Bulk Import (Dry-Run Safe)
+    document.getElementById("cmsImportFile")?.addEventListener("change", (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const ta = document.getElementById("cmsImportTextarea");
+        if (ta) ta.value = String(reader.result || "");
+      };
+      reader.readAsText(file);
+    });
+
+    document.getElementById("cmsImportPreviewBtn")?.addEventListener("click", () => {
+      const target = document.getElementById("cmsImportTarget").value;
+      const raw = document.getElementById("cmsImportTextarea").value;
+      const out = document.getElementById("cmsImportSummary");
+      const commitBtn = document.getElementById("cmsImportCommitBtn");
+      const result = parseImportPayload(raw, target);
+      if (result.error) {
+        pendingImport = null;
+        if (commitBtn) commitBtn.disabled = true;
+        if (out) out.innerHTML = `<span class="badge badge-rose">Error</span> ${esc(result.error)}`;
+        return;
       }
-    };
+      pendingImport = { target, rows: result.validNew };
+      if (commitBtn) commitBtn.disabled = result.validNew.length === 0;
+      if (out) {
+        out.innerHTML = `
+          <span class="badge badge-emerald">${result.validNew.length} New Valid</span>
+          <span class="badge badge-amber">${result.duplicateCount} Duplicate Skipped</span>
+          <span class="badge badge-rose">${result.invalidCount} Invalid Skipped</span>
+          <span class="field-hint" style="margin-left:8px;">(Parsed ${result.total} row(s) — dry run only, nothing saved yet.)</span>`;
+      }
+    });
+
+    document.getElementById("cmsImportCommitBtn")?.addEventListener("click", () => {
+      if (!pendingImport || !pendingImport.rows.length) return;
+      const { target, rows } = pendingImport;
+      const key = target === "courses" ? KEYS.courses : (target === "ca" ? KEYS.ca : KEYS.jobs);
+      const existing = readJSON(key, []) || [];
+      writeJSON(key, [...rows, ...existing]);
+      logAudit(`import:${rows.length}`, "BulkImport", target);
+      const out = document.getElementById("cmsImportSummary");
+      if (out) out.innerHTML = `<span class="badge badge-emerald">Imported ${rows.length} record(s) into ${esc(target)}.</span>`;
+      pendingImport = null;
+      document.getElementById("cmsImportCommitBtn").disabled = true;
+      renderAll();
+    });
+
+    // Quality Checker
+    document.getElementById("cmsQualityRefreshBtn")?.addEventListener("click", () => {
+      renderOverview();
+      renderQuality();
+    });
+
+    // Audit Log
+    document.getElementById("cmsAuditEntityFilter")?.addEventListener("change", () => renderAudit());
+    document.getElementById("cmsExportAuditCsvBtn")?.addEventListener("click", () => {
+      const rows = readJSON(KEYS.audit, []) || [];
+      const header = ["Timestamp", "Action", "Entity", "RecordID"].join(",");
+      const body = rows.map((r) => [r.at, r.action, r.entity, r.recordId].map(csvEscape).join(","));
+      if (utils.downloadFile) {
+        utils.downloadFile("job-prep-cms-audit.csv", [header, ...body].join("\n"), "text/csv;charset=utf-8");
+      }
+    });
+
+    // Exports & Sheet Sync
+    document.getElementById("cmsExportBundleBtn")?.addEventListener("click", exportBundle);
+    document.getElementById("cmsExportBundleBtn2")?.addEventListener("click", exportBundle);
     document.getElementById("cmsExportCoursesBtn")?.addEventListener("click", () => {
-      dl("job-prep-courses-export.json", readJSON(KEYS.courses, []));
+      downloadJson("job-prep-courses-export.json", readJSON(KEYS.courses, []));
       logAudit("export", "Course", "all");
       renderAudit();
     });
-    document.getElementById("cmsExportPyqBtn")?.addEventListener("click", () => {
-      dl("job-prep-pyqs-export.json", readJSON(KEYS.pyqs, []));
+    const exportPyqs = () => {
+      downloadJson("job-prep-pyqs-export.json", readJSON(KEYS.pyqs, []));
       logAudit("export", "PYQ", "all");
       renderAudit();
-    });
-    document.getElementById("cmsPyqExportBtn")?.addEventListener("click", () => {
-      dl("job-prep-pyqs-export.json", readJSON(KEYS.pyqs, []));
-      logAudit("export", "PYQ", "all");
+    };
+    document.getElementById("cmsExportPyqBtn")?.addEventListener("click", exportPyqs);
+    document.getElementById("cmsPyqExportBtn")?.addEventListener("click", exportPyqs);
+    document.getElementById("cmsExportCaBtn")?.addEventListener("click", () => {
+      downloadJson("job-prep-current-affairs-export.json", readJSON(KEYS.ca, []));
+      logAudit("export", "CurrentAffairs", "all");
       renderAudit();
     });
+    const exportJobs = () => {
+      downloadJson("job-prep-recruitment-export.json", readJSON(KEYS.jobs, []));
+      logAudit("export", "Recruitment", "all");
+      renderAudit();
+    };
+    document.getElementById("cmsExportJobsBtn")?.addEventListener("click", exportJobs);
+    document.getElementById("cmsExportJobsBtn2")?.addEventListener("click", exportJobs);
+
     document.getElementById("cmsSyncSheetsBtn")?.addEventListener("click", async () => {
       const courses = readJSON(KEYS.courses, []) || [];
       const r = await postToSheet({ type: "video_batch", videos: courses });
