@@ -304,6 +304,15 @@
             </svg>
             <span class="nav-label">Community</span>
           </button>
+          <button type="button" class="nav-item" data-view="interview">
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z" />
+              <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
+              <line x1="12" y1="19" x2="12" y2="23" />
+              <line x1="8" y1="23" x2="16" y2="23" />
+            </svg>
+            <span class="nav-label">Interview Prep</span>
+          </button>
           <button type="button" class="nav-item" data-view="videos">
             <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <rect x="2" y="5" width="15" height="14" rx="2" />
@@ -3264,6 +3273,117 @@
           </div>
         </section>
 
+        <!-- ==================== INTERVIEW PREP & COMMUNICATION STUDIO ==================== -->
+        <section class="view-section" data-section="interview" id="section-interview">
+          <div class="section-header" style="flex-wrap:wrap;gap:12px;">
+            <div>
+              <div class="section-eyebrow">Communication &amp; Personality Test</div>
+              <h1 class="section-title">Interview Prep Studio</h1>
+              <p class="section-subtitle">Relevant only for exams with an interview stage (e.g. UPSC, UPPSC PCS, IBPS/SBI PO, Teaching, selected Police officer posts — NOT SSC CGL/CHSL/MTS/GD, RRB NTPC/Group D, or Clerk posts)</p>
+            </div>
+            <div class="streak-chip"><span id="ivStatSessions">0</span>&nbsp;sessions saved</div>
+          </div>
+
+          <div class="exam-cat-tabs" role="tablist" aria-label="Interview Studio tabs" style="margin-bottom:14px;">
+            <button type="button" class="btn btn-secondary btn-sm is-active" data-iv-tab="practice">Voice &amp; Text Practice</button>
+            <button type="button" class="btn btn-secondary btn-sm" data-iv-tab="bank">Question Library</button>
+            <button type="button" class="btn btn-secondary btn-sm" data-iv-tab="gd">Solo GD Workbench</button>
+            <button type="button" class="btn btn-secondary btn-sm" data-iv-tab="intro">Self-Introduction Builder</button>
+            <button type="button" class="btn btn-secondary btn-sm" data-iv-tab="history">Session History</button>
+          </div>
+
+          <div class="iv-panel" id="iv-panel-practice">
+            <article class="glass-card card-pad accent-cyan">
+              <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
+                <select id="ivCatSelect" class="select" style="flex:1 1 240px;" aria-label="Interview category"></select>
+                <select id="ivDiffSelect" class="select" style="width:auto;" aria-label="Difficulty">
+                  <option value="all">All Levels</option>
+                  <option>Beginner</option>
+                  <option>Intermediate</option>
+                  <option>Advanced</option>
+                </select>
+                <button type="button" class="btn btn-secondary btn-sm" id="ivNextQBtn">Next Question →</button>
+              </div>
+              <div class="glass-sub" style="padding:14px;margin-bottom:12px;">
+                <div class="field-label" id="ivQuestionMeta">UPPSC PCS • Beginner</div>
+                <p id="ivQuestionText" style="font-size:1.02rem;font-weight:600;margin:6px 0;"></p>
+                <p class="field-hint" id="ivQuestionHint"></p>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
+                  <button type="button" class="btn btn-secondary btn-sm" id="ivSpeakQBtn">🔊 Read Question Aloud</button>
+                  <button type="button" class="btn btn-secondary btn-sm" id="ivVoiceBtn">🎙 Start Voice Answer</button>
+                  <button type="button" class="btn btn-ghost btn-sm" id="ivAskMentorBtn">Ask AI Study Mentor →</button>
+                </div>
+                <p class="field-hint" id="ivVoiceStatus" style="margin-top:6px;" role="status" aria-live="polite"></p>
+              </div>
+              <textarea id="ivAnswerInput" class="input" style="min-height:110px;width:100%;" placeholder="Speak using the mic button (Chrome/Edge + internet) or type your structured answer here (works 100% offline)..."></textarea>
+              <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-top:10px;">
+                <span class="field-hint">Never uploads audio. Feedback checks structure only — never accent, caste, gender, or personality.</span>
+                <button type="button" class="btn btn-primary btn-sm" id="ivEvalBtn">Evaluate Structure &amp; Save</button>
+              </div>
+              <div id="ivFeedbackBox" style="margin-top:12px;"></div>
+            </article>
+          </div>
+
+          <div class="iv-panel hidden" id="iv-panel-bank">
+            <article class="glass-card card-pad">
+              <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
+                <input type="search" id="ivBankSearch" class="input" style="max-width:260px;" placeholder="Search interview questions..." />
+                <select id="ivBankCat" class="select" style="width:auto;" aria-label="Filter category"></select>
+                <select id="ivBankDiff" class="select" style="width:auto;" aria-label="Filter difficulty">
+                  <option value="all">All Levels</option>
+                  <option>Beginner</option>
+                  <option>Intermediate</option>
+                  <option>Advanced</option>
+                </select>
+              </div>
+              <div id="ivBankList"></div>
+            </article>
+          </div>
+
+          <div class="iv-panel hidden" id="iv-panel-gd">
+            <article class="glass-card card-pad">
+              <h2 class="card-title" style="margin-bottom:6px;">Solo Group Discussion (GD) Prep</h2>
+              <p class="card-subtitle" style="margin-bottom:12px;">Zero fake live participants. Organize structured arguments, counterpoints &amp; a calm closing summary independently.</p>
+              <select id="ivGdTopic" class="select" style="margin-bottom:10px;" aria-label="GD topic"></select>
+              <div class="form-grid-2">
+                <textarea class="input" style="min-height:90px;" placeholder="Key arguments in favor (with 1 real fact/example)..."></textarea>
+                <textarea class="input" style="min-height:90px;" placeholder="Balanced counterarguments & practical limitations..."></textarea>
+                <textarea class="input" style="grid-column:1 / -1;min-height:70px;" placeholder="Neutral 2-sentence conclusion / summary..."></textarea>
+              </div>
+            </article>
+          </div>
+
+          <div class="iv-panel hidden" id="iv-panel-intro">
+            <article class="glass-card card-pad">
+              <h2 class="card-title" style="margin-bottom:6px;">Genuine Self-Introduction Organizer</h2>
+              <p class="card-subtitle" style="margin-bottom:12px;">Organizes only your real background — never fabricates degrees, jobs, or achievements. Stored locally only.</p>
+              <form id="ivIntroForm" class="form-grid-2">
+                <input type="text" id="ivIntroEdu" class="input" placeholder="Education (e.g. B.A. Economics, Lucknow Univ.)" />
+                <input type="text" id="ivIntroExp" class="input" placeholder="Work / project / volunteer experience (optional)" />
+                <input type="text" id="ivIntroStrength" class="input" placeholder="One genuine strength" />
+                <input type="text" id="ivIntroGoal" class="input" placeholder="Motivation for this public-service role" />
+                <div style="grid-column:1 / -1;">
+                  <button type="submit" class="btn btn-primary btn-sm">Generate Structured Draft</button>
+                </div>
+              </form>
+              <div class="glass-sub" style="padding:12px;margin-top:12px;">
+                <div class="field-label">Organized Draft</div>
+                <p id="ivIntroPreview" style="font-size:0.9rem;margin-top:4px;"></p>
+              </div>
+            </article>
+          </div>
+
+          <div class="iv-panel hidden" id="iv-panel-history">
+            <article class="glass-card card-pad">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;gap:8px;flex-wrap:wrap;">
+                <h2 class="card-title">Private Session Transcripts</h2>
+                <button type="button" class="btn btn-ghost btn-sm" id="ivClearHistBtn">Delete All Transcripts</button>
+              </div>
+              <div id="ivHistoryList"></div>
+            </article>
+          </div>
+        </section>
+
         <!-- ==================== 11. FREE COURSES & VIDEOS ==================== -->
         <section class="view-section" data-section="videos" id="section-videos">
           <div class="section-header">
@@ -4370,6 +4490,7 @@
   <script src="./js/modules/study-extras.js"></script>
   <script src="./js/modules/study-mentor.js"></script>
   <script src="./js/modules/community.js"></script>
+  <script src="./js/modules/interview-studio.js"></script>
   <script src="./js/modules/notification-center.js"></script>
   <script src="./js/modules/practice-arena.js"></script>
   <script src="./js/modules/dashboard-customizer.js"></script>

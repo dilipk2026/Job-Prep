@@ -23,6 +23,8 @@
     forum: "community",
     doubts: "community",
     groups: "community",
+    gd: "interview",
+    "mock-interview": "interview",
     pyq: "practice",
   };
 
@@ -45,6 +47,7 @@
     { id: "vault", label: "Knowledge Vault" },
     { id: "mentor", label: "AI Study Mentor" },
     { id: "community", label: "Community" },
+    { id: "interview", label: "Interview Prep" },
     { id: "videos", label: "Free Courses" },
     { id: "resources", label: "Resources" },
     { id: "settings", label: "Settings" },
@@ -155,6 +158,7 @@
       if (target === "exams") JobPrep.modules.myExams?.render();
       if (target === "success") JobPrep.modules.studentSuccess?.render();
       if (target === "community") JobPrep.modules.community?.render();
+      if (target === "interview") JobPrep.modules.interviewStudio?.render();
       if (target === "speed-math") JobPrep.modules.speedMath?.renderStats();
       if (target === "practice") JobPrep.modules.practiceArena?.render();
       if (target === "vault") {

@@ -88,6 +88,7 @@
     JobPrep.modules.achievements?.render();
     JobPrep.modules.studentSuccess?.render();
     JobPrep.modules.community?.render();
+    JobPrep.modules.interviewStudio?.render();
     JobPrep.modules.speedMath?.renderStats();
     JobPrep.modules.errorLog?.render();
     JobPrep.modules.studyVault?.render();
@@ -385,6 +386,7 @@
     JobPrep.modules.achievements?.init();
     JobPrep.modules.studentSuccess?.init();
     JobPrep.modules.community?.init();
+    JobPrep.modules.interviewStudio?.init();
     JobPrep.modules.speedMath?.init();
     JobPrep.modules.errorLog?.init();
     JobPrep.modules.cbtQuiz?.init();
