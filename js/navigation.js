@@ -155,7 +155,10 @@
         JobPrep.modules.studyPlanner?.render();
         JobPrep.modules.roadmap180?.render();
       }
-      if (target === "exams") JobPrep.modules.myExams?.render();
+      if (target === "exams") {
+        JobPrep.modules.myExams?.render();
+        JobPrep.modules.examCalendar?.render();
+      }
       if (target === "success") JobPrep.modules.studentSuccess?.render();
       if (target === "community") JobPrep.modules.community?.render();
       if (target === "interview") JobPrep.modules.interviewStudio?.render();

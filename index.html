@@ -2985,6 +2985,26 @@
             </div>
             <div id="myExamsFinderResults"></div>
           </article>
+
+          <article class="glass-card card-pad accent-purple" style="margin-top:18px;" id="myExamsCalendarCard">
+            <div class="card-head" style="flex-wrap:wrap;gap:8px;">
+              <div>
+                <h2 class="card-title">Unified Exam Calendar, Conflicts &amp; .ics Export</h2>
+                <p class="card-subtitle">Combines your tracked exam dates, official recruitment deadlines &amp; personal goals (zero duplicate databases).</p>
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+                <select id="ecFilterSelect" class="select" style="width:auto;min-height:34px;font-size:0.8rem;" aria-label="Filter calendar events">
+                  <option value="all">All Events</option>
+                  <option value="Exam Date">Exam Dates</option>
+                  <option value="Application Deadline">Application Deadlines</option>
+                  <option value="Study Goal">Study Goals</option>
+                </select>
+                <button type="button" class="btn btn-primary btn-sm" id="ecExportIcsBtn">Export .ics</button>
+              </div>
+            </div>
+            <div id="ecConflictBox" class="badge badge-rose hidden" style="display:block;white-space:normal;padding:10px;margin-bottom:10px;"></div>
+            <div class="stack-sm" id="ecAgendaList"></div>
+          </article>
         </section>
 
         <!-- ==================== STUDENT SUCCESS & SELECTION JOURNEY ==================== -->
@@ -4517,6 +4537,7 @@
   <script src="./js/modules/resources.js"></script>
   <script src="./js/modules/course-videos.js"></script>
   <script src="./js/modules/my-exams.js"></script>
+  <script src="./js/modules/exam-calendar.js"></script>
   <script src="./js/modules/roadmap-180.js"></script>
   <script src="./js/modules/gk-hub.js"></script>
   <script src="./js/modules/pwa-offline.js"></script>
