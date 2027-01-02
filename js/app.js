@@ -77,6 +77,7 @@
     JobPrep.modules.gkHub?.render();
     JobPrep.modules.pwaOffline?.render();
     JobPrep.modules.govtJobs?.render();
+    JobPrep.modules.scholarships?.render();
     JobPrep.modules.dashboard?.render();
     JobPrep.modules.consistencyEngine?.render();
     JobPrep.modules.performanceAnalysis?.render();
@@ -377,6 +378,7 @@
     JobPrep.modules.gkHub?.init();
     JobPrep.modules.pwaOffline?.init();
     JobPrep.modules.govtJobs?.init();
+    JobPrep.modules.scholarships?.init();
     JobPrep.modules.dashboard?.init();
     JobPrep.modules.consistencyEngine?.init();
     JobPrep.modules.performanceAnalysis?.init();

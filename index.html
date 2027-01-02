@@ -3831,6 +3831,28 @@
               </table>
             </div>
           </article>
+
+          <article class="glass-card card-pad accent-emerald" style="margin-top:18px;" id="scholarshipsCard">
+            <div class="card-head" style="flex-wrap:wrap;gap:10px;">
+              <div>
+                <h2 class="card-title">Official Scholarships, Free Govt Courses &amp; Skills</h2>
+                <p class="card-subtitle">Verified official portals with clear <strong>Free vs Optional Cert Fee</strong> &amp; <strong>Login</strong> indicators. Never stores portal passwords, OTPs, or private income/ID documents.</p>
+              </div>
+              <select id="schFilterSelect" class="select" style="width:auto;min-height:34px;font-size:0.8rem;" aria-label="Filter education opportunities">
+                <option value="all">All Portals (9)</option>
+                <option value="scholarship">Scholarships (4)</option>
+                <option value="course">Free Courses &amp; Skills (5)</option>
+              </select>
+            </div>
+            <div class="resources-grid" id="schPortalsGrid" style="margin-bottom:16px;"></div>
+            <div class="glass-sub" style="padding:14px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;">
+                <strong style="font-size:0.9rem;">Reusable Scholarship Documents Checklist (Local Only)</strong>
+                <span class="badge badge-cyan" id="schDocsBadge">0/8 ready</span>
+              </div>
+              <div id="schDocsChecklist"></div>
+            </div>
+          </article>
         </section>
 
         <!-- ==================== 12. SETTINGS ==================== -->
@@ -4589,6 +4611,7 @@
   <script src="./js/modules/gk-hub.js"></script>
   <script src="./js/modules/pwa-offline.js"></script>
   <script src="./js/modules/govt-jobs.js"></script>
+  <script src="./js/modules/scholarships.js"></script>
   <script src="./js/modules/dashboard.js"></script>
   <script src="./js/modules/consistency-engine.js"></script>
   <script src="./js/modules/performance-analysis.js"></script>
