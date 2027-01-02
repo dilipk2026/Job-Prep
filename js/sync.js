@@ -197,6 +197,17 @@
         dailyGoals: storage.getJSON(STORAGE_KEYS.dailyGoals, null),
         srsConfig: storage.getJSON(STORAGE_KEYS.srsConfig, null),
         personalization: storage.getJSON(STORAGE_KEYS.personalization, null),
+        activeExams: storage.getJSON(STORAGE_KEYS.activeExams, null),
+        examSyllabus: storage.getJSON(STORAGE_KEYS.examSyllabus, null),
+        roadmap180: storage.getJSON(STORAGE_KEYS.roadmap180, null),
+        gkProgress: storage.getJSON("examTracker_gkProgress_v20", null),
+        jobTracker: storage.getJSON("examTracker_jobTracker_v21", null),
+        examAttempts: storage.getJSON("examTracker_examAttempts_v22", null),
+        successPortfolio: storage.getJSON("examTracker_successPortfolio_v22", null),
+        successGoals: storage.getJSON("examTracker_successGoals_v22", null),
+        scholarshipDocs: storage.getJSON("examTracker_scholarshipDocs_v27", null),
+        practiceGenStats: storage.getJSON("examTracker_practiceGenStats_v26", null),
+        lang: storage.get("examTracker_lang_v1", null),
       };
       const digest = hashString(JSON.stringify(data));
       const hashes = storage.getJSON(STORAGE_KEYS.syncHashes, {}) || {};
@@ -587,6 +598,16 @@
               dailyGoals: STORAGE_KEYS.dailyGoals,
               srsConfig: STORAGE_KEYS.srsConfig,
               personalization: STORAGE_KEYS.personalization,
+              activeExams: STORAGE_KEYS.activeExams,
+              examSyllabus: STORAGE_KEYS.examSyllabus,
+              roadmap180: STORAGE_KEYS.roadmap180,
+              gkProgress: "examTracker_gkProgress_v20",
+              jobTracker: "examTracker_jobTracker_v21",
+              examAttempts: "examTracker_examAttempts_v22",
+              successPortfolio: "examTracker_successPortfolio_v22",
+              successGoals: "examTracker_successGoals_v22",
+              scholarshipDocs: "examTracker_scholarshipDocs_v27",
+              practiceGenStats: "examTracker_practiceGenStats_v26",
             };
             Object.entries(keyMap).forEach(([remoteK, localK]) => {
               const localVal = storage.getJSON(localK, null);
@@ -595,6 +616,10 @@
                 storage.setJSON(localK, res.appstate[remoteK]);
               }
             });
+            if (!storage.get("examTracker_lang_v1", "") && typeof res.appstate.lang === "string" && res.appstate.lang) {
+              storage.set("examTracker_lang_v1", res.appstate.lang);
+              JobPrep.i18n?.setLang?.(res.appstate.lang, false);
+            }
           }
           this.addLog("ok", `Startup hydration complete (Sheets v${res.version})`);
           JobPrep.refreshAll();
