@@ -418,6 +418,9 @@
 
       document.getElementById("openZenBtn")?.addEventListener("click", () => this.openZen());
       document.getElementById("closeZenBtn")?.addEventListener("click", () => this.closeZen());
+      document.getElementById("zenOverlay")?.addEventListener("click", (e) => {
+        if (e.target.id === "zenOverlay") this.closeZen();
+      });
       document.getElementById("zenStartPauseBtn")?.addEventListener("click", () => this.toggle());
       document.getElementById("zenResetBtn")?.addEventListener("click", () => this.reset());
     },
