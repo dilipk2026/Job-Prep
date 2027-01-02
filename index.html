@@ -3085,6 +3085,52 @@
 
             <div class="resource-grid" id="resourcesMagazinesGrid"></div>
           </article>
+
+          <article class="glass-card card-pad accent-emerald" style="margin-top:18px;" id="govtJobsCard">
+            <div class="card-head" style="flex-wrap:wrap;">
+              <div>
+                <h2 class="card-title">Official Govt Recruitment Portals &amp; Deadline Tracker</h2>
+                <p class="card-subtitle">Verified official links only • track application dates privately (zero fabricated job posts)</p>
+              </div>
+              <select id="gjCatFilter" class="select" style="width:auto;min-height:34px;font-size:0.8rem;" aria-label="Filter recruitment category">
+                <option value="all">All Categories</option>
+                <option>SSC</option>
+                <option>Railway</option>
+                <option>Banking</option>
+                <option>UP Govt</option>
+                <option>Other</option>
+              </select>
+            </div>
+            <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px;" id="gjOfficialPortals"></div>
+            <form id="gjAddForm" class="form-grid-3" style="margin-bottom:14px;">
+              <input type="text" id="gjTitleInput" class="input" placeholder="Verified recruitment title" required />
+              <select id="gjCatInput" class="select" aria-label="Recruitment category">
+                <option>SSC</option>
+                <option>Railway</option>
+                <option>Banking</option>
+                <option>UP Govt</option>
+                <option>Other</option>
+              </select>
+              <input type="date" id="gjLastDateInput" class="input" aria-label="Application closing date" />
+              <input type="url" id="gjUrlInput" class="input" placeholder="Official notice URL (https://...)" />
+              <input type="text" id="gjNotesInput" class="input" placeholder="Post / qualification note (optional)" />
+              <button type="submit" class="btn btn-primary btn-sm">+ Track Deadline</button>
+            </form>
+            <div class="stack-sm" id="gjTrackedList" style="margin-bottom:18px;"></div>
+
+            <div class="glass-sub" style="padding:14px;">
+              <strong style="display:block;font-size:0.9rem;margin-bottom:8px;">Private Age Eligibility Checker (Never Stored)</strong>
+              <form id="gjAgeForm" class="form-grid-3" style="margin-bottom:8px;">
+                <div class="field"><label class="field-label" for="gjDobInput">Date of Birth</label><input type="date" id="gjDobInput" class="input" required /></div>
+                <div class="field"><label class="field-label" for="gjCutoffInput">Age Cutoff Date</label><input type="date" id="gjCutoffInput" class="input" required /></div>
+                <div class="field"><label class="field-label" for="gjMinAgeInput">Min Age</label><input type="number" id="gjMinAgeInput" class="input" value="18" min="15" max="45" /></div>
+                <div class="field"><label class="field-label" for="gjMaxAgeInput">Max Age</label><input type="number" id="gjMaxAgeInput" class="input" value="30" min="18" max="65" /></div>
+                <div class="field"><label class="field-label" for="gjRelaxInput">Relaxation (yrs)</label><input type="number" id="gjRelaxInput" class="input" value="0" min="0" max="20" /></div>
+                <div class="field" style="justify-content:flex-end;"><button type="submit" class="btn btn-secondary btn-sm">Check Age</button></div>
+              </form>
+              <div class="field-hint" id="gjAgeResult">Enter DOB and cutoff date from the official notification PDF to check indicative age eligibility.</div>
+            </div>
+          </article>
         </section>
 
         <!-- ==================== 12. SETTINGS ==================== -->
@@ -3840,6 +3886,7 @@
   <script src="./js/modules/roadmap-180.js"></script>
   <script src="./js/modules/gk-hub.js"></script>
   <script src="./js/modules/pwa-offline.js"></script>
+  <script src="./js/modules/govt-jobs.js"></script>
   <script src="./js/modules/dashboard.js"></script>
   <script src="./js/modules/consistency-engine.js"></script>
   <script src="./js/modules/performance-analysis.js"></script>
