@@ -73,6 +73,7 @@
     JobPrep.modules.courseVideos?.render();
     JobPrep.modules.myExams?.render();
     JobPrep.modules.roadmap180?.render();
+    JobPrep.modules.gkHub?.render();
     JobPrep.modules.dashboard?.render();
     JobPrep.modules.consistencyEngine?.render();
     JobPrep.modules.performanceAnalysis?.render();
@@ -365,6 +366,7 @@
     JobPrep.modules.courseVideos?.init();
     JobPrep.modules.myExams?.init();
     JobPrep.modules.roadmap180?.init();
+    JobPrep.modules.gkHub?.init();
     JobPrep.modules.dashboard?.init();
     JobPrep.modules.consistencyEngine?.init();
     JobPrep.modules.performanceAnalysis?.init();
