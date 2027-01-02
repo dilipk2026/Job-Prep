@@ -6,9 +6,15 @@
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait-primary",
-  "background_color": "#080b18",
-  "theme_color": "#080b18",
+  "background_color": "#f8fafc",
+  "theme_color": "#635bff",
   "categories": ["education", "productivity"],
+  "shortcuts": [
+    { "name": "Free Courses", "short_name": "Courses", "url": "./index.html#videos" },
+    { "name": "Mock Tests", "short_name": "Mocks", "url": "./index.html#mocks" },
+    { "name": "PYQ Bank", "short_name": "PYQs", "url": "./index.html#practice" },
+    { "name": "Study Planner", "short_name": "Planner", "url": "./index.html#planner" }
+  ],
   "icons": [
     {
       "src": "./assets/icon-192.png",
