@@ -634,6 +634,37 @@
           JobPrep.components.showToast("Updated pinned exams on Dashboard!", "success");
         }
       });
+
+      // Indicative Career Interest & Track Matcher (zero fake eligibility guarantees)
+      document.getElementById("ciMatchBtn")?.addEventListener("click", () => {
+        const ws = document.getElementById("ciWorkStyle")?.value || "desk";
+        const st = document.getElementById("ciStateFocus")?.value || "all";
+        const out = document.getElementById("ciMatchResult");
+        if (!out) return;
+        const map = {
+          desk: st === "up"
+            ? { tracks: "UPPSC PCS, UP RO/ARO, UPSSSC Junior Assistant, UP Lekhpal & SSC CGL/CHSL", why: "Aligns with office/administrative governance roles with strong UP state focus." }
+            : { tracks: "SSC CGL, SSC CHSL, SSC MTS & State PSC administrative posts", why: "Focuses on central/state clerical and executive office roles." },
+          banking: { tracks: "IBPS PO/Clerk, SBI PO/Clerk & RBI Assistant", why: "Centers on quantitative speed, financial literacy, customer handling & structured banking careers." },
+          field: st === "up"
+            ? { tracks: "UP Police Constable/SI, SSC GD & SSC CPO", why: "Matches uniformed public-safety roles (verify official physical standards in notification PDF)." }
+            : { tracks: "SSC GD, SSC CPO & State Police recruitments", why: "Matches uniformed field roles (physical standards vary strictly by official notice)." },
+          tech: { tracks: "RRB ALP, RRB Technician & RRB NTPC", why: "Pairs well with ITI/Diploma/Science backgrounds and operations-oriented railway roles." },
+        };
+        const pick = map[ws] || map.desk;
+        out.innerHTML = `<strong>Suggested Tracks:</strong> ${esc(pick.tracks)} — ${esc(pick.why)} <em>Always verify official eligibility, age cutoff &amp; domicile rules in the recruitment PDF.</em>`;
+      });
+
+      document.getElementById("ciAskMentorBtn")?.addEventListener("click", () => {
+        const ws = document.getElementById("ciWorkStyle")?.selectedOptions?.[0]?.textContent || "Administrative";
+        const qual = document.getElementById("finderQualSelect")?.selectedOptions?.[0]?.textContent || "All Qualifications";
+        JobPrep.navigation?.switchView("mentor");
+        const inp = document.getElementById("mentorQuestionInput");
+        if (inp) {
+          inp.value = `Compare suitable government exam tracks for qualification "${qual}" and interest "${ws}".`;
+          inp.focus();
+        }
+      });
     },
   };
 

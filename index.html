@@ -3074,6 +3074,26 @@
               </div>
             </div>
             <div id="myExamsFinderResults"></div>
+            <div class="glass-sub" style="padding:12px;margin-top:14px;" id="careerInterestBox">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+                <strong style="font-size:0.88rem;">Quick Career Interest Matcher (Indicative Guidance Only)</strong>
+                <button type="button" class="btn btn-ghost btn-sm" id="ciAskMentorBtn">Ask AI Counselor →</button>
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+                <select id="ciWorkStyle" class="select" style="width:auto;min-height:34px;font-size:0.8rem;" aria-label="Preferred work style">
+                  <option value="desk">Desk / Administrative</option>
+                  <option value="banking">Banking / Finance</option>
+                  <option value="field">Field / Uniformed Service</option>
+                  <option value="tech">Technical / Operations</option>
+                </select>
+                <select id="ciStateFocus" class="select" style="width:auto;min-height:34px;font-size:0.8rem;" aria-label="Location preference">
+                  <option value="all">All India (Central + State)</option>
+                  <option value="up">Uttar Pradesh Focus</option>
+                </select>
+                <button type="button" class="btn btn-primary btn-sm" id="ciMatchBtn">Match Tracks</button>
+              </div>
+              <div id="ciMatchResult" class="field-hint">Select preferences above to see suggested exam tracks with reasoning (never a definitive test or eligibility guarantee).</div>
+            </div>
           </article>
 
           <article class="glass-card card-pad accent-purple" style="margin-top:18px;" id="myExamsCalendarCard">
