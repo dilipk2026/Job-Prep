@@ -184,6 +184,21 @@
           JobPrep.components.showToast(msg, "info");
         }
       });
+
+      document.getElementById("downloadCertBtn")?.addEventListener("click", () => {
+        const d = this.computeRealMetrics();
+        const badges = this.evaluate(d).filter((b) => b.unlocked).length;
+        if (d.totalXp <= 0) {
+          JobPrep.components.showToast("Earn real study XP first to generate a milestone certificate.", "warn");
+          return;
+        }
+        const profile = storage.getJSON(STORAGE_KEYS.profile, { name: "Achiever" });
+        const certId = `JP-MS-${Date.now().toString(36).toUpperCase()}`;
+        const dateStr = new Date().toLocaleDateString("en-IN", { day: "2-digit", month: "long", year: "numeric" });
+        const html = `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><title>Job-Prep Learning Milestone Certificate</title><style>body{margin:0;padding:32px;background:#f8fafc;font-family:system-ui,-apple-system,sans-serif;color:#0f172a;display:grid;place-items:center;min-height:100vh;box-sizing:border-box}.cert{max-width:760px;width:100%;background:#fff;border:6px double #635bff;border-radius:16px;padding:42px 36px;text-align:center}.k{font-size:0.8rem;letter-spacing:0.14em;text-transform:uppercase;color:#635bff;font-weight:700}.n{font-size:2.1rem;margin:14px 0 8px}.s{font-size:1rem;color:#475569;line-height:1.6}.grid{display:flex;justify-content:center;gap:18px;flex-wrap:wrap;margin:22px 0}.pill{background:#f1f5f9;border-radius:10px;padding:10px 16px;font-weight:600}.ft{font-size:0.74rem;color:#64748b;margin-top:24px;border-top:1px solid #e2e8f0;padding-top:12px}</style></head><body><main class="cert"><div class="k">Job-Prep • Learning Milestone Certificate</div><h1 class="n">${esc(profile.name || "Achiever")}</h1><p class="s">Recognized for consistent self-directed government exam preparation recorded on Job-Prep.</p><div class="grid"><div class="pill">Level ${d.level.lvl}: ${esc(d.level.name)}</div><div class="pill">${d.totalXp} Real XP</div><div class="pill">${badges}/14 Badges</div><div class="pill">Best Streak: ${d.cons.longestStreak}d</div></div><p class="s">Issued: ${esc(dateStr)} • Local Reference ID: <code>${esc(certId)}</code></p><div class="ft">Note: This is a self-directed platform learning milestone summary generated from local browser records — NOT a government qualification, official credential, or accredited certification.</div></main></body></html>`;
+        utils.downloadFile(`job-prep-milestone-${certId.toLowerCase()}.html`, html, "text/html;charset=utf-8");
+        JobPrep.components.showToast("Learning milestone certificate downloaded!", "success");
+      });
     },
   };
 
