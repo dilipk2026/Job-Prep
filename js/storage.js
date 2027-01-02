@@ -107,6 +107,9 @@
 
     // Phase 9 additive incremental sync hash cache
     syncHashes: "examTracker_syncHashes_v16",
+
+    // Course Videos (no-login free portals + CourseVideos sheet sync)
+    courseVideos: "examTracker_courseVideos_v17",
   };
 
   /* ---------------- Lightweight Event Bus (Single-Source Reactivity) ---------------- */

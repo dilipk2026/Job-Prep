@@ -252,6 +252,12 @@
           }
         });
 
+        (storage.getJSON(STORAGE_KEYS.courseVideos, []) || []).forEach((v) => {
+          if (v && `${v.title} ${v.subject || ""} ${v.topic || ""} ${v.portal || ""} ${v.exam || ""}`.toLowerCase().includes(q)) {
+            results.push({ title: v.title, meta: "Course Video", view: "resources" });
+          }
+        });
+
         if (results.length === 0) {
           box.innerHTML = `<div class="search-result-item"><span class="text-muted">No matches for "${esc(q)}"</span></div>`;
         } else {

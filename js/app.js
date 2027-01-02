@@ -70,6 +70,7 @@
     JobPrep.modules.weakAreas?.render();
     JobPrep.modules.analytics?.render();
     JobPrep.modules.resources?.render();
+    JobPrep.modules.courseVideos?.render();
     JobPrep.modules.dashboard?.render();
     JobPrep.modules.consistencyEngine?.render();
     JobPrep.modules.performanceAnalysis?.render();
@@ -359,6 +360,7 @@
     JobPrep.modules.weakAreas?.init();
     JobPrep.modules.analytics?.init();
     JobPrep.modules.resources?.init();
+    JobPrep.modules.courseVideos?.init();
     JobPrep.modules.dashboard?.init();
     JobPrep.modules.consistencyEngine?.init();
     JobPrep.modules.performanceAnalysis?.init();

@@ -229,6 +229,10 @@
       if (Array.isArray(ca) && ca.length > 0) {
         await sheets().post({ type: "ca_batch", items: ca }).catch(() => {});
       }
+      const videos = storage.getJSON(STORAGE_KEYS.courseVideos, []);
+      if (Array.isArray(videos) && videos.length > 0) {
+        await sheets().post({ type: "video_batch", videos }).catch(() => {});
+      }
       await this.syncAppState({ silent: true, force: true });
       this.addLog("ok", "Full suite sync complete");
       this.updateStatusUI("ok", "Cloud Synced");
@@ -568,6 +572,9 @@
           if (Array.isArray(res.mags) && res.mags.length > 0 && (storage.getJSON(STORAGE_KEYS.magazines, []) || []).length === 0) {
             storage.setJSON(STORAGE_KEYS.magazines, res.mags);
           }
+          if (Array.isArray(res.videos) && res.videos.length > 0 && (storage.getJSON(STORAGE_KEYS.courseVideos, []) || []).length === 0) {
+            storage.setJSON(STORAGE_KEYS.courseVideos, res.videos);
+          }
           if (res.appstate && typeof res.appstate === "object") {
             const keyMap = {
               srs: STORAGE_KEYS.srs,
@@ -589,7 +596,7 @@
               }
             });
           }
-          this.addLog("ok", "Startup hydration complete (Sheets v7)");
+          this.addLog("ok", `Startup hydration complete (Sheets v${res.version})`);
           JobPrep.refreshAll();
         }
       } catch {
