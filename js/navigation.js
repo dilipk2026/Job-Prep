@@ -13,6 +13,8 @@
     ca: "current-affairs",
     "weak-areas": "intelligence",
     "command-center": "intelligence",
+    "course-videos": "videos",
+    video: "videos",
   };
 
   const SECTION_META = [
@@ -31,6 +33,7 @@
     { id: "revision", label: "Revision Hub" },
     { id: "vault", label: "Knowledge Vault" },
     { id: "mentor", label: "AI Study Mentor" },
+    { id: "videos", label: "Course Videos" },
     { id: "resources", label: "Resources" },
     { id: "settings", label: "Settings" },
   ];
@@ -144,6 +147,7 @@
       if (target === "revision" && JobPrep.modules.revision) JobPrep.modules.revision.render();
       if (target === "mocks" && JobPrep.modules.mockTests) JobPrep.modules.mockTests.render();
       if (target === "current-affairs" && JobPrep.modules.currentAffairs) JobPrep.modules.currentAffairs.render();
+      if (target === "videos" && JobPrep.modules.courseVideos) JobPrep.modules.courseVideos.render();
       if (target === "resources" && JobPrep.modules.resources) JobPrep.modules.resources.render();
       if (target === "dashboard") {
         JobPrep.modules.dashboard?.render();
@@ -159,6 +163,7 @@
       const pending = Array.isArray(tasks) ? tasks.filter((t) => t && !t.completed).length : 0;
       const mocks = storage.getJSON(STORAGE_KEYS.mocks, []);
       const ca = storage.getJSON(STORAGE_KEYS.currentAffairs, []);
+      const videos = storage.getJSON(STORAGE_KEYS.courseVideos, []);
       const due = JobPrep.modules.revision ? JobPrep.modules.revision.getDueCount() : 0;
 
       const set = (id, val) => {
@@ -168,6 +173,7 @@
       set("navBadgeTasks", pending);
       set("navBadgeMocks", Array.isArray(mocks) ? mocks.length : 0);
       set("navBadgeCA", Array.isArray(ca) ? ca.length : 0);
+      set("navBadgeVideos", Array.isArray(videos) ? videos.length : 0);
       set("navBadgeDue", due);
     },
 
@@ -254,7 +260,7 @@
 
         (storage.getJSON(STORAGE_KEYS.courseVideos, []) || []).forEach((v) => {
           if (v && `${v.title} ${v.subject || ""} ${v.topic || ""} ${v.portal || ""} ${v.exam || ""}`.toLowerCase().includes(q)) {
-            results.push({ title: v.title, meta: "Course Video", view: "resources" });
+            results.push({ title: v.title, meta: "Course Video", view: "videos" });
           }
         });
 

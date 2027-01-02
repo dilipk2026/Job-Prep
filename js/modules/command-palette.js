@@ -24,6 +24,7 @@
     { label: "Go to Revision Hub (1–3–7–21)", tag: "Nav", run: () => JobPrep.navigation.switchView("revision") },
     { label: "Go to Knowledge Vault", tag: "Nav", run: () => JobPrep.navigation.switchView("vault") },
     { label: "Go to AI Study Mentor", tag: "Nav", run: () => JobPrep.navigation.switchView("mentor") },
+    { label: "Go to Course Videos (No-Login)", tag: "Nav", run: () => JobPrep.navigation.switchView("videos") },
     { label: "Go to Resources & Magazines", tag: "Nav", run: () => JobPrep.navigation.switchView("resources") },
     { label: "Go to Settings", tag: "Nav", run: () => JobPrep.navigation.switchView("settings") },
     { label: "Start 25m Focus Timer", tag: "Action", run: () => { JobPrep.modules.focusTimer?.startWithMinutes(25, "Quick 25m Focus"); JobPrep.navigation.switchView("focus"); } },

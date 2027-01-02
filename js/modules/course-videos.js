@@ -364,7 +364,7 @@
               <div class="resource-foot video-actions">
                 <div class="video-btn-group">
                   ${hasEmbed ? `<button type="button" class="btn btn-primary btn-sm" data-vid-play="${esc(v.id)}">▶ Watch</button>` : ""}
-                  <a class="btn ${hasEmbed ? "btn-ghost" : "btn-primary"} btn-sm" href="${esc(safeHref)}" target="_blank" rel="noopener noreferrer">Open ↗</a>
+                  <a class="btn ${hasEmbed ? "btn-ghost" : "btn-primary"} btn-sm" href="${esc(safeHref || "#")}" target="_blank" rel="noopener noreferrer">Open ↗</a>
                 </div>
                 <div class="video-btn-group">
                   <button type="button" class="btn btn-secondary btn-sm" data-vid-status="${esc(v.id)}" title="Switch to ${esc(nextStatus)}">${v.status === "Completed" ? "✓ Done" : (v.status === "Watching" ? "Finish" : "Start")}</button>
@@ -417,6 +417,9 @@
         obs.observe(modal, { attributes: true, attributeFilter: ["class"] });
       }
       document.getElementById("videoPlayerCloseBtn")?.addEventListener("click", () => this.closePlayer());
+      document.getElementById("openVideosFromResourcesBtn")?.addEventListener("click", () => {
+        JobPrep.navigation?.switchView("videos");
+      });
 
       const searchEl = document.getElementById("courseVideosSearch");
       searchEl?.addEventListener("input", utils.debounce(() => {

@@ -1,4 +1,4 @@
-const CACHE_NAME = "job-prep-v38";
+const CACHE_NAME = "job-prep-v39";
 const ASSETS = [
   "./",
   "./index.html",
@@ -105,6 +105,30 @@ self.addEventListener("fetch", (event) => {
   if (url.origin !== self.location.origin) return;
   if (url.search && url.search.includes("action=")) return;
 
+  const isFreshAsset =
+    req.mode === "navigate" ||
+    url.pathname.endsWith(".html") ||
+    url.pathname.endsWith(".js") ||
+    url.pathname.endsWith(".css");
+
+  if (isFreshAsset) {
+    // Network-first for app shell/scripts/styles so updates (like new sections) show immediately
+    event.respondWith(
+      fetch(req)
+        .then((res) => {
+          if (res && res.status === 200) {
+            const clone = res.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(req, clone)).catch(() => {});
+          }
+          return res;
+        })
+        .catch(() =>
+          caches.match(req).then((cached) => cached || (req.mode === "navigate" ? caches.match("./index.html") : undefined))
+        )
+    );
+    return;
+  }
+
   event.respondWith(
     caches.match(req).then((cached) => {
       const networkFetch = fetch(req)
@@ -115,7 +139,7 @@ self.addEventListener("fetch", (event) => {
           }
           return res;
         })
-        .catch(() => cached || (req.mode === "navigate" ? caches.match("./index.html") : undefined));
+        .catch(() => cached);
       return cached || networkFetch;
     })
   );
