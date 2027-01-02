@@ -232,9 +232,71 @@
         .sort((a, b) => b.att - a.att);
 
       const recs = [];
+      const weakActionItems = [];
       rows.filter((r) => r.att >= 3 && r.acc < 55).slice(0, 3).forEach((r) => {
         recs.push(`<strong>${esc(r.subj)}</strong> (${r.acc}% across ${r.att} Q) is below target — revise concepts and reattempt wrong questions.`);
+        weakActionItems.push({ subj: r.subj, title: `Revise ${r.subj} (${r.acc}% acc — 30m drill)`, dur: 30 });
       });
+
+      // Calibrated statistical mock score range (mean ± SD, requires >= 3 logged mocks)
+      let estimateHtml = `<div class="field-hint">Log at least 3 comparable mock tests to compute a statistical score range (mean ± 1 SD).</div>`;
+      if (loggedMocks.length >= 3) {
+        const pcts = loggedMocks.map((m) => ((Number(m.score) || 0) / Math.max(1, Number(m.maxScore) || 100)) * 100);
+        const mean = pcts.reduce((a, b) => a + b, 0) / pcts.length;
+        const variance = pcts.reduce((a, b) => a + Math.pow(b - mean, 2), 0) / pcts.length;
+        const sd = Math.sqrt(variance);
+        const low = Math.max(0, Math.round(mean - sd));
+        const high = Math.min(100, Math.round(mean + sd));
+        estimateHtml = `
+          <div style="font-size:1.1rem;font-weight:700;margin-bottom:4px;">${low}% – ${high}% <span class="badge badge-cyan">Mean ${Math.round(mean)}% • ±${Math.round(sd)}% SD</span></div>
+          <div class="field-hint">Computed from ${loggedMocks.length} logged mock(s). Statistical spread of your own scores only — <strong>not</strong> an official exam score or selection probability.</div>`;
+      }
+
+      // Speed vs Accuracy quadrant from real Full-Screen Mock Engine results
+      let speedHtml = `<div class="field-hint">Complete a Full-Screen CBT Mock to analyze solving speed vs. accuracy.</div>`;
+      if (engineResults.length > 0) {
+        const avgSolve = Math.round(engineResults.reduce((s, r) => s + (Number(r.avgSolve) || 0), 0) / engineResults.length);
+        const avgEngAcc = Math.round(engineResults.reduce((s, r) => s + (Number(r.acc) || 0), 0) / engineResults.length);
+        let quad = "Strong & Balanced";
+        let tip = "Consistent accuracy and pace — maintain this with weekly full mocks.";
+        let qCls = "badge-emerald";
+        if (avgEngAcc >= 75 && avgSolve > 45) {
+          quad = "High Accuracy • Slow Speed";
+          tip = "Accuracy is solid — add daily 15-min Speed Math / timed sectional drills.";
+          qCls = "badge-cyan";
+        } else if (avgEngAcc < 75 && avgSolve <= 45) {
+          quad = "Low Accuracy • Fast Speed";
+          tip = "Slow down slightly and double-check options to eliminate silly mistakes.";
+          qCls = "badge-amber";
+        } else if (avgEngAcc < 75 && avgSolve > 45) {
+          quad = "Low Accuracy • Slow Speed";
+          tip = "Rebuild fundamentals and clear Wrong-Answer Notebook before more full mocks.";
+          qCls = "badge-rose";
+        }
+        speedHtml = `
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px;">
+            <span class="badge ${qCls}">${esc(quad)}</span>
+            <strong>${avgEngAcc}% acc • ${avgSolve}s/Q</strong>
+          </div>
+          <div class="field-hint">${esc(tip)}</div>`;
+      }
+
+      // Topic-level weakness detection (PYQ bank, requires >= 3 attempted questions per topic)
+      const topicMap = new Map();
+      (storage.getJSON(STORAGE_KEYS.pyqBank, []) || []).forEach((q) => {
+        if (!q || !q.lastAttempt || !matchExam(q.exam)) return;
+        const tk = `${q.subject || "General"} — ${q.topic || "General"}`;
+        const cur = topicMap.get(tk) || { right: 0, wrong: 0, subject: q.subject || "General", topic: q.topic || "General" };
+        if (q.lastAttempt.correct) cur.right += 1;
+        else cur.wrong += 1;
+        topicMap.set(tk, cur);
+      });
+      const weakTopics = [...topicMap.entries()]
+        .map(([k, st]) => ({ key: k, ...st, att: st.right + st.wrong, acc: Math.round((st.right / (st.right + st.wrong)) * 100) }))
+        .filter((t) => t.att >= 3 && t.acc < 60)
+        .sort((a, b) => a.acc - b.acc)
+        .slice(0, 4);
+
       if (loggedMocks.length === 0) recs.push("Log your first mock test to unlock score improvement trends and accuracy comparisons.");
       if (totalAttempted === 0) recs.push("Attempt PYQs or a Daily Mini-Test to populate real subject-wise accuracy bars.");
 
@@ -261,6 +323,22 @@
             <div class="field-hint">Courses done / topics checked</div>
           </div>
         </div>
+        <div class="grid-2" style="margin-bottom:14px;">
+          <div class="glass-sub" style="padding:12px;">
+            <div class="field-label" style="margin-bottom:6px;">Statistical Score Range Estimate (mean ± SD)</div>
+            ${estimateHtml}
+          </div>
+          <div class="glass-sub" style="padding:12px;">
+            <div class="field-label" style="margin-bottom:6px;">Speed vs. Accuracy Quadrant</div>
+            ${speedHtml}
+          </div>
+        </div>
+        ${weakTopics.length
+          ? `<div class="glass-sub" style="padding:12px;margin-bottom:14px;">
+              <div class="field-label" style="margin-bottom:6px;">Weak Topics Detected (≥3 Q sample)</div>
+              ${weakTopics.map((wt) => `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding:4px 0;"><span><strong>${esc(wt.key)}</strong> <span class="badge badge-rose">${wt.acc}% (${wt.att} Q)</span></span><button type="button" class="btn btn-secondary btn-sm" data-ar-add-task="Revise ${esc(wt.topic)} (${esc(wt.subject)}, 30m)">+ Add Task</button></div>`).join("")}
+            </div>`
+          : ""}
         ${rows.length
           ? `<div class="stack-sm" style="margin-bottom:14px;">
               ${rows.map((r) => `
@@ -276,8 +354,8 @@
                 </div>`).join("")}
             </div>`
           : `<div class="empty-state" style="margin-bottom:12px;">No PYQ or Mock Engine question attempts recorded for this exam filter yet.</div>`}
-        ${recs.length
-          ? `<div class="glass-sub" style="padding:12px;"><div class="field-label" style="margin-bottom:6px;">Data-Driven Recommendations</div>${recs.map((rc) => `<div style="font-size:0.84rem;margin-bottom:4px;">• ${rc}</div>`).join("")}</div>`
+        ${recs.length || weakActionItems.length
+          ? `<div class="glass-sub" style="padding:12px;"><div class="field-label" style="margin-bottom:6px;">Data-Driven Recommendations</div>${recs.map((rc) => `<div style="font-size:0.84rem;margin-bottom:4px;">• ${rc}</div>`).join("")}${weakActionItems.map((wa) => `<button type="button" class="btn btn-ghost btn-sm" style="margin-top:6px;margin-right:6px;" data-ar-add-task="${esc(wa.title)}">+ Task: ${esc(wa.subj)}</button>`).join("")}</div>`
           : ""}`;
     },
 
@@ -319,6 +397,25 @@
       document.getElementById("arExportCsvBtn")?.addEventListener("click", () => this.exportCsv());
       document.getElementById("arExamCatFilter")?.addEventListener("change", () => this.renderUnifiedPerformance());
       document.getElementById("arPrintReportBtn")?.addEventListener("click", () => window.print());
+      document.getElementById("arUnifiedPerfContent")?.addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-ar-add-task]");
+        if (!btn) return;
+        const text = btn.dataset.arAddTask;
+        const todayISO = dateU.formatDateISO(new Date());
+        const key = `${STORAGE_KEYS.tasksPrefix}${todayISO}`;
+        const list = storage.getJSON(key, []) || [];
+        list.push({
+          id: utils.uid("tsk"),
+          text,
+          completed: false,
+          priority: "High",
+          durationMin: 30,
+          createdAt: new Date().toISOString(),
+        });
+        storage.setJSON(key, list);
+        JobPrep.emit("data:changed");
+        JobPrep.components.showToast(`Added to today's tasks: ${text}`, "success");
+      });
       JobPrep.on("data:changed", () => this.renderUnifiedPerformance());
     },
   };
