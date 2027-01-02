@@ -1,41 +1,160 @@
 /**
- * js/modules/achievements.js — Subtle Professional Milestones & Personal Bests
+ * js/modules/achievements.js — Real-Data Gamification, 10-Level Progression,
+ * 14 Progress-Tracked Badges, Daily/Weekly Challenges & Milestone Sharing.
+ * Strictly computed from actual student activity — zero fake XP or fake leaderboards.
  */
 
 (() => {
   "use strict";
 
   const JobPrep = (window.JobPrep = window.JobPrep || {});
-  const { storage, STORAGE_KEYS } = JobPrep;
+  const { storage, STORAGE_KEYS, utils } = JobPrep;
+  const esc = utils.escapeHtml;
+
+  const LEVELS = [
+    { lvl: 1, name: "Beginner", min: 0 },
+    { lvl: 2, name: "Learner", min: 150 },
+    { lvl: 3, name: "Explorer", min: 350 },
+    { lvl: 4, name: "Dedicated Student", min: 650 },
+    { lvl: 5, name: "Skilled Aspirant", min: 1050 },
+    { lvl: 6, name: "Advanced Learner", min: 1550 },
+    { lvl: 7, name: "Exam Champion", min: 2200 },
+    { lvl: 8, name: "Master Aspirant", min: 3000 },
+    { lvl: 9, name: "Elite Scholar", min: 4000 },
+    { lvl: 10, name: "Job-Prep Legend", min: 5200 },
+  ];
 
   const achievements = {
-    evaluate() {
-      const cons = JobPrep.modules.consistencyEngine?.computeReport() || { currentStreak: 0, longestStreak: 0, weeklyMins: 0, monthlyMins: 0 };
+    computeRealMetrics() {
+      const cons = JobPrep.modules.consistencyEngine?.computeReport() || { currentStreak: 0, longestStreak: 0, weeklyMins: 0, monthlyMins: 0, weeklyFrequency: 0, activeDays30: 0 };
       const rev = JobPrep.modules.revisionIntelligence?.computeStats() || { mastered: 0, total: 0 };
-      const mocks = (storage.getJSON(STORAGE_KEYS.mocks, []) || []).length;
+      const mocks = storage.getJSON(STORAGE_KEYS.mocks, []) || [];
+      const mockEngine = storage.getJSON(STORAGE_KEYS.mockEngineResults, []) || [];
+      const totalMocks = mocks.length + mockEngine.length;
+      const pyqs = storage.getJSON(STORAGE_KEYS.pyqBank, []) || [];
+      const attemptedPyqs = pyqs.filter((q) => q && q.lastAttempt).length;
+      const videos = storage.getJSON(STORAGE_KEYS.courseVideos, []) || [];
+      const completedCourses = videos.filter((v) => v && v.status === "Completed").length;
       const focusHist = (storage.getJSON(STORAGE_KEYS.focusHistory, []) || []).length;
-      const bestFocus = Math.max(
-        0,
-        ...storage.keysWithPrefix(STORAGE_KEYS.focusPrefix).map((k) => Number(storage.get(k, "0")) || 0)
-      );
+      let totalFocusMins = 0;
+      let bestFocus = 0;
+      storage.keysWithPrefix(STORAGE_KEYS.focusPrefix).forEach((k) => {
+        const v = Math.max(0, Number(storage.get(k, "0")) || 0);
+        totalFocusMins += v;
+        if (v > bestFocus) bestFocus = v;
+      });
+      let doneTasksAll = 0;
+      storage.keysWithPrefix(STORAGE_KEYS.tasksPrefix).forEach((k) => {
+        const list = storage.getJSON(k, []);
+        if (Array.isArray(list)) doneTasksAll += list.filter((t) => t && t.completed).length;
+      });
 
-      return [
-        { icon: "⚡", title: "First Spark", desc: "Log 1 focus session or task", unlocked: focusHist >= 1 || cons.monthlyMins > 0 },
-        { icon: "🔥", title: "3-Day Streak", desc: "Stay active 3 days in a row", unlocked: cons.longestStreak >= 3 },
-        { icon: "🛡️", title: "7-Day Discipline", desc: "Reach a 7-day study streak", unlocked: cons.longestStreak >= 7 },
-        { icon: "🎯", title: "Mock Contender", desc: "Complete 3 full mock tests", unlocked: mocks >= 3 },
-        { icon: "🧠", title: "Memory Master", desc: "Master 5 SRS cards (21d)", unlocked: rev.mastered >= 5 },
-        { icon: "⏱️", title: "Weekly 10h Goal", desc: "Log 10+ hours in 7 days", unlocked: cons.weeklyMins >= 600 },
-        { icon: "🏅", title: "Personal Best", desc: `Best day: ${bestFocus}m focused`, unlocked: bestFocus >= 60 },
-        { icon: "📅", title: "Monthly Challenge", desc: "Study 15+ days this month", unlocked: (cons.activeDays30 || 0) >= 15 },
+      const todayISO = utils.date.formatDateISO(new Date());
+      const todayMins = Math.max(0, Number(storage.get(`${STORAGE_KEYS.focusPrefix}${todayISO}`, "0")) || 0);
+      const todayTasks = storage.getJSON(`${STORAGE_KEYS.tasksPrefix}${todayISO}`, []) || [];
+      const todayDoneTasks = Array.isArray(todayTasks) ? todayTasks.filter((t) => t && t.completed).length : 0;
+      const todayPyqs = pyqs.filter((q) => q && q.lastAttempt && String(q.lastAttempt.at || "").startsWith(todayISO)).length;
+
+      let bestMockPct = 0;
+      mocks.forEach((m) => {
+        const p = Math.round(((Number(m.score) || 0) / Math.max(1, Number(m.maxScore) || 100)) * 100);
+        if (p > bestMockPct) bestMockPct = p;
+      });
+      mockEngine.forEach((m) => {
+        const p = Math.round(((Number(m.score) || 0) / Math.max(1, Number(m.maxScore) || 100)) * 100);
+        if (p > bestMockPct) bestMockPct = p;
+      });
+
+      // Transparent XP breakdown (derived strictly from real activity, zero duplicate rewards)
+      const xpBreakdown = [
+        { label: "Completed Tasks (×20 XP)", xp: doneTasksAll * 20 },
+        { label: "Focus Minutes (×2 XP)", xp: totalFocusMins * 2 },
+        { label: "Mock Tests (×30 XP)", xp: totalMocks * 30 },
+        { label: "Attempted PYQs (×2 XP)", xp: attemptedPyqs * 2 },
+        { label: "Completed Courses (×15 XP)", xp: completedCourses * 15 },
+        { label: "Mastered SRS Cards (×15 XP)", xp: (rev.mastered || 0) * 15 },
+        { label: "7-Day Streak Bonus", xp: cons.longestStreak >= 7 ? 50 : 0 },
       ];
+      const totalXp = xpBreakdown.reduce((s, r) => s + r.xp, 0);
+
+      let level = LEVELS[0];
+      let nextLevel = LEVELS[1];
+      for (let i = 0; i < LEVELS.length; i += 1) {
+        if (totalXp >= LEVELS[i].min) {
+          level = LEVELS[i];
+          nextLevel = LEVELS[i + 1] || null;
+        }
+      }
+      const levelPct = nextLevel
+        ? Math.min(100, Math.round(((totalXp - level.min) / Math.max(1, nextLevel.min - level.min)) * 100))
+        : 100;
+
+      return {
+        cons, rev, totalMocks, attemptedPyqs, completedCourses, focusHist, totalFocusMins,
+        bestFocus, doneTasksAll, todayMins, todayDoneTasks, todayPyqs, bestMockPct,
+        xpBreakdown, totalXp, level, nextLevel, levelPct,
+      };
+    },
+
+    evaluate(m = null) {
+      const d = m || this.computeRealMetrics();
+      const totalHours = Math.floor(d.totalFocusMins / 60);
+      return [
+        { icon: "⚡", title: "First Study Session", desc: "Log 1 focus session or study minute", cur: d.focusHist || (d.totalFocusMins > 0 ? 1 : 0), target: 1 },
+        { icon: "🔥", title: "3-Day Streak", desc: "Stay active 3 days in a row", cur: d.cons.longestStreak, target: 3 },
+        { icon: "🛡️", title: "7-Day Streak", desc: "Maintain a 7-day study streak", cur: d.cons.longestStreak, target: 7 },
+        { icon: "👑", title: "30-Day Streak", desc: "Maintain a 30-day study streak", cur: d.cons.longestStreak, target: 30 },
+        { icon: "⏳", title: "100 Study Hours", desc: "Accumulate 100 hours of focus time", cur: totalHours, target: 100 },
+        { icon: "📝", title: "First 100 Questions", desc: "Attempt 100 PYQ questions", cur: d.attemptedPyqs, target: 100 },
+        { icon: "🎯", title: "First Mock Test", desc: "Complete 1 full mock test", cur: d.totalMocks, target: 1 },
+        { icon: "🥉", title: "Five Mock Tests", desc: "Complete 5 mock tests", cur: d.totalMocks, target: 5 },
+        { icon: "🏆", title: "Ten Mock Tests", desc: "Complete 10 mock tests", cur: d.totalMocks, target: 10 },
+        { icon: "💯", title: "90% Score Club", desc: "Score 90%+ in any mock test", cur: d.bestMockPct, target: 90 },
+        { icon: "▶️", title: "First Course Done", desc: "Complete 1 Free Course", cur: d.completedCourses, target: 1 },
+        { icon: "🎓", title: "Five Courses Done", desc: "Complete 5 Free Courses", cur: d.completedCourses, target: 5 },
+        { icon: "🧠", title: "Memory Master", desc: "Master 5 SRS cards (21d stage)", cur: d.rev.mastered || 0, target: 5 },
+        { icon: "📅", title: "Consistency Champion", desc: "Study 15+ days in last 30 days", cur: d.cons.activeDays30 || 0, target: 15 },
+      ].map((b) => ({ ...b, unlocked: b.cur >= b.target, pct: Math.min(100, Math.round((b.cur / Math.max(1, b.target)) * 100)) }));
     },
 
     render() {
       const el = document.getElementById("achievementsGrid");
       if (!el) return;
-      const badges = this.evaluate();
-      const esc = JobPrep.utils.escapeHtml;
+      const d = this.computeRealMetrics();
+      const badges = this.evaluate(d);
+      const earned = badges.filter((b) => b.unlocked).length;
+
+      const summaryEl = document.getElementById("gamificationSummary");
+      if (summaryEl) {
+        const challenges = [
+          { label: "Daily: Study 60 minutes", cur: d.todayMins, target: 60, unit: "m" },
+          { label: "Daily: Complete 3 tasks", cur: d.todayDoneTasks, target: 3, unit: "" },
+          { label: "Daily: Attempt 10 PYQs", cur: d.todayPyqs, target: 10, unit: " Q" },
+          { label: "Weekly: Study 5 different days", cur: d.cons.weeklyFrequency || 0, target: 5, unit: "d" },
+        ];
+        summaryEl.innerHTML = `
+          <div class="grid-4" style="margin-bottom:14px;">
+            <div class="glass-sub" style="padding:12px;"><div class="field-label">Total Real XP</div><strong style="font-size:1.3rem;">${d.totalXp} XP</strong><div class="field-hint">${earned}/${badges.length} badges earned</div></div>
+            <div class="glass-sub" style="padding:12px;"><div class="field-label">Level ${d.level.lvl}</div><strong style="font-size:1.1rem;">${esc(d.level.name)}</strong><div class="exam-progress-track" style="margin-top:6px;"><div class="exam-progress-fill" style="width:${d.levelPct}%;"></div></div><div class="field-hint">${d.nextLevel ? `${d.nextLevel.min - d.totalXp} XP to ${esc(d.nextLevel.name)}` : "Max Level Reached!"}</div></div>
+            <div class="glass-sub" style="padding:12px;"><div class="field-label">Current / Best Streak</div><strong style="font-size:1.25rem;">${d.cons.currentStreak}d / ${d.cons.longestStreak}d</strong><div class="field-hint">Consistent study days</div></div>
+            <div class="glass-sub" style="padding:12px;"><div class="field-label">Weekly Focus</div><strong style="font-size:1.25rem;">${(d.cons.weeklyMins / 60).toFixed(1)}h</strong><div class="field-hint">${d.cons.weeklyFrequency || 0}/7 active days</div></div>
+          </div>
+          <div class="grid-2" style="margin-bottom:14px;">
+            <div class="glass-sub" style="padding:12px;">
+              <strong style="display:block;font-size:0.86rem;margin-bottom:8px;">Daily &amp; Weekly Challenges</strong>
+              ${challenges.map((ch) => {
+                const cp = Math.min(100, Math.round((ch.cur / Math.max(1, ch.target)) * 100));
+                return `<div style="margin-bottom:8px;"><div style="display:flex;justify-content:space-between;font-size:0.78rem;margin-bottom:3px;"><span>${esc(ch.label)}</span><span class="badge ${cp >= 100 ? "badge-emerald" : "badge-slate"}">${ch.cur}/${ch.target}${ch.unit}</span></div><div class="exam-progress-track"><div class="exam-progress-fill" style="width:${cp}%;"></div></div></div>`;
+              }).join("")}
+            </div>
+            <div class="glass-sub" style="padding:12px;">
+              <strong style="display:block;font-size:0.86rem;margin-bottom:8px;">Transparent XP Breakdown</strong>
+              ${d.xpBreakdown.map((row) => `<div style="display:flex;justify-content:space-between;font-size:0.78rem;padding:3px 0;border-bottom:1px solid var(--border-subtle);"><span>${esc(row.label)}</span><strong>+${row.xp} XP</strong></div>`).join("")}
+              <p class="field-hint" style="margin-top:8px;">Global multi-user leaderboards &amp; server-authoritative anti-cheat XP require a connected backend (<code>supabase/schema.sql</code>); no fake student rankings are shown here.</p>
+            </div>
+          </div>`;
+      }
+
       el.innerHTML = badges
         .map(
           (b) => `
@@ -43,9 +162,11 @@
             <div class="badge-icon">${esc(b.icon)}</div>
             <strong style="font-size:0.86rem;">${esc(b.title)}</strong>
             <span class="field-hint">${esc(b.desc)}</span>
-            <span class="badge ${b.unlocked ? "badge-emerald" : "badge-slate"}" style="align-self:flex-start;">
-              ${b.unlocked ? "Unlocked" : "Locked"}
-            </span>
+            <div class="exam-progress-track" style="margin:4px 0;"><div class="exam-progress-fill" style="width:${b.pct}%;"></div></div>
+            <div style="display:flex;justify-content:space-between;align-items:center;width:100%;">
+              <span class="badge ${b.unlocked ? "badge-emerald" : "badge-slate"}">${b.unlocked ? "Unlocked" : `${b.cur}/${b.target}`}</span>
+              <span class="field-hint">${b.pct}%</span>
+            </div>
           </div>`
         )
         .join("");
@@ -53,6 +174,16 @@
 
     init() {
       this.render();
+      document.getElementById("shareAchievementBtn")?.addEventListener("click", () => {
+        const d = this.computeRealMetrics();
+        const badges = this.evaluate(d).filter((b) => b.unlocked).length;
+        const msg = `Job-Prep Milestone: Level ${d.level.lvl} (${d.level.name}) • ${d.totalXp} XP • ${d.cons.currentStreak}-day streak • ${badges}/14 badges earned!`;
+        if (navigator.clipboard?.writeText) {
+          navigator.clipboard.writeText(msg).then(() => JobPrep.components.showToast("Achievement summary copied to clipboard!", "success")).catch(() => {});
+        } else {
+          JobPrep.components.showToast(msg, "info");
+        }
+      });
     },
   };
 
