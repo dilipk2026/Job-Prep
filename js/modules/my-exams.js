@@ -436,6 +436,58 @@
           </div>
         </div>`;
       this.renderOverlap();
+      this.renderFinder();
+    },
+
+    renderFinder() {
+      const box = document.getElementById("myExamsFinderResults");
+      if (!box) return;
+      const qual = document.getElementById("finderQualSelect")?.value || "all";
+      const track = document.getElementById("finderTrackSelect")?.value || "all";
+      const QUAL_MAP = {
+        ssc_cgl: "grad", ssc_chsl: "12", ssc_mts: "10", ssc_gd: "10",
+        rrb_ntpc: "12", rrb_group_d: "10", rrb_alp: "iti",
+        ibps_po: "grad", ibps_clerk: "grad", sbi_po: "grad", sbi_clerk: "grad",
+        uppsc: "grad", upsssc_pet: "10", up_police: "12", up_lekhpal: "12", up_ro_aro: "grad", upsssc_ja: "12",
+      };
+      const QUAL_LABEL = { "10": "Class 10", "12": "Class 12 / 10+2", iti: "ITI / Diploma", grad: "Graduation" };
+      const RANK = { "10": 1, "12": 2, iti: 2, grad: 3 };
+      const userRank = qual === "all" ? 99 : (RANK[qual] || 99);
+
+      const matches = EXAMS.filter((e) => {
+        if (track !== "all" && e.category !== track) return false;
+        const req = QUAL_MAP[e.id] || "grad";
+        if (qual === "all") return true;
+        if (qual === "iti") return req === "10" || req === "iti";
+        return RANK[req] <= userRank;
+      });
+
+      if (!matches.length) {
+        box.innerHTML = `<div class="empty-state">No exams match this qualification &amp; track combination.</div>`;
+        return;
+      }
+
+      const progress = loadProgressMap();
+      box.innerHTML = `
+        <div class="exam-grid" style="margin-bottom:8px;">
+          ${matches.map((e) => {
+            const req = QUAL_MAP[e.id] || "grad";
+            const st = computeExamProgress(e, progress);
+            return `
+              <div class="dash-mini-item" style="flex-direction:column;align-items:stretch;gap:6px;">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+                  <strong style="font-size:0.9rem;">${esc(e.name)}</strong>
+                  <span class="badge badge-emerald">${esc(QUAL_LABEL[req])}</span>
+                </div>
+                <div class="dash-mini-meta">${esc(e.category)} • ${esc(e.body)} • ${st.pct}% syllabus done</div>
+                <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                  <button type="button" class="btn btn-secondary btn-sm" data-finder-inspect="${esc(e.id)}">View Syllabus</button>
+                  <button type="button" class="btn btn-ghost btn-sm" data-finder-nav="resources">Official Portals ↗</button>
+                </div>
+              </div>`;
+          }).join("")}
+        </div>
+        <p class="field-hint" style="margin:0;">Showing typical baseline educational qualification matches only. Exact age limits, category relaxations, stream rules, and salary/pay levels vary by recruitment cycle — always verify the official notification PDF.</p>`;
     },
 
     renderOverlap() {
@@ -522,6 +574,20 @@
       this.render();
       document.getElementById("overlapExamA")?.addEventListener("change", () => this.renderOverlap());
       document.getElementById("overlapExamB")?.addEventListener("change", () => this.renderOverlap());
+      document.getElementById("finderQualSelect")?.addEventListener("change", () => this.renderFinder());
+      document.getElementById("finderTrackSelect")?.addEventListener("change", () => this.renderFinder());
+      document.getElementById("myExamsFinderResults")?.addEventListener("click", (e) => {
+        const ins = e.target.closest("[data-finder-inspect]");
+        if (ins) {
+          selectedExamId = ins.dataset.finderInspect;
+          activeCat = "All";
+          this.render();
+          document.getElementById("myExamsDetail")?.scrollIntoView({ behavior: "smooth", block: "start" });
+          return;
+        }
+        const nav = e.target.closest("[data-finder-nav]");
+        if (nav) JobPrep.navigation?.switchView(nav.dataset.finderNav);
+      });
 
       document.getElementById("myExamsCategoryTabs")?.addEventListener("click", (e) => {
         const chip = e.target.closest("[data-exam-cat]");
