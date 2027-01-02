@@ -4,7 +4,7 @@
 
 <p>
   <a href="https://dilipk2026.github.io/Job-Prep/"><img src="https://img.shields.io/badge/Live%20Demo-GitHub%20Pages-10b981?style=for-the-badge" alt="Live Demo on GitHub Pages" /></a>
-  <img src="https://img.shields.io/badge/Release-v37%20Aurora%203D%20Glass-8b5cf6?style=for-the-badge" alt="Release v37" />
+  <img src="https://img.shields.io/badge/Release-v58%20EdTech%20SaaS-635bff?style=for-the-badge" alt="Release v58" />
   <img src="https://img.shields.io/badge/Stack-HTML5%20%7C%20CSS3%20%7C%20Vanilla%20JS-22d3ee?style=for-the-badge" alt="Tech Stack" />
   <img src="https://img.shields.io/badge/Sync-Google%20Sheets%20%2B%20RSS-3b82f6?style=for-the-badge" alt="Google Sheets Sync" />
   <img src="https://img.shields.io/badge/PWA-Offline%20Ready-34d399?style=for-the-badge" alt="Offline PWA" />
