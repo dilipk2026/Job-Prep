@@ -1994,10 +1994,30 @@
                   Test</button>
               </div>
             </div>
+            <div class="video-stats-row" id="pyqStatsStrip" style="margin-bottom:10px;"></div>
             <div class="pyq-filter-grid">
               <select id="pyqFilterExam" class="select" aria-label="Filter PYQ exam">
                 <option value="all">All Exams</option>
                 <option>SSC CGL</option>
+                <option>SSC CHSL</option>
+                <option>SSC MTS</option>
+                <option>SSC GD</option>
+                <option>SSC CPO</option>
+                <option>RRB NTPC</option>
+                <option>RRB Group D</option>
+                <option>RRB ALP</option>
+                <option>RRB Technician</option>
+                <option>IBPS PO</option>
+                <option>IBPS Clerk</option>
+                <option>SBI PO</option>
+                <option>SBI Clerk</option>
+                <option>RBI Assistant</option>
+                <option>UPPSC</option>
+                <option>UPSSSC PET</option>
+                <option>UP Police</option>
+                <option>UP Lekhpal</option>
+                <option>UP RO/ARO</option>
+                <option>UPSSSC Junior Assistant</option>
                 <option>Banking</option>
                 <option>Railways</option>
                 <option>UPSC</option>
@@ -2011,10 +2031,14 @@
               </select>
               <select id="pyqFilterSubject" class="select" aria-label="Filter PYQ subject">
                 <option value="all">All Subjects</option>
+                <option>Mathematics</option>
                 <option>Quantitative Aptitude</option>
                 <option>Reasoning</option>
                 <option>English</option>
+                <option>General Studies</option>
                 <option>General Awareness</option>
+                <option>Hindi</option>
+                <option>Uttar Pradesh GK</option>
                 <option>Current Affairs</option>
               </select>
               <select id="pyqFilterDiff" class="select" aria-label="Filter PYQ difficulty">
@@ -2030,6 +2054,19 @@
                 <option value="tf">True / False</option>
                 <option value="short">Short Answer</option>
               </select>
+              <select id="pyqFilterLang" class="select" aria-label="Filter language">
+                <option value="all">All Languages</option>
+                <option value="English">English</option>
+                <option value="Hindi">Hindi</option>
+                <option value="Bilingual">Bilingual</option>
+              </select>
+              <select id="pyqFilterStatus" class="select" aria-label="Filter attempt status">
+                <option value="all">All Statuses</option>
+                <option value="pending">Pending</option>
+                <option value="attempted">Attempted</option>
+                <option value="correct">Correct</option>
+                <option value="incorrect">Incorrect</option>
+              </select>
               <input type="search" id="pyqFilterTopic" class="input" placeholder="Search topic, source or tags..."
                 aria-label="Search PYQ topic" />
               <button type="button" class="chip" id="pyqFilterBmBtn">★ Bookmarked</button>
@@ -2039,6 +2076,25 @@
               <div class="form-grid-3">
                 <select id="pyqExamInput" class="select" aria-label="PYQ exam">
                   <option>SSC CGL</option>
+                  <option>SSC CHSL</option>
+                  <option>SSC MTS</option>
+                  <option>SSC GD</option>
+                  <option>SSC CPO</option>
+                  <option>RRB NTPC</option>
+                  <option>RRB Group D</option>
+                  <option>RRB ALP</option>
+                  <option>RRB Technician</option>
+                  <option>IBPS PO</option>
+                  <option>IBPS Clerk</option>
+                  <option>SBI PO</option>
+                  <option>SBI Clerk</option>
+                  <option>RBI Assistant</option>
+                  <option>UPPSC</option>
+                  <option>UPSSSC PET</option>
+                  <option>UP Police</option>
+                  <option>UP Lekhpal</option>
+                  <option>UP RO/ARO</option>
+                  <option>UPSSSC Junior Assistant</option>
                   <option>Banking</option>
                   <option>Railways</option>
                   <option>UPSC</option>
@@ -2049,11 +2105,24 @@
                 </select>
                 <input type="text" id="pyqYearInput" class="input" placeholder="Year (e.g. 2024)" />
                 <select id="pyqSubjectInput" class="select" aria-label="PYQ subject">
+                  <option>Mathematics</option>
                   <option>Quantitative Aptitude</option>
                   <option>Reasoning</option>
                   <option>English</option>
+                  <option>General Studies</option>
                   <option>General Awareness</option>
+                  <option>Hindi</option>
+                  <option>Uttar Pradesh GK</option>
                   <option>Current Affairs</option>
+                </select>
+              </div>
+              <div class="form-grid-3">
+                <input type="text" id="pyqShiftInput" class="input" placeholder="Shift (optional, e.g. Shift-1)" />
+                <input type="text" id="pyqSubtopicInput" class="input" placeholder="Subtopic (optional)" />
+                <select id="pyqLangInput" class="select" aria-label="Question language">
+                  <option value="English">English</option>
+                  <option value="Hindi">Hindi</option>
+                  <option value="Bilingual">Bilingual</option>
                 </select>
               </div>
               <div class="form-grid-3">
