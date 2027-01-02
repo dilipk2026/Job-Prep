@@ -96,6 +96,7 @@
     JobPrep.modules.studyExtras?.render();
     JobPrep.modules.notificationCenter?.render();
     JobPrep.modules.practiceArena?.render();
+    JobPrep.modules.practiceGenerator?.render();
     JobPrep.modules.smartGoals?.render();
     JobPrep.modules.notesWorkspace?.renderList();
     JobPrep.modules.pdfLibrary?.render();
@@ -399,6 +400,7 @@
     JobPrep.modules.voiceTutor?.init();
     JobPrep.modules.notificationCenter?.init();
     JobPrep.modules.practiceArena?.init();
+    JobPrep.modules.practiceGenerator?.init();
     JobPrep.modules.dashboardCustomizer?.init();
     JobPrep.modules.mockEngine?.init();
     JobPrep.modules.pyqBank?.init();

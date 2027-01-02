@@ -2334,6 +2334,52 @@
             </div>
             <div class="stack-md" id="wrongNotebookList"></div>
           </article>
+
+          <article class="glass-card card-pad accent-purple" style="margin-top:18px;" id="practiceGenCard">
+            <div class="card-head" style="flex-wrap:wrap;gap:8px;">
+              <div>
+                <h2 class="card-title">Verified Practice Question Generator (Adaptive)</h2>
+                <p class="card-subtitle">Generates mathematically verified, duplicate-free drills in English/Hindi. Clearly labeled <strong>Generated Practice (NOT Official PYQ)</strong>. Mistakes auto-log to Wrong-Answer Notebook.</p>
+              </div>
+              <span class="badge badge-cyan" id="pgStatsBadge">0 Q • 0% acc</span>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px;">
+              <select id="pgExamSelect" class="select" style="width:auto;min-height:34px;font-size:0.8rem;" aria-label="Target exam">
+                <option>SSC CGL</option>
+                <option>SSC CHSL</option>
+                <option>RRB NTPC</option>
+                <option>IBPS PO</option>
+                <option>SBI Clerk</option>
+                <option>UPPSC</option>
+                <option>UPSSSC PET</option>
+                <option>UP Police</option>
+              </select>
+              <select id="pgTopicSelect" class="select" style="width:auto;min-height:34px;font-size:0.8rem;" aria-label="Topic"></select>
+              <select id="pgDiffSelect" class="select" style="width:auto;min-height:34px;font-size:0.8rem;" aria-label="Difficulty">
+                <option value="Adaptive">Adaptive (Auto)</option>
+                <option value="Beginner">Beginner</option>
+                <option value="Moderate">Moderate</option>
+                <option value="Advanced">Advanced</option>
+              </select>
+              <select id="pgCountSelect" class="select" style="width:auto;min-height:34px;font-size:0.8rem;" aria-label="Question count">
+                <option value="3">3 Q</option>
+                <option value="5" selected>5 Q</option>
+                <option value="10">10 Q</option>
+              </select>
+              <select id="pgModeSelect" class="select" style="width:auto;min-height:34px;font-size:0.8rem;" aria-label="Practice mode">
+                <option value="learning">Learning Mode (Instant Exp)</option>
+                <option value="test">Test Mode (Review on Submit)</option>
+              </select>
+              <select id="pgNegSelect" class="select" style="width:auto;min-height:34px;font-size:0.8rem;" aria-label="Negative marking">
+                <option value="none">No Negative</option>
+                <option value="ssc" selected>SSC (-0.25)</option>
+                <option value="bank">Banking (-0.25)</option>
+                <option value="rail">Railway (-1/3)</option>
+              </select>
+              <button type="button" class="btn btn-primary btn-sm" id="pgGenerateBtn">Generate Drill</button>
+            </div>
+            <div id="pgSessionBox"></div>
+          </article>
         </section>
 
         <!-- ==================== PROMOTED: KNOWLEDGE VAULT ==================== -->
@@ -4565,6 +4611,7 @@
   <script src="./js/modules/interview-studio.js"></script>
   <script src="./js/modules/notification-center.js"></script>
   <script src="./js/modules/practice-arena.js"></script>
+  <script src="./js/modules/practice-generator.js"></script>
   <script src="./js/modules/dashboard-customizer.js"></script>
   <script src="./js/modules/mock-engine.js"></script>
   <script src="./js/modules/pyq-bank.js"></script>
