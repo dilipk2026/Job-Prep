@@ -2,5 +2,7 @@ User-agent: *
 Allow: /
 Disallow: /admin.html
 Disallow: /Job-Prep/admin.html
+Disallow: /offline.html
+Disallow: /Job-Prep/offline.html
 
 Sitemap: https://dilipk2026.github.io/Job-Prep/sitemap.xml

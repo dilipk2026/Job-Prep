@@ -43,6 +43,7 @@ test("manifest.json & verified-courses.json are valid JSON", () => {
 const htmlPages = [
   path.join(ROOT, "index.html"),
   path.join(ROOT, "admin.html"),
+  path.join(ROOT, "offline.html"),
   ...walkFiles(path.join(ROOT, "exams"), ".html"),
 ];
 
@@ -95,8 +96,10 @@ test("sw.js caches all local JS/CSS and zero missing paths", () => {
 test("no dangerous JS patterns or hardcoded secrets", () => {
   const targets = [
     ...walkFiles(path.join(ROOT, "js"), ".js"),
+    ...walkFiles(path.join(ROOT, "integrations"), ".js"),
     path.join(ROOT, "index.html"),
     path.join(ROOT, "admin.html"),
+    path.join(ROOT, "offline.html"),
     path.join(ROOT, "Code.gs"),
     path.join(ROOT, "sw.js"),
   ];
