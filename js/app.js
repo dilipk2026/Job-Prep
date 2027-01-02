@@ -394,6 +394,7 @@
     JobPrep.modules.studyVault?.init();
     JobPrep.modules.studyExtras?.init();
     JobPrep.modules.studyMentor?.init();
+    JobPrep.modules.voiceTutor?.init();
     JobPrep.modules.notificationCenter?.init();
     JobPrep.modules.practiceArena?.init();
     JobPrep.modules.dashboardCustomizer?.init();

@@ -2627,12 +2627,50 @@
             </div>
             <div class="mentor-stream" id="mentorChatStream"></div>
             <div class="mentor-prompt-row" id="mentorPromptChips"></div>
-            <form id="mentorAskForm" style="display:flex;gap:10px;flex-wrap:wrap;">
+            <form id="mentorAskForm" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
               <input type="text" id="mentorQuestionInput" class="input" style="flex:1 1 200px;min-width:0;"
                 placeholder="Ask about today's plan, mock scores, 7-day sprint, or readiness..."
                 aria-label="Ask Study Mentor" />
+              <button type="button" class="btn btn-secondary" id="vtMicBtn">🎙 Voice Input</button>
               <button type="submit" class="btn btn-primary">Ask Mentor</button>
             </form>
+            <p class="field-hint" id="vtStatusText" style="margin-top:6px;" role="status" aria-live="polite"></p>
+          </article>
+
+          <!-- Native Web Speech Voice Controls & Deterministic Spoken Quiz (no duplicate AI assistant) -->
+          <article class="glass-card card-pad accent-purple" style="margin-top:18px;" id="mentorVoiceCard">
+            <div class="card-head" style="flex-wrap:wrap;gap:8px;">
+              <div>
+                <h2 class="card-title">Voice Tutor Controls &amp; Spoken Quiz</h2>
+                <p class="card-subtitle">Uses native browser Web Speech APIs (no API keys, no background recording). Speech-to-text may send audio to your browser vendor service and requires internet in Chrome/Edge; text mode works 100% offline.</p>
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+                <label style="display:inline-flex;align-items:center;gap:5px;font-size:0.8rem;"><input type="checkbox" id="vtAutoSpeak" /> Auto-speak replies</label>
+                <select id="vtRateSelect" class="select" style="width:auto;min-height:32px;font-size:0.78rem;" aria-label="Speech speed">
+                  <option value="0.8">0.8× Slow</option>
+                  <option value="1">1.0× Normal</option>
+                  <option value="1.25">1.25× Fast</option>
+                  <option value="1.5">1.5× Faster</option>
+                </select>
+                <button type="button" class="btn btn-secondary btn-sm" id="vtSpeakLastBtn">🔊 Read Last Reply</button>
+                <button type="button" class="btn btn-ghost btn-sm" id="vtStopSpeakBtn">Stop</button>
+                <button type="button" class="btn btn-ghost btn-sm" id="vtRunCmdBtn">Run Voice Cmd</button>
+                <button type="button" class="btn btn-ghost btn-sm" id="vtExportTranscriptBtn">Export .txt</button>
+              </div>
+            </div>
+            <div class="glass-sub" style="padding:12px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
+                <strong id="vtQuizQuestion" style="font-size:0.9rem;"></strong>
+                <span class="badge badge-cyan" id="vtQuizScore">Score: 0/0</span>
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+                <input type="text" id="vtQuizInput" class="input" style="flex:1 1 180px;max-width:300px;" placeholder="Type spoken quiz answer..." aria-label="Voice quiz answer" />
+                <button type="button" class="btn btn-primary btn-sm" id="vtQuizCheckBtn">Check Answer</button>
+                <button type="button" class="btn btn-secondary btn-sm" id="vtQuizSpeakBtn">🔊 Speak Q</button>
+                <button type="button" class="btn btn-ghost btn-sm" id="vtQuizNextBtn">Next →</button>
+              </div>
+              <div style="margin-top:8px;"><span id="vtQuizFeedback" class="field-hint"></span></div>
+            </div>
           </article>
 
           <!-- v26: Note Summarizer & Flashcard Draft Extractor (Local + Optional AI) -->
@@ -4489,6 +4527,7 @@
   <script src="./js/modules/study-vault.js"></script>
   <script src="./js/modules/study-extras.js"></script>
   <script src="./js/modules/study-mentor.js"></script>
+  <script src="./js/modules/voice-tutor.js"></script>
   <script src="./js/modules/community.js"></script>
   <script src="./js/modules/interview-studio.js"></script>
   <script src="./js/modules/notification-center.js"></script>

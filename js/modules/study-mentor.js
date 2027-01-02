@@ -162,6 +162,7 @@
       const hist = storage.getJSON(HISTORY_KEY, []) || [];
       hist.push({ role, text, at: new Date().toISOString() });
       storage.setJSON(HISTORY_KEY, hist.slice(-40));
+      if (role === "mentor") JobPrep.modules.voiceTutor?.onMentorReply?.(text);
     }
   }
 
