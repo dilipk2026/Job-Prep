@@ -2567,6 +2567,7 @@
                   <option value="90d">Last 90 Days</option>
                   <option value="thisMonth">This Month</option>
                   <option value="prevMonth">Previous Month</option>
+                  <option value="allTime">All Time (1 Yr)</option>
                   <option value="custom">Custom Range</option>
                 </select>
                 <input type="date" id="arFromDate" class="input" style="width:auto;min-height:34px;"
@@ -2575,6 +2576,7 @@
                   aria-label="To date" />
                 <button type="button" class="btn btn-secondary btn-sm" id="arExportCsvBtn">Export CSV</button>
                 <button type="button" class="btn btn-ghost btn-sm" id="arExportJsonBtn">Export JSON</button>
+                <button type="button" class="btn btn-ghost btn-sm" id="arPrintReportBtn">Print / PDF</button>
               </div>
             </div>
             <div class="grid-4" style="margin-bottom:14px;">
@@ -2600,6 +2602,23 @@
               </div>
             </div>
             <div id="arSubjectDonut"></div>
+          </article>
+
+          <article class="glass-card card-pad accent-blue" style="margin-bottom:18px;" id="arUnifiedPerfCard">
+            <div class="card-head" style="flex-wrap:wrap;">
+              <div>
+                <h2 class="card-title">Cross-Module Accuracy &amp; Weak-Topic Intelligence</h2>
+                <p class="card-subtitle">Real PYQ + Mock Engine attempts • requires ≥3 questions before flagging a topic weak</p>
+              </div>
+              <select id="arExamCatFilter" class="select" style="width:auto;min-height:34px;font-size:0.8rem;" aria-label="Filter analytics by exam category">
+                <option value="all">All Exams</option>
+                <option value="ssc">SSC Exams</option>
+                <option value="rail">Railway Exams</option>
+                <option value="bank">Banking Exams</option>
+                <option value="up">UP Govt Exams</option>
+              </select>
+            </div>
+            <div id="arUnifiedPerfContent"></div>
           </article>
 
           <div class="grid-4" style="margin-bottom:18px;">
