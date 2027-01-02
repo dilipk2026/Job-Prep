@@ -17,6 +17,10 @@
     ssc: { label: "SSC (+2 / −0.5)", right: 2, wrong: -0.5 },
     bank: { label: "Banking (+1 / −0.25)", right: 1, wrong: -0.25 },
     rail: { label: "Railway (+1 / −0.33)", right: 1, wrong: -0.33 },
+    uppsc: { label: "UPPSC (+1.33 / −0.44)", right: 1.33, wrong: -0.44 },
+    upsssc: { label: "UPSSSC PET/Lekhpal (+1 / −0.25)", right: 1, wrong: -0.25 },
+    up_police: { label: "UP Police (+2 / −0.5)", right: 2, wrong: -0.5 },
+    up_ro: { label: "UP RO/ARO (+1 / −0.33)", right: 1, wrong: -0.33 },
     none: { label: "Practice (+1 / 0)", right: 1, wrong: 0 },
   };
 
@@ -46,6 +50,7 @@
             options: Array.isArray(q.options) && q.options.length >= 2 ? q.options : [],
             correctIndex: Number.isInteger(q.correctIndex) ? q.correctIndex : -1,
             answerText: q.explanation || q.answerText || "",
+            imageUrl: q.imageUrl ? utils.safeUrl(q.imageUrl) : "",
             exam: q.exam || "Custom",
           });
         }
@@ -102,6 +107,7 @@
           selectedIndex: null,
           selfGrade: null, // "correct" | "wrong" for non-MCQ cards
           marked: false,
+          visited: false,
           timeSec: 0,
         })),
       });
@@ -132,7 +138,14 @@
       if (!sec.endAt) sec.endAt = Date.now() + sec.remainingSec * 1000;
       sec.remainingSec = Math.max(0, Math.ceil((sec.endAt - Date.now()) / 1000));
       const tEl = document.getElementById("mockFsTimer");
-      if (tEl) tEl.textContent = utils.date.formatClock(sec.remainingSec);
+      if (tEl) {
+        tEl.textContent = utils.date.formatClock(sec.remainingSec);
+        tEl.className = `badge ${sec.remainingSec <= 60 ? "badge-rose" : (sec.remainingSec <= 180 ? "badge-amber" : "badge-cyan")}`;
+      }
+      if (sec.remainingSec === 60 && !sec.lowTimeWarned) {
+        sec.lowTimeWarned = true;
+        JobPrep.components.showToast("⚠ Less than 1 minute remaining in this section!", "warn");
+      }
 
       if (sec.remainingSec <= 0) {
         if (state.secIdx < state.sections.length - 1) {
@@ -174,9 +187,12 @@
       startTimer();
     },
 
-    launch(source = "all", secMinutes = 10, scheme = "ssc") {
-      const sections = buildSectionsFromUserData(source, secMinutes);
-      this.startCustom(`${source.toUpperCase()} Full-Screen Mock`, sections, scheme);
+    launch(source = "all", secMinutes = 10, scheme = "ssc", maxQuestions = 20, customTitle = "") {
+      const sections = buildSectionsFromUserData(source, secMinutes).map((sec) => ({
+        ...sec,
+        questions: sec.questions.slice(0, Math.max(1, maxQuestions)),
+      }));
+      this.startCustom(customTitle || `${source.toUpperCase()} Full-Screen Mock`, sections, scheme);
     },
 
     resumeSaved() {
@@ -198,9 +214,14 @@
       const sec = state.sections[state.secIdx];
       const q = sec?.questions?.[state.qIdx];
       if (!sec || !q) return;
+      q.visited = true;
 
       document.getElementById("mockFsTitle").textContent = state.title;
-      document.getElementById("mockFsTimer").textContent = utils.date.formatClock(sec.remainingSec);
+      const timerBadge = document.getElementById("mockFsTimer");
+      if (timerBadge) {
+        timerBadge.textContent = utils.date.formatClock(sec.remainingSec);
+        timerBadge.className = `badge ${sec.remainingSec <= 60 ? "badge-rose" : (sec.remainingSec <= 180 ? "badge-amber" : "badge-cyan")}`;
+      }
 
       const secTabs = document.getElementById("mockFsSections");
       if (secTabs) {
@@ -213,6 +234,17 @@
 
       document.getElementById("mockFsQMeta").textContent = `${sec.name} • Q${state.qIdx + 1}/${sec.questions.length} • ${q.topic} • ${MARKING[state.scheme].label}`;
       document.getElementById("mockFsQText").textContent = q.question;
+      const imgWrap = document.getElementById("mockFsQImage");
+      if (imgWrap) {
+        const safeImg = q.imageUrl ? utils.safeUrl(q.imageUrl) : "";
+        if (safeImg) {
+          imgWrap.innerHTML = `<img src="${esc(safeImg)}" alt="Question illustration" style="max-width:100%;max-height:280px;border-radius:10px;border:1px solid var(--border-subtle);margin-top:10px;" loading="lazy" />`;
+          imgWrap.classList.remove("hidden");
+        } else {
+          imgWrap.innerHTML = "";
+          imgWrap.classList.add("hidden");
+        }
+      }
 
       const optWrap = document.getElementById("mockFsOptions");
       if (optWrap) {
@@ -240,7 +272,11 @@
         pal.innerHTML = sec.questions
           .map((item, i) => {
             const answered = item.selectedIndex !== null || item.selfGrade !== null;
-            const cls = item.marked ? "is-review" : (answered ? "is-answered" : "");
+            let cls = "is-not-visited";
+            if (item.marked && answered) cls = "is-answered-review";
+            else if (item.marked) cls = "is-review";
+            else if (answered) cls = "is-answered";
+            else if (item.visited) cls = "is-not-answered";
             return `<button type="button" class="exam-fs-pbtn ${cls} ${i === state.qIdx ? "is-current" : ""}" data-mfs-q="${i}">${i + 1}</button>`;
           })
           .join("");
@@ -263,6 +299,7 @@
       let totalTime = 0;
       const sectionBreakdown = [];
       const wrongItems = [];
+      const reviewItems = [];
 
       state.sections.forEach((sec) => {
         let sr = 0; let sw = 0; let su = 0; let st = 0;
@@ -270,8 +307,18 @@
           st += q.timeSec;
           const isMcq = Array.isArray(q.options) && q.options.length >= 2 && q.correctIndex >= 0;
           if (isMcq) {
-            if (q.selectedIndex === null) su += 1;
-            else if (q.selectedIndex === q.correctIndex) sr += 1;
+            const status = q.selectedIndex === null ? "unattempted" : (q.selectedIndex === q.correctIndex ? "correct" : "wrong");
+            reviewItems.push({
+              section: sec.name,
+              question: q.question,
+              status,
+              userAnswer: q.selectedIndex !== null ? (q.options[q.selectedIndex] || "") : "Unattempted",
+              correctAnswer: q.options[q.correctIndex] || "",
+              explanation: q.answerText || "",
+              timeSec: q.timeSec || 0,
+            });
+            if (status === "unattempted") su += 1;
+            else if (status === "correct") sr += 1;
             else {
               sw += 1;
               wrongItems.push({
@@ -288,8 +335,18 @@
               });
             }
           } else {
-            if (!q.selfGrade) su += 1;
-            else if (q.selfGrade === "correct") sr += 1;
+            const status = !q.selfGrade ? "unattempted" : (q.selfGrade === "correct" ? "correct" : "wrong");
+            reviewItems.push({
+              section: sec.name,
+              question: q.question,
+              status,
+              userAnswer: q.selfGrade || "Unattempted",
+              correctAnswer: q.answerText || "",
+              explanation: q.answerText || "",
+              timeSec: q.timeSec || 0,
+            });
+            if (status === "unattempted") su += 1;
+            else if (status === "correct") sr += 1;
             else {
               sw += 1;
               wrongItems.push({
@@ -339,6 +396,7 @@
         scheme: m.label,
         totalQ, right, wrong, unattempted, score, maxScore, acc, avgSolve,
         sections: sectionBreakdown,
+        review: reviewItems.slice(0, 120),
       });
       storage.setJSON(STORAGE_KEYS.mockEngineResults, hist.slice(-50));
       clearInProgress();
@@ -356,15 +414,40 @@
       const delta = prev ? Number((r.score - prev.score).toFixed(2)) : null;
 
       box.innerHTML = `
-        <p class="field-hint" style="margin-bottom:12px;">${auto ? "Auto-submitted when section timer ended." : "Mock submitted."} ${r.wrong} wrong answer(s) auto-saved to Wrong Answer Notebook.</p>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+          <p class="field-hint" style="margin:0;">${auto ? "Auto-submitted when section timer ended." : "Mock submitted."} ${r.wrong} wrong answer(s) auto-saved to Wrong Answer Notebook.</p>
+          <button type="button" class="btn btn-secondary btn-sm" id="mockDownloadReportBtn">Download Report (JSON)</button>
+        </div>
         <div class="grid-4" style="margin-bottom:14px;">
           <div class="glass-sub" style="padding:10px;"><div class="field-label">Score</div><strong>${r.score}/${r.maxScore}</strong>${delta !== null ? ` <span class="badge ${delta >= 0 ? "badge-emerald" : "badge-rose"}">${delta >= 0 ? "+" : ""}${delta}</span>` : ""}</div>
           <div class="glass-sub" style="padding:10px;"><div class="field-label">Right / Wrong</div><strong>${r.right} / ${r.wrong}</strong></div>
           <div class="glass-sub" style="padding:10px;"><div class="field-label">Accuracy</div><strong>${r.acc}%</strong></div>
           <div class="glass-sub" style="padding:10px;"><div class="field-label">Avg Solve</div><strong>${r.avgSolve}s/Q</strong></div>
         </div>
-        <div class="table-wrap"><table class="data-table"><thead><tr><th>Section</th><th>Right</th><th>Wrong</th><th>Unattempted</th><th>Accuracy</th><th>Avg Time</th><th>Score</th></tr></thead>
-        <tbody>${r.sections.map((s) => `<tr><td>${esc(s.name)}</td><td>${s.right}</td><td>${s.wrong}</td><td>${s.unattempted}</td><td>${s.accuracy}%</td><td>${s.avgTimeSec}s</td><td>${s.score}</td></tr>`).join("")}</tbody></table></div>`;
+        <div class="table-wrap" style="margin-bottom:14px;"><table class="data-table"><thead><tr><th>Section</th><th>Right</th><th>Wrong</th><th>Unattempted</th><th>Accuracy</th><th>Avg Time</th><th>Score</th></tr></thead>
+        <tbody>${r.sections.map((s) => `<tr><td>${esc(s.name)}</td><td>${s.right}</td><td>${s.wrong}</td><td>${s.unattempted}</td><td>${s.accuracy}%</td><td>${s.avgTimeSec}s</td><td>${s.score}</td></tr>`).join("")}</tbody></table></div>
+        ${Array.isArray(r.review) && r.review.length ? `
+          <details open style="margin-top:8px;">
+            <summary style="cursor:pointer;font-weight:650;margin-bottom:8px;">Question-by-Question Review (${r.review.length})</summary>
+            <div style="display:flex;flex-direction:column;gap:8px;max-height:280px;overflow-y:auto;">
+              ${r.review.map((rv, idx) => `
+                <div class="glass-sub" style="padding:10px;">
+                  <div style="display:flex;justify-content:space-between;gap:8px;margin-bottom:4px;">
+                    <strong style="font-size:0.84rem;">Q${idx + 1} • ${esc(rv.section)}</strong>
+                    <span class="badge ${rv.status === "correct" ? "badge-emerald" : (rv.status === "wrong" ? "badge-rose" : "badge-slate")}">${esc(rv.status)} • ${rv.timeSec || 0}s</span>
+                  </div>
+                  <div style="font-size:0.85rem;margin-bottom:4px;">${esc(rv.question)}</div>
+                  <div class="field-hint">Your answer: ${esc(rv.userAnswer)} | Correct: ${esc(rv.correctAnswer || "—")}${rv.explanation ? ` — ${esc(rv.explanation)}` : ""}</div>
+                </div>`).join("")}
+            </div>
+          </details>` : ""}`;
+      document.getElementById("mockDownloadReportBtn")?.addEventListener("click", () => {
+        utils.downloadFile(
+          `job-prep-mock-report-${r.date || "latest"}.json`,
+          JSON.stringify(r, null, 2),
+          "application/json"
+        );
+      });
       JobPrep.components.openModal("mockEngineResultModal");
     },
 
@@ -451,6 +534,15 @@
         this.launch(src, mins, scheme);
       });
       document.getElementById("resumeFullMockBtn")?.addEventListener("click", () => this.resumeSaved());
+
+      document.querySelectorAll("[data-daily-mock]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const count = Number(btn.dataset.dailyMock) || 10;
+          const scheme = document.getElementById("mockEngScheme")?.value || "ssc";
+          const mins = count <= 10 ? 8 : (count <= 20 ? 15 : 25);
+          this.launch("all", mins, scheme, count, `Daily ${count}-Q Practice Challenge`);
+        });
+      });
 
       const ov = document.getElementById("mockFsOverlay");
       ov?.addEventListener("click", (e) => {

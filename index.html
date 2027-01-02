@@ -1117,6 +1117,10 @@
                   <option value="ssc">SSC (+2 / −0.5)</option>
                   <option value="bank">Bank (+1 / −0.25)</option>
                   <option value="rail">Railways (+1 / −0.33)</option>
+                  <option value="uppsc">UPPSC (+1.33 / −0.44)</option>
+                  <option value="upsssc">UPSSSC PET/Lekhpal (+1 / −0.25)</option>
+                  <option value="up_police">UP Police (+2 / −0.5)</option>
+                  <option value="up_ro">UP RO/ARO (+1 / −0.33)</option>
                   <option value="none">Practice (+1 / 0)</option>
                 </select>
                 <input type="number" id="mockEngMins" class="input" min="1" max="60" value="10"
@@ -1124,6 +1128,9 @@
                 <button type="button" class="btn btn-primary btn-sm" id="launchFullMockBtn">Launch Full-Screen
                   Mock</button>
                 <button type="button" class="btn btn-secondary btn-sm" id="resumeFullMockBtn">Resume Saved</button>
+                <button type="button" class="btn btn-ghost btn-sm" data-daily-mock="10">10-Q Mini</button>
+                <button type="button" class="btn btn-ghost btn-sm" data-daily-mock="20">20-Q Drill</button>
+                <button type="button" class="btn btn-ghost btn-sm" data-daily-mock="30">30-Q Mixed</button>
               </div>
             </div>
             <div class="sync-log" id="mockEngineHistoryList" style="margin-top:8px;"></div>
@@ -2640,7 +2647,8 @@
                 <button type="button" class="btn btn-secondary btn-sm" id="pushVideosBtn">Push Sheet</button>
                 <button type="button" class="btn btn-ghost btn-sm" id="exportVideosCsvBtn">CSV</button>
                 <button type="button" class="btn btn-ghost btn-sm" id="exportVideosJsonBtn">JSON</button>
-                <label class="btn btn-ghost btn-sm" style="cursor:pointer;">Import<input type="file" id="importVideosJsonInput" accept="application/json" hidden /></label>
+                <label class="btn btn-ghost btn-sm" style="cursor:pointer;">Import<input type="file"
+                    id="importVideosJsonInput" accept="application/json" hidden /></label>
               </div>
             </div>
 
@@ -2673,8 +2681,7 @@
                 <option value="Intermediate">Intermediate</option>
                 <option value="Advanced">Advanced</option>
               </select>
-              <select id="courseVideosSortSelect" class="select" style="flex:0 1 155px;"
-                aria-label="Sort courses">
+              <select id="courseVideosSortSelect" class="select" style="flex:0 1 155px;" aria-label="Sort courses">
                 <option value="recent">Recently Active</option>
                 <option value="alpha">A → Z</option>
                 <option value="beginner">Beginner First</option>
@@ -3403,11 +3410,13 @@
   </nav>
 
   <!-- Course Detail & Learning Modal (v42) -->
-  <div class="modal-backdrop hidden" id="courseDetailModal" role="dialog" aria-modal="true" aria-label="Course details and learning view">
+  <div class="modal-backdrop hidden" id="courseDetailModal" role="dialog" aria-modal="true"
+    aria-label="Course details and learning view">
     <div class="modal-card" style="max-width:960px;width:96%;max-height:92vh;overflow-y:auto;">
       <div class="modal-head">
         <h2 class="modal-title">Course Details &amp; Learning View</h2>
-        <button type="button" class="icon-btn" id="courseDetailCloseBtn" data-close-modal="courseDetailModal" aria-label="Close course details">✕</button>
+        <button type="button" class="icon-btn" id="courseDetailCloseBtn" data-close-modal="courseDetailModal"
+          aria-label="Close course details">✕</button>
       </div>
       <div id="courseDetailBody"></div>
     </div>
@@ -3472,13 +3481,20 @@
         <div class="exam-fs-qcard">
           <div class="field-label" id="mockFsQMeta">Section • Q1</div>
           <div id="mockFsQText" style="font-size:1.05rem;font-weight:600;line-height:1.55;margin-top:8px;"></div>
+          <div id="mockFsQImage" class="hidden"></div>
           <div class="exam-fs-options" id="mockFsOptions"></div>
         </div>
       </div>
       <aside class="exam-fs-side">
         <div class="field-label">Question Palette</div>
         <div class="exam-fs-palette" id="mockFsPalette"></div>
-        <div class="field-hint">Green: Answered • Amber: Review • Click to jump</div>
+        <div class="cbt-legend" aria-label="Palette status legend">
+          <span><i class="cbt-legend-dot" style="background:rgba(148,163,184,0.35);"></i>Not visited</span>
+          <span><i class="cbt-legend-dot" style="background:rgba(244,63,94,0.65);"></i>Not answered</span>
+          <span><i class="cbt-legend-dot" style="background:#16a34a;"></i>Answered</span>
+          <span><i class="cbt-legend-dot" style="background:#f59e0b;"></i>Review</span>
+          <span style="grid-column:1 / -1;"><i class="cbt-legend-dot" style="background:#a855f7;"></i>Answered &amp; Review</span>
+        </div>
       </aside>
     </div>
     <div class="exam-fs-foot">
