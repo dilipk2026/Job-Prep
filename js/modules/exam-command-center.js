@@ -10,7 +10,7 @@
   const { storage, STORAGE_KEYS, utils } = JobPrep;
   const esc = utils.escapeHtml;
 
-  const EXAMS = ["SSC CGL", "Banking", "Railways"];
+  const EXAMS = ["SSC CGL", "Banking", "Railways", "UPSC", "State PSC", "Defence", "Teaching", "Custom"];
 
   const DEFAULT_CHECKLISTS = {
     "SSC CGL": [
@@ -197,6 +197,18 @@
           )
           .join("");
       }
+
+      // Extended Exam Metadata (Deadlines, Admit Card, Eligibility, Sourced Cutoffs)
+      const records = storage.getJSON(STORAGE_KEYS.examRecords, {}) || {};
+      const rec = records[activeExam] || {};
+      const setVal = (id, val) => { const el = document.getElementById(id); if (el && document.activeElement !== el) el.value = val || ""; };
+      setVal("ccAppDeadline", rec.appDeadline);
+      setVal("ccAdmitDate", rec.admitDate);
+      setVal("ccEligibility", rec.eligibility);
+      setVal("ccCutoffNote", rec.cutoffNote);
+      setVal("ccSourceUrl", rec.sourceUrl);
+      const recMeta = document.getElementById("ccRecordUpdatedMeta");
+      if (recMeta) recMeta.textContent = rec.updatedAt ? `Last updated: ${rec.updatedAt} (user-entered / sourced)` : "No notification metadata saved yet. Enter only verified official details.";
     },
 
     init() {
@@ -231,6 +243,22 @@
         docMap[activeExam] = docs;
         storage.setJSON(STORAGE_KEYS.examDayChecks, docMap);
         this.render();
+      });
+
+      document.getElementById("ccExamRecordForm")?.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const records = storage.getJSON(STORAGE_KEYS.examRecords, {}) || {};
+        records[activeExam] = {
+          appDeadline: document.getElementById("ccAppDeadline")?.value || "",
+          admitDate: document.getElementById("ccAdmitDate")?.value || "",
+          eligibility: (document.getElementById("ccEligibility")?.value || "").trim(),
+          cutoffNote: (document.getElementById("ccCutoffNote")?.value || "").trim(),
+          sourceUrl: utils.safeUrl(document.getElementById("ccSourceUrl")?.value || ""),
+          updatedAt: utils.date.formatDateISO(new Date()),
+        };
+        storage.setJSON(STORAGE_KEYS.examRecords, records);
+        this.render();
+        JobPrep.components.showToast(`Saved ${activeExam} exam details & reminders.`, "success");
       });
     },
   };

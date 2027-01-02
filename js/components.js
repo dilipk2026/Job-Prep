@@ -33,6 +33,46 @@
       if (el) el.classList.add("hidden");
     },
 
+    /** Custom Aurora 3D Glass confirmation dialog (replaces native window.confirm). */
+    confirmModal(opts = {}, legacyMsg, legacyOk) {
+      const cfg = typeof opts === "string"
+        ? { title: opts, message: legacyMsg || "Are you sure?", confirmLabel: legacyOk || "Confirm", cancelLabel: "Cancel" }
+        : (opts || {});
+      const { title = "Confirm Action", message = "Are you sure?", confirmLabel = "Confirm", cancelLabel = "Cancel" } = cfg;
+      return new Promise((resolve) => {
+        const modal = document.getElementById("confirmModal");
+        if (!modal) {
+          resolve(window.confirm(message));
+          return;
+        }
+        const tEl = document.getElementById("confirmModalTitle");
+        const mEl = document.getElementById("confirmModalMessage");
+        const okBtn = document.getElementById("confirmModalOkBtn");
+        const cancelBtn = document.getElementById("confirmModalCancelBtn");
+        if (tEl) tEl.textContent = title;
+        if (mEl) mEl.textContent = message;
+        if (okBtn) okBtn.textContent = confirmLabel;
+        if (cancelBtn) cancelBtn.textContent = cancelLabel;
+
+        const done = (result) => {
+          modal.classList.add("hidden");
+          okBtn?.removeEventListener("click", onOk);
+          cancelBtn?.removeEventListener("click", onCancel);
+          modal.removeEventListener("click", onBackdrop);
+          resolve(result);
+        };
+        const onOk = () => done(true);
+        const onCancel = () => done(false);
+        const onBackdrop = (e) => { if (e.target === modal) done(false); };
+
+        okBtn?.addEventListener("click", onOk);
+        cancelBtn?.addEventListener("click", onCancel);
+        modal.addEventListener("click", onBackdrop);
+        modal.classList.remove("hidden");
+        okBtn?.focus();
+      });
+    },
+
     launchConfetti() {
       if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
       const canvas = document.getElementById("confettiCanvas");
@@ -80,13 +120,63 @@
     },
 
     initGlassSpotlight() {
+      const finePointer = window.matchMedia && window.matchMedia("(pointer: fine)").matches;
+      const reducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const TILT_SELECTOR = ".kpi-card, .welcome-card, .daily-goal-card, .exam-pill-card, .badge-card, .resource-card, .heatmap-tile, .srs-stage-box, .quick-action-tile";
+
+      let activeTilt = null;
+      let rafId = null;
+      let pendingEvt = null;
+
+      function clearTilt(node) {
+        if (!node) return;
+        node.classList.remove("is-tilting");
+        node.style.removeProperty("--rx");
+        node.style.removeProperty("--ry");
+      }
+
       document.addEventListener("pointermove", (e) => {
-        const card = e.target && e.target.closest ? e.target.closest(".glass-card") : null;
-        if (!card) return;
-        const r = card.getBoundingClientRect();
-        card.style.setProperty("--gx", `${e.clientX - r.left}px`);
-        card.style.setProperty("--gy", `${e.clientY - r.top}px`);
+        pendingEvt = e;
+        if (rafId !== null) return;
+        rafId = window.requestAnimationFrame(() => {
+          rafId = null;
+          const ev = pendingEvt;
+          if (!ev || !ev.target || !ev.target.closest) return;
+
+          // Spotlight coordinate for glass cards
+          const card = ev.target.closest(".glass-card");
+          if (card) {
+            const rc = card.getBoundingClientRect();
+            card.style.setProperty("--gx", `${ev.clientX - rc.left}px`);
+            card.style.setProperty("--gy", `${ev.clientY - rc.top}px`);
+          }
+
+          // Interactive 3D hover tilt (desktop fine pointer + motion allowed only)
+          if (!finePointer || reducedMotion) return;
+          const tiltTarget = ev.target.closest(TILT_SELECTOR);
+          if (activeTilt && activeTilt !== tiltTarget) {
+            clearTilt(activeTilt);
+            activeTilt = null;
+          }
+          if (!tiltTarget) return;
+
+          tiltTarget.classList.add("is-tilt", "is-tilting");
+          const r = tiltTarget.getBoundingClientRect();
+          const px = (ev.clientX - r.left) / Math.max(1, r.width) - 0.5;
+          const py = (ev.clientY - r.top) / Math.max(1, r.height) - 0.5;
+          const maxDeg = tiltTarget.classList.contains("welcome-card") ? 3.2 : 5.5;
+          tiltTarget.style.setProperty("--rx", `${(-py * maxDeg).toFixed(2)}deg`);
+          tiltTarget.style.setProperty("--ry", `${(px * maxDeg).toFixed(2)}deg`);
+          activeTilt = tiltTarget;
+        });
       }, { passive: true });
+
+      document.addEventListener("pointerleave", () => {
+        if (activeTilt) {
+          clearTilt(activeTilt);
+          activeTilt = null;
+        }
+      });
     },
 
     initModalDismiss() {

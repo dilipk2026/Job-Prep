@@ -163,6 +163,17 @@
           this.render();
         }
       });
+
+      document.getElementById("vaultExportBtn")?.addEventListener("click", () => {
+        const payload = {
+          exportedAt: new Date().toISOString(),
+          cheatSheets: this.getSheets(),
+          vocab: this.getVocab(),
+          mnemonics: storage.getJSON(STORAGE_KEYS.mnemonics, []) || [],
+        };
+        utils.downloadFile("job-prep-knowledge-vault.json", JSON.stringify(payload, null, 2), "application/json");
+        JobPrep.components.showToast("Knowledge Vault exported as JSON.", "success");
+      });
     },
   };
 

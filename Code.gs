@@ -1,5 +1,5 @@
 /**
- * Job Prep — Google Apps Script Web App Backend (v7 Automated Suite)
+ * Job Prep — Google Apps Script Web App Backend (v8 Automated Suite)
  *
  * Spreadsheet Timezone: Asia/Kolkata (IST)
  *
@@ -9,6 +9,7 @@
  *  - MockScores     : Mock test scores, accuracy %, percentile, weak section & URL
  *  - CurrentAffairs : 20-col automated daily CA news, takeaways, quiz & read/bookmark status
  *  - Magazines      : Monthly free CA PDF library
+ *  - CourseVideos   : No-login free course video library & optional YouTube playlist RSS sync
  *  - AppState       : Cross-device preferences, SRS cards, habits, exams, links & profile
  *  - SyncLogs       : Operation audit log for automated & manual sync events
  *
@@ -31,6 +32,7 @@ const SHEET_NAME = 'StudyLog';
 const MOCK_SHEET_NAME = 'MockScores';
 const CA_SHEET_NAME = 'CurrentAffairs';
 const MAG_SHEET_NAME = 'Magazines';
+const VIDEO_SHEET_NAME = 'CourseVideos';
 const APP_STATE_SHEET = 'AppState';
 const SYNC_LOG_SHEET = 'SyncLogs';
 const DASHBOARD_NAME = 'Dashboard';
@@ -97,6 +99,28 @@ const MAG_HEADERS = [
   'PDF / Read URL',
   'Synced At'
 ];
+
+const VIDEO_HEADERS = [
+  'Video ID',
+  'Title',
+  'Exam',
+  'Subject',
+  'Topic',
+  'Portal / Channel',
+  'Language',
+  'Duration (min)',
+  'Video URL',
+  'Embed ID',
+  'Status',
+  'Bookmarked',
+  'Notes',
+  'Synced At'
+];
+
+// Optional public YouTube playlists (zero API key, zero login required via Atom RSS).
+// Example entry:
+// { exam: 'SSC CGL', subject: 'Quant', language: 'Hindi', portal: 'YouTube', playlistId: 'PL...' }
+const VIDEO_PLAYLIST_FEEDS = [];
 
 const APP_STATE_HEADERS = ['Key', 'JSON Value', 'Updated At'];
 
@@ -242,6 +266,14 @@ function getOrCreateMagSheet_() {
   return s;
 }
 
+function getOrCreateVideoSheet_() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  let s = ss.getSheetByName(VIDEO_SHEET_NAME);
+  if (!s) s = ss.insertSheet(VIDEO_SHEET_NAME);
+  ensureHeader_(s, VIDEO_HEADERS, '#1d4ed8');
+  return s;
+}
+
 function getOrCreateAppStateSheet_() {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
   let s = ss.getSheetByName(APP_STATE_SHEET);
@@ -263,13 +295,14 @@ function getOrCreateDashboard_() {
   let d = ss.getSheetByName(DASHBOARD_NAME);
   if (!d) d = ss.insertSheet(DASHBOARD_NAME);
   if (d.getLastRow() === 0) {
-    d.getRange(1, 1, 7, 2).setValues([
-      ['Job Prep — Live Dashboard (v7)', 'Value'],
+    d.getRange(1, 1, 8, 2).setValues([
+      ['Job Prep — Live Dashboard (v8)', 'Value'],
       ['Days Logged (StudyLog)', '=MAX(0,COUNTA(StudyLog!A:A)-1)'],
       ['Total Study Minutes', '=SUM(StudyLog!F2:F)'],
       ['Mock Tests Logged', '=MAX(0,COUNTA(MockScores!A:A)-1)'],
       ['Current Affairs Logged', '=MAX(0,COUNTA(CurrentAffairs!A:A)-1)'],
       ['Magazines Saved', '=MAX(0,COUNTA(Magazines!A:A)-1)'],
+      ['Course Videos Saved', '=MAX(0,COUNTA(CourseVideos!A:A)-1)'],
       ['Last Sync Event', '=IF(COUNTA(SyncLogs!G:G)>1,INDEX(SyncLogs!G:G,COUNTA(SyncLogs!G:G)),"None")']
     ]);
     d.getRange(1, 1, 1, 2).setFontWeight('bold').setBackground('#0f172a').setFontColor('#f8fafc');
@@ -382,6 +415,37 @@ function magRowToObject_(r) {
     publisher: String(r[5] || ''),
     url: String(r[6] || ''),
     syncedAt: String(r[7] || '')
+  };
+}
+
+function extractVideoEmbedId_(rawUrl) {
+  const u = String(rawUrl || '').trim();
+  if (!u) return '';
+  const ytMatch = u.match(/(?:youtube\.com\/(?:watch\?.*?v=|embed\/|shorts\/|live\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/);
+  if (ytMatch) return ytMatch[1];
+  const plMatch = u.match(/[?&]list=([A-Za-z0-9_-]{10,})/);
+  if (plMatch && /youtube\.com|youtu\.be/i.test(u)) return 'pl:' + plMatch[1];
+  const iaMatch = u.match(/archive\.org\/(?:details|embed)\/([A-Za-z0-9._-]+)/i);
+  if (iaMatch) return 'ia:' + iaMatch[1];
+  return '';
+}
+
+function videoRowToObject_(r) {
+  return {
+    id: String(r[0] || ''),
+    title: String(r[1] || ''),
+    exam: String(r[2] || 'All Exams'),
+    subject: String(r[3] || 'General'),
+    topic: String(r[4] || ''),
+    portal: String(r[5] || 'YouTube'),
+    language: String(r[6] || 'English'),
+    durationMin: Math.max(0, Number(r[7]) || 0),
+    url: String(r[8] || ''),
+    embedId: String(r[9] || ''),
+    status: String(r[10] || 'Not Started'),
+    bookmarked: String(r[11] || '').toLowerCase() === 'yes',
+    notes: String(r[12] || ''),
+    syncedAt: String(r[13] || '')
   };
 }
 
@@ -564,6 +628,124 @@ function upsertMagRow_(magSheet, mag) {
   return { action: 'appended', row: magSheet.getLastRow(), id: id };
 }
 
+function upsertVideoRow_(videoSheet, video, preserveUserFlags) {
+  const url = String(video.url || '').trim();
+  const title = String(video.title || '').trim();
+  if (!title || !url) return { action: 'skipped', reason: 'missing title or url' };
+  const normUrl = normalizeUrl_(url);
+  const embedId = String(video.embedId || extractVideoEmbedId_(url) || '').trim();
+  const id = String(video.id || ('vid_' + hashKey_(normUrl || title))).trim();
+  const statusVal = String(video.status || 'Not Started').trim();
+  const bookmarkedVal = video.bookmarked ? 'Yes' : 'No';
+  const notesVal = String(video.notes || '').trim();
+  const syncedAt = nowIST_();
+
+  const last = videoSheet.getLastRow();
+  let existingRow = -1;
+  let existingData = null;
+  if (last > 1) {
+    const rows = videoSheet.getRange(2, 1, last - 1, VIDEO_HEADERS.length).getValues();
+    for (let i = 0; i < rows.length; i++) {
+      const rId = String(rows[i][0] || '').trim();
+      const rUrl = normalizeUrl_(rows[i][8]);
+      if (rId === id || (normUrl && rUrl === normUrl)) {
+        existingRow = i + 2;
+        existingData = rows[i];
+        break;
+      }
+    }
+  }
+
+  if (existingRow !== -1 && preserveUserFlags) {
+    return { action: 'duplicate', row: existingRow, id: String(existingData[0]) };
+  }
+
+  const finalId = existingData ? String(existingData[0]) : id;
+  const finalStatus = (preserveUserFlags && existingData) ? String(existingData[10] || statusVal) : statusVal;
+  const finalBookmarked = (preserveUserFlags && existingData) ? String(existingData[11] || bookmarkedVal) : bookmarkedVal;
+  const finalNotes = (preserveUserFlags && existingData) ? String(existingData[12] || notesVal) : notesVal;
+
+  const vals = [
+    finalId,
+    title,
+    String(video.exam || 'All Exams').trim(),
+    String(video.subject || 'General').trim(),
+    String(video.topic || '').trim(),
+    String(video.portal || 'YouTube').trim(),
+    String(video.language || 'English').trim(),
+    Math.max(0, Math.round(Number(video.durationMin) || 0)),
+    url,
+    embedId,
+    finalStatus,
+    finalBookmarked,
+    finalNotes,
+    syncedAt
+  ];
+
+  if (existingRow !== -1) {
+    videoSheet.getRange(existingRow, 1, 1, vals.length).setValues([vals]);
+    return { action: 'updated', row: existingRow, id: finalId };
+  }
+  videoSheet.appendRow(vals);
+  return { action: 'appended', row: videoSheet.getLastRow(), id: finalId };
+}
+
+function autoFetchVideoPlaylistsToSheet() {
+  const videoSheet = getOrCreateVideoSheet_();
+  let added = 0;
+  let skipped = 0;
+  const errors = [];
+
+  for (let p = 0; p < VIDEO_PLAYLIST_FEEDS.length; p++) {
+    const cfg = VIDEO_PLAYLIST_FEEDS[p];
+    if (!cfg || !cfg.playlistId) continue;
+    try {
+      const feedUrl = 'https://www.youtube.com/feeds/videos.xml?playlist_id=' + encodeURIComponent(String(cfg.playlistId).trim());
+      const resp = UrlFetchApp.fetch(feedUrl, { muteHttpExceptions: true, followRedirects: true });
+      if (resp.getResponseCode() !== 200) {
+        errors.push(cfg.playlistId + ': HTTP ' + resp.getResponseCode());
+        continue;
+      }
+      const xml = XmlService.parse(resp.getContentText());
+      const root = xml.getRootElement();
+      const atomNs = XmlService.getNamespace('http://www.w3.org/2005/Atom');
+      const ytNs = XmlService.getNamespace('http://www.youtube.com/xml/schemas/2015');
+      const entries = root.getChildren('entry', atomNs);
+      const take = Math.min(20, entries.length);
+      for (let i = 0; i < take; i++) {
+        const entry = entries[i];
+        const vidId = String(entry.getChildText('videoId', ytNs) || '').trim();
+        const title = stripHtml_(entry.getChildText('title', atomNs));
+        if (!vidId || !title) continue;
+        const res = upsertVideoRow_(videoSheet, {
+          id: 'yt_' + vidId,
+          title: title,
+          exam: cfg.exam || 'All Exams',
+          subject: cfg.subject || 'General',
+          topic: cfg.topic || '',
+          portal: cfg.portal || 'YouTube',
+          language: cfg.language || 'English',
+          durationMin: 0,
+          url: 'https://www.youtube.com/watch?v=' + vidId,
+          embedId: vidId,
+          status: 'Not Started',
+          bookmarked: false,
+          notes: ''
+        }, true);
+        if (res.action === 'appended') added++;
+        else skipped++;
+      }
+    } catch (err) {
+      errors.push(cfg.playlistId + ': ' + err.message);
+    }
+  }
+  if (VIDEO_PLAYLIST_FEEDS.length > 0) {
+    const msg = 'Videos added ' + added + ', skipped ' + skipped + (errors.length ? '; errors: ' + errors.join(' | ') : '');
+    logSyncOperation('autoFetchVideos', VIDEO_SHEET_NAME, 'batch_' + todayIST_(), errors.length && added === 0 ? 'warn' : 'ok', msg);
+  }
+  return { added: added, skipped: skipped, errors: errors };
+}
+
 function upsertAppStateKey_(sheet, key, valueObj) {
   const nowStr = nowIST_();
   const jsonStr = typeof valueObj === 'string' ? valueObj : JSON.stringify(valueObj);
@@ -693,7 +875,8 @@ function autoFetchDailyCAToSheet() {
 
   const msg = 'Added ' + added + ', skipped ' + skipped + ' dupes' + (feed.errors.length ? '; errors: ' + feed.errors.join(' | ') : '');
   logSyncOperation('autoFetchDailyCA', CA_SHEET_NAME, 'batch_' + todayIST_(), feed.errors.length && added === 0 ? 'warn' : 'ok', msg);
-  return { added: added, skipped: skipped, errors: feed.errors, fetchedAt: feed.fetchedAt };
+  const videoRes = VIDEO_PLAYLIST_FEEDS.length ? autoFetchVideoPlaylistsToSheet() : { added: 0, skipped: 0, errors: [] };
+  return { added: added, skipped: skipped, errors: feed.errors, fetchedAt: feed.fetchedAt, videos: videoRes };
 }
 
 /**
@@ -707,6 +890,7 @@ function setupDailyTrigger() {
   getOrCreateMockSheet_();
   getOrCreateCASheet_();
   getOrCreateMagSheet_();
+  getOrCreateVideoSheet_();
   getOrCreateAppStateSheet_();
   getOrCreateSyncLogSheet_();
   getOrCreateDashboard_();
@@ -751,6 +935,7 @@ function getAllApplicationData(ss) {
   const mockSheet = getOrCreateMockSheet_();
   const caSheet = getOrCreateCASheet_();
   const magSheet = getOrCreateMagSheet_();
+  const videoSheet = getOrCreateVideoSheet_();
   const appStateSheet = getOrCreateAppStateSheet_();
 
   const mocks = [];
@@ -768,6 +953,13 @@ function getAllApplicationData(ss) {
     for (let i = 0; i < vals.length; i++) mags.push(magRowToObject_(vals[i]));
   }
 
+  const videos = [];
+  const vLast = videoSheet.getLastRow();
+  if (vLast > 1) {
+    const vals = videoSheet.getRange(2, 1, vLast - 1, VIDEO_HEADERS.length).getValues();
+    for (let i = 0; i < vals.length; i++) videos.push(videoRowToObject_(vals[i]));
+  }
+
   const today = todayIST_();
   let todayStudy = null;
   const sLast = studySheet.getLastRow();
@@ -781,13 +973,14 @@ function getAllApplicationData(ss) {
 
   return {
     status: 'ok',
-    version: 7,
+    version: 8,
     timezone: APP_TIMEZONE,
     spreadsheetName: ss.getName(),
     todayStudy: todayStudy,
     mocks: mocks,
     ca: getCurrentAffairs(caSheet),
     mags: mags,
+    videos: videos,
     appstate: readAllAppState_(appStateSheet),
     serverTime: new Date().toISOString()
   };
@@ -811,9 +1004,31 @@ function doPost(e) {
     const mockSheet = getOrCreateMockSheet_();
     const caSheet = getOrCreateCASheet_();
     const magSheet = getOrCreateMagSheet_();
+    const videoSheet = getOrCreateVideoSheet_();
     const appStateSheet = getOrCreateAppStateSheet_();
     getOrCreateDashboard_();
 
+    if (payload.type === 'video' && payload.video) {
+      const r = upsertVideoRow_(videoSheet, payload.video, false);
+      logSyncOperation('video_' + r.action, VIDEO_SHEET_NAME, r.id || '', 'ok', '');
+      return respond_({ status: 'ok', type: 'video', action: r.action, id: r.id }, null);
+    }
+    if (payload.type === 'video_batch' && Array.isArray(payload.videos)) {
+      let c = 0;
+      for (let i = 0; i < payload.videos.length; i++) {
+        if (payload.videos[i] && payload.videos[i].title && payload.videos[i].url) {
+          upsertVideoRow_(videoSheet, payload.videos[i], false);
+          c++;
+        }
+      }
+      logSyncOperation('video_batch', VIDEO_SHEET_NAME, String(c), 'ok', '');
+      return respond_({ status: 'ok', type: 'video_batch', count: c }, null);
+    }
+    if (payload.type === 'video_delete' && payload.id) {
+      const rm = deleteRowById_(videoSheet, 1, payload.id);
+      logSyncOperation('video_delete', VIDEO_SHEET_NAME, payload.id, 'ok', '');
+      return respond_({ status: 'ok', type: 'video_delete', removed: rm }, null);
+    }
     if (payload.type === 'mag' && payload.mag) {
       const r = upsertMagRow_(magSheet, payload.mag);
       logSyncOperation('mag_' + r.action, MAG_SHEET_NAME, r.id, 'ok', '');
@@ -866,6 +1081,33 @@ function doPost(e) {
       logSyncOperation('mock_delete', MOCK_SHEET_NAME, payload.id, 'ok', '');
       return respond_({ status: 'ok', type: 'mock_delete', removed: rm }, null);
     }
+    if (payload.type === 'ai_assist' && payload.prompt) {
+      const apiKey = PropertiesService.getScriptProperties().getProperty('AI_API_KEY') || '';
+      const endpoint = PropertiesService.getScriptProperties().getProperty('AI_ENDPOINT_URL') || '';
+      if (!apiKey || !endpoint) {
+        return respond_({ status: 'unavailable', reply: '', message: 'Set AI_API_KEY and AI_ENDPOINT_URL in Apps Script Project Settings -> Script Properties.' }, null);
+      }
+      const aiRes = UrlFetchApp.fetch(endpoint, {
+        method: 'post',
+        contentType: 'application/json',
+        headers: { Authorization: 'Bearer ' + apiKey },
+        payload: JSON.stringify({ prompt: String(payload.prompt).slice(0, 1200) }),
+        muteHttpExceptions: true
+      });
+      const rawText = aiRes.getContentText().slice(0, 8000);
+      let replyText = '';
+      try {
+        const parsed = JSON.parse(rawText);
+        if (parsed && typeof parsed.reply === 'string') replyText = parsed.reply;
+        else if (parsed && typeof parsed.text === 'string') replyText = parsed.text;
+        else if (parsed && typeof parsed.output === 'string') replyText = parsed.output;
+        else if (parsed && parsed.choices && parsed.choices[0] && parsed.choices[0].message) replyText = String(parsed.choices[0].message.content || '');
+        else if (parsed && parsed.candidates && parsed.candidates[0] && parsed.candidates[0].content && parsed.candidates[0].content.parts && parsed.candidates[0].content.parts[0]) replyText = String(parsed.candidates[0].content.parts[0].text || '');
+      } catch (parseErr) {
+        replyText = aiRes.getResponseCode() < 300 ? rawText.slice(0, 2000) : '';
+      }
+      return respond_({ status: aiRes.getResponseCode() < 300 && replyText ? 'ok' : 'error', reply: replyText.slice(0, 4000) }, null);
+    }
     if (Array.isArray(payload.entries)) {
       let c = 0;
       for (let i = 0; i < payload.entries.length; i++) {
@@ -901,6 +1143,7 @@ function doGet(e) {
     const mockSheet = getOrCreateMockSheet_();
     const caSheet = getOrCreateCASheet_();
     const magSheet = getOrCreateMagSheet_();
+    const videoSheet = getOrCreateVideoSheet_();
     const appStateSheet = getOrCreateAppStateSheet_();
     getOrCreateDashboard_();
 
@@ -910,6 +1153,25 @@ function doGet(e) {
     if (action === 'refresh_ca') {
       const res = autoFetchDailyCAToSheet();
       return respond_({ status: 'ok', ...res, items: getCurrentAffairs(caSheet) }, callback);
+    }
+    if (action === 'videos') {
+      const videos = [];
+      const vl = videoSheet.getLastRow();
+      if (vl > 1) {
+        const vals = videoSheet.getRange(2, 1, vl - 1, VIDEO_HEADERS.length).getValues();
+        for (let i = 0; i < vals.length; i++) videos.push(videoRowToObject_(vals[i]));
+      }
+      return respond_({ status: 'ok', totalVideosLogged: videos.length, videos: videos }, callback);
+    }
+    if (action === 'refresh_videos') {
+      const vr = autoFetchVideoPlaylistsToSheet();
+      const videos = [];
+      const vl = videoSheet.getLastRow();
+      if (vl > 1) {
+        const vals = videoSheet.getRange(2, 1, vl - 1, VIDEO_HEADERS.length).getValues();
+        for (let i = 0; i < vals.length; i++) videos.push(videoRowToObject_(vals[i]));
+      }
+      return respond_({ status: 'ok', ...vr, videos: videos }, callback);
     }
     if (action === 'mags') {
       const mags = [];
@@ -959,13 +1221,14 @@ function doGet(e) {
 
     return respond_({
       status: 'ok',
-      version: 7,
+      version: 8,
       timezone: APP_TIMEZONE,
-      message: 'Job Prep v7 Web App (StudyLog + MockScores + CurrentAffairs + Magazines + AppState + SyncLogs + Live RSS) is connected.',
+      message: 'Job Prep v8 Web App (StudyLog + MockScores + CurrentAffairs + Magazines + CourseVideos + AppState + SyncLogs + Live RSS) is connected.',
       spreadsheetName: ss.getName(),
       totalDaysLogged: Math.max(0, studySheet.getLastRow() - 1),
       totalMocksLogged: Math.max(0, mockSheet.getLastRow() - 1),
       totalCALogged: Math.max(0, caSheet.getLastRow() - 1),
+      totalVideosLogged: Math.max(0, videoSheet.getLastRow() - 1),
       serverTime: new Date().toISOString()
     }, callback);
   } catch (err) {

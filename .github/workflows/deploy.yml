@@ -3,6 +3,8 @@ name: Deploy Job Prep to GitHub Pages
 on:
   push:
     branches: [main]
+  pull_request:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -26,8 +28,10 @@ jobs:
         with:
           node-version: "20"
 
-      - name: Validate manifest.json
-        run: node -e "JSON.parse(require('fs').readFileSync('manifest.json','utf8')); console.log('manifest.json valid');"
+      - name: Validate JSON files
+        run: |
+          node -e "JSON.parse(require('fs').readFileSync('manifest.json','utf8')); console.log('manifest.json valid');"
+          node -e "JSON.parse(require('fs').readFileSync('assets/data/verified-courses.json','utf8')); console.log('verified-courses.json valid');"
 
       - name: Syntax-check all JavaScript files
         run: |
@@ -57,11 +61,14 @@ jobs:
             console.log(`Validation OK: ${ids.length} unique IDs, ${refs.length} HTML refs, ${swRefs.length} sw.js assets.`);
           '
 
+      - name: Run automated QA & unit test suite
+        run: node tests/qa-check.mjs
+
       - name: Stage production static site
         run: |
           mkdir -p _site
-          cp index.html manifest.json sw.js robots.txt .nojekyll readme-gui.html README.md _site/
-          cp -r assets css js integrations _site/
+          cp index.html offline.html admin.html manifest.json sw.js robots.txt sitemap.xml .nojekyll readme-gui.html README.md _site/
+          cp -r assets css js integrations exams _site/
 
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
@@ -72,6 +79,7 @@ jobs:
           path: _site
 
   deploy:
+    if: github.event_name != 'pull_request'
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}

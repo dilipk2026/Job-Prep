@@ -1,26 +1,48 @@
 {
+  "id": "./index.html",
   "name": "Job Prep — Exam Preparation Workspace",
   "short_name": "Job Prep",
+  "lang": "en-IN",
+  "dir": "ltr",
   "description": "Premium exam preparation & productivity workspace with timetable, tasks, Focus Studio, mock analytics, current affairs, flashcards, spaced repetition, weak-area heatmap, and Google Sheets sync.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
   "orientation": "portrait-primary",
-  "background_color": "#080b18",
-  "theme_color": "#080b18",
+  "background_color": "#f8fafc",
+  "theme_color": "#635bff",
   "categories": ["education", "productivity"],
+  "shortcuts": [
+    { "name": "Free Courses", "short_name": "Courses", "url": "./index.html#videos" },
+    { "name": "Mock Tests", "short_name": "Mocks", "url": "./index.html#mocks" },
+    { "name": "PYQ Bank", "short_name": "PYQs", "url": "./index.html#practice" },
+    { "name": "Study Planner", "short_name": "Planner", "url": "./index.html#planner" }
+  ],
   "icons": [
     {
       "src": "./assets/icon-192.png",
       "sizes": "192x192",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
+    },
+    {
+      "src": "./assets/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
     },
     {
       "src": "./assets/icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
+    },
+    {
+      "src": "./assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     },
     {
       "src": "./assets/icon.svg",

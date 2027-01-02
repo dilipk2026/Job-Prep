@@ -42,12 +42,12 @@
 }
 
 .flashcard-front {
-  background: linear-gradient(150deg, rgba(139, 92, 246, 0.2), rgba(15, 22, 44, 0.86));
+  background: var(--fc-front-bg);
 }
 
 .flashcard-back {
   transform: rotateY(180deg);
-  background: linear-gradient(150deg, rgba(16, 185, 129, 0.18), rgba(15, 22, 44, 0.9));
+  background: var(--fc-back-bg);
   border-color: rgba(16, 185, 129, 0.45);
 }
 

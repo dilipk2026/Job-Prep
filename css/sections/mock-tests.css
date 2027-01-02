@@ -29,18 +29,21 @@
 
 .svg-chart-wrap {
   width: 100%;
-  min-height: 220px;
+  min-height: 190px;
   overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
 }
 
 .svg-chart-wrap svg {
   width: 100%;
   height: auto;
-  min-width: 360px;
+  display: block;
 }
 
 .data-table-wrap {
+  width: 100%;
   overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
 }
 
 .data-table {

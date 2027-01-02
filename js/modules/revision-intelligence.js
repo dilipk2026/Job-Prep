@@ -74,16 +74,17 @@
 
       const chartEl = document.getElementById("revWorkloadBars");
       if (chartEl) {
+        const esc = JobPrep.utils.escapeHtml;
         const max = Math.max(1, ...stats.workload.map((w) => w.count));
         chartEl.innerHTML = stats.workload
           .map(
             (w) => `
-            <div class="bar-col" title="${w.iso}: ${w.count} card(s)">
-              <span class="bar-pct">${w.count}</span>
+            <div class="bar-col" title="${esc(w.iso)}: ${Number(w.count) || 0} card(s)">
+              <span class="bar-pct">${Number(w.count) || 0}</span>
               <div class="bar-track" style="max-width:30px;">
                 <div class="bar-fill" style="height:${Math.max(4, Math.round((w.count / max) * 100))}%"></div>
               </div>
-              <span class="bar-label">${w.label}</span>
+              <span class="bar-label">${esc(w.label)}</span>
             </div>`
           )
           .join("");

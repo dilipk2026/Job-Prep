@@ -25,7 +25,7 @@
   .topbar,
   .modal-card,
   .toast {
-    background: rgba(12, 17, 34, 0.96);
+    background: var(--bg-elevated);
   }
   :root[data-theme="light"] .glass-card,
   :root[data-theme="light"] .sidebar,
@@ -95,8 +95,8 @@
 
 /* Frosted surfaces for nested strips & widgets */
 .glass-sub {
-  background: rgba(9, 13, 28, 0.42);
-  border: 1px solid var(--border-glass);
+  background: var(--bg-sub);
+  border: 1px solid var(--border-subtle);
   border-radius: var(--r-md);
 }
 

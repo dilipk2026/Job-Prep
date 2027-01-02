@@ -9,6 +9,15 @@
   const { storage, STORAGE_KEYS } = JobPrep;
   const sheets = () => JobPrep.integrations.googleSheets;
 
+  function hashString(str) {
+    let h = 5381;
+    const s = String(str || "");
+    for (let i = 0; i < s.length; i += 1) {
+      h = ((h << 5) + h) ^ s.charCodeAt(i);
+    }
+    return (h >>> 0).toString(16);
+  }
+
   let autoSyncTimer = null;
 
   const sync = {
@@ -31,7 +40,7 @@
       const badge = document.getElementById("setSyncBadge");
       const lastEl = document.getElementById("setLastSyncText");
       if (dot) {
-        dot.className = `status-dot ${mode === "ok" ? "is-online" : (mode === "warn" ? "is-warn" : "")}`;
+        dot.className = `status-dot ${mode === "ok" ? "is-online" : (mode === "warn" ? "is-warn" : (mode === "syncing" ? "is-syncing" : ""))}`;
       }
       if (label) label.textContent = text;
       if (badge) {
@@ -43,6 +52,22 @@
         lastEl.textContent = last && last.timestamp
           ? `Last synced: ${new Date(last.timestamp).toLocaleString()}`
           : "Last synced: not yet";
+      }
+      this.updateQueueDashboard();
+    },
+
+    updateQueueDashboard() {
+      const q = storage.getJSON(STORAGE_KEYS.syncQueue, []);
+      const count = Array.isArray(q) ? q.length : 0;
+      const conn = document.getElementById("syncConnBadge");
+      const qEl = document.getElementById("syncQueueBadge");
+      if (conn) {
+        conn.textContent = navigator.onLine ? "Online" : "Offline";
+        conn.className = `badge ${navigator.onLine ? "badge-emerald" : "badge-amber"}`;
+      }
+      if (qEl) {
+        qEl.textContent = `${count} pending`;
+        qEl.className = `badge ${count > 0 ? "badge-amber" : "badge-slate"}`;
       }
     },
 
@@ -107,6 +132,7 @@
         this.enqueueUnique(payload);
         return false;
       }
+      this.updateStatusUI("syncing", "Syncing...");
       try {
         await sheets().post(payload);
         storage.setJSON(STORAGE_KEYS.lastSync, { date: dateISO, timestamp: new Date().toISOString() });
@@ -155,8 +181,8 @@
       }
     },
 
-    /** Verified Code.gs v5 AppState cloud sync (SRS, revision history, habits, exams, links, profile) */
-    async syncAppState({ silent = false } = {}) {
+    /** Verified Code.gs AppState cloud sync with incremental checksum skip */
+    async syncAppState({ silent = false, force = false } = {}) {
       if (!sheets().getScriptUrl() || !navigator.onLine) return false;
       const data = {
         srs: storage.getJSON(STORAGE_KEYS.srs, []),
@@ -167,10 +193,23 @@
         mockLinks: storage.getJSON(STORAGE_KEYS.mockLinks, []),
         profile: storage.getJSON(STORAGE_KEYS.profile, { name: "Achiever" }),
         customSlots: storage.getJSON(STORAGE_KEYS.customSlots, {}),
+        digitalNotes: storage.getJSON(STORAGE_KEYS.digitalNotes, []),
+        dailyGoals: storage.getJSON(STORAGE_KEYS.dailyGoals, null),
+        srsConfig: storage.getJSON(STORAGE_KEYS.srsConfig, null),
+        personalization: storage.getJSON(STORAGE_KEYS.personalization, null),
       };
+      const digest = hashString(JSON.stringify(data));
+      const hashes = storage.getJSON(STORAGE_KEYS.syncHashes, {}) || {};
+      if (!force && hashes.appstate === digest) {
+        if (!silent) JobPrep.components.showToast("AppState unchanged — incremental sync skipped.", "info");
+        return true;
+      }
+      data.updatedAt = new Date().toISOString();
       try {
         await sheets().post({ type: "appstate", data });
-        this.addLog("ok", "Synced AppState (SRS, history, habits, exams)");
+        hashes.appstate = digest;
+        storage.setJSON(STORAGE_KEYS.syncHashes, hashes);
+        this.addLog("ok", "Synced AppState (SRS, notes, goals, habits, exams)");
         if (!silent) JobPrep.components.showToast("Cloud AppState synced!", "success");
         return true;
       } catch {
@@ -190,7 +229,11 @@
       if (Array.isArray(ca) && ca.length > 0) {
         await sheets().post({ type: "ca_batch", items: ca }).catch(() => {});
       }
-      await this.syncAppState({ silent: true });
+      const videos = storage.getJSON(STORAGE_KEYS.courseVideos, []);
+      if (Array.isArray(videos) && videos.length > 0) {
+        await sheets().post({ type: "video_batch", videos }).catch(() => {});
+      }
+      await this.syncAppState({ silent: true, force: true });
       this.addLog("ok", "Full suite sync complete");
       this.updateStatusUI("ok", "Cloud Synced");
       JobPrep.components.showToast("All study data synced to Google Sheets!", "success");
@@ -250,16 +293,18 @@
             if (Array.isArray(p)) remoteTasksCount = p.length;
           } catch {}
           const remoteMins = Number(res.data.studyMinutes || 0);
-          const ok = window.confirm(
-            `Pull ${todayISO} from Google Sheets?\n\nLocal: ${localTasks.length} tasks, ${localMins}m focus\nSheet: ${remoteTasksCount} tasks, ${remoteMins}m focus\n\nClick OK to replace local data for today with Sheet data.`
-          );
+          const ok = await JobPrep.components.confirmModal({
+            title: `Pull ${todayISO} from Google Sheets?`,
+            message: `Local: ${localTasks.length} tasks, ${localMins}m focus • Sheet: ${remoteTasksCount} tasks, ${remoteMins}m focus. Replace today's local data with Sheet data?`,
+            confirmLabel: "Replace Today",
+          });
           if (!ok) {
             JobPrep.components.showToast("Pull cancelled — local data preserved.", "info");
             return;
           }
           if (res.data.tasksJson) {
             try {
-              const parsed = JSON.parse(res.data.tasksJson);
+              const parsed = JobPrep.utils.stripDangerousKeys(JSON.parse(res.data.tasksJson));
               if (Array.isArray(parsed)) storage.setJSON(`${STORAGE_KEYS.tasksPrefix}${todayISO}`, parsed);
             } catch {
               // ignore malformed JSON
@@ -329,7 +374,12 @@
           if (k && k.startsWith("examTracker_")) dump[k] = window.localStorage.getItem(k);
         }
       } catch {
-        // ignore
+        JobPrep.components.showToast("Could not read LocalStorage for export.", "error");
+        return;
+      }
+      if (Object.keys(dump).length === 0) {
+        JobPrep.components.showToast("No saved Job Prep data found to export yet.", "warn");
+        return;
       }
       JobPrep.utils.downloadFile(
         `job-prep-backup-${JobPrep.utils.date.formatDateISO(new Date())}.json`,
@@ -338,7 +388,7 @@
       );
       storage.set(STORAGE_KEYS.lastBackup, JobPrep.utils.date.formatDateISO(new Date()));
       this.updateBackupBadge();
-      JobPrep.components.showToast("JSON backup downloaded!", "success");
+      JobPrep.components.showToast(`JSON backup downloaded (${Object.keys(dump).length} keys)!`, "success");
     },
 
     exportCSV() {
@@ -365,21 +415,43 @@
     importJSON(file) {
       if (!file) return;
       const reader = new FileReader();
-      reader.onload = () => {
+      reader.onerror = () => {
+        JobPrep.components.showToast("Could not read backup file.", "error");
+      };
+      reader.onload = async () => {
         try {
-          const parsed = JSON.parse(String(reader.result || "{}"));
+          const parsed = JobPrep.utils.stripDangerousKeys(JSON.parse(String(reader.result || "{}")));
+          if (parsed && Number(parsed.schemaVersion) > storage.SCHEMA_VERSION) {
+            JobPrep.components.showToast(
+              `Backup schema v${Number(parsed.schemaVersion)} is newer than supported v${storage.SCHEMA_VERSION}. Update the app first.`,
+              "error"
+            );
+            return;
+          }
           const validated = storage.validateBackupObject(parsed);
           if (!validated.ok) {
             JobPrep.components.showToast("No valid Job Prep keys found in backup.", "warn");
             return;
           }
-          validated.entries.forEach(([k, v]) => storage.set(k, v));
+          const exportedLabel = parsed && parsed.exportedAt ? new Date(parsed.exportedAt).toLocaleString() : "unknown date";
+          const ok = await JobPrep.components.confirmModal({
+            title: "Restore JSON Backup?",
+            message: `Restore ${validated.entries.length} record(s) from backup (${exportedLabel})? A pre-restore snapshot will be saved automatically if none exists.`,
+            confirmLabel: "Restore Backup",
+          });
+          if (!ok) return;
+
+          storage.createRecoverySnapshot("pre_import");
+          let written = 0;
+          validated.entries.forEach(([k, v]) => {
+            if (storage.set(k, v)) written += 1;
+          });
           storage.remove(STORAGE_KEYS.schemaVersion);
           storage.migrateIfNeeded();
           JobPrep.refreshAll();
-          JobPrep.components.showToast(`Restored ${validated.entries.length} entries safely!`, "success");
+          JobPrep.components.showToast(`Restored ${written} / ${validated.entries.length} entries safely!`, "success");
         } catch {
-          JobPrep.components.showToast("Invalid JSON backup file.", "error");
+          JobPrep.components.showToast("Invalid or corrupted JSON backup file.", "error");
         }
       };
       reader.readAsText(file);
@@ -402,6 +474,58 @@
       document.getElementById("setSyncWeekBtn")?.addEventListener("click", () => this.syncFullWeek());
       document.getElementById("setSyncAllBtn")?.addEventListener("click", () => this.syncAllData());
       document.getElementById("setPullTodayBtn")?.addEventListener("click", () => this.pullToday());
+      document.getElementById("setRetryQueueBtn")?.addEventListener("click", async () => {
+        const q = storage.getJSON(STORAGE_KEYS.syncQueue, []);
+        if (!Array.isArray(q) || q.length === 0) {
+          JobPrep.components.showToast("No pending offline operations to retry.", "info");
+          return;
+        }
+        if (!navigator.onLine) {
+          JobPrep.components.showToast("Still offline — queue will retry automatically on reconnect.", "warn");
+          return;
+        }
+        await this.flushQueue();
+        this.updateQueueDashboard();
+      });
+      document.getElementById("setPullAppStateBtn")?.addEventListener("click", async () => {
+        if (!navigator.onLine || !sheets().getScriptUrl()) {
+          JobPrep.components.showToast("Connect online to pull cloud AppState.", "warn");
+          return;
+        }
+        try {
+          const res = await sheets().fetchJson({ action: "appstate" });
+          const remote = res && res.status === "ok" && res.data && typeof res.data === "object" ? JobPrep.utils.stripDangerousKeys(res.data) : null;
+          if (!remote) {
+            JobPrep.components.showToast("No cloud AppState found yet.", "info");
+            return;
+          }
+          const ok = await JobPrep.components.confirmModal({
+            title: "Pull Cloud AppState?",
+            message: `Cloud snapshot timestamp: ${remote.updatedAt ? new Date(remote.updatedAt).toLocaleString() : "unknown"}. Merge missing or replace matching local AppState keys? A recovery snapshot will be kept if none exists.`,
+            confirmLabel: "Merge from Cloud",
+          });
+          if (!ok) return;
+          storage.createRecoverySnapshot("pre_cloud_pull");
+          const keyMap = {
+            srs: STORAGE_KEYS.srs, srsHistory: STORAGE_KEYS.srsHistory, habits: STORAGE_KEYS.recurringHabits,
+            exams: STORAGE_KEYS.exams, links: STORAGE_KEYS.links, mockLinks: STORAGE_KEYS.mockLinks,
+            digitalNotes: STORAGE_KEYS.digitalNotes, dailyGoals: STORAGE_KEYS.dailyGoals,
+            srsConfig: STORAGE_KEYS.srsConfig, personalization: STORAGE_KEYS.personalization,
+          };
+          let applied = 0;
+          Object.entries(keyMap).forEach(([rk, lk]) => {
+            if (remote[rk] !== undefined && remote[rk] !== null) {
+              storage.setJSON(lk, remote[rk]);
+              applied += 1;
+            }
+          });
+          JobPrep.refreshAll();
+          this.addLog("ok", `Pulled AppState (${applied} keys)`);
+          JobPrep.components.showToast(`Pulled ${applied} cloud AppState key(s)!`, "success");
+        } catch {
+          JobPrep.components.showToast("Could not pull cloud AppState.", "warn");
+        }
+      });
       document.getElementById("setTestSyncBtn")?.addEventListener("click", () => this.testConnection(false));
       document.getElementById("setExportJsonBtn")?.addEventListener("click", () => this.exportJSON());
       document.getElementById("setExportCsvBtn")?.addEventListener("click", () => this.exportCSV());
@@ -412,6 +536,14 @@
       document.getElementById("setImportCsvInput")?.addEventListener("change", (e) => {
         this.importFlashcardsCSV(e.target.files && e.target.files[0]);
         e.target.value = "";
+      });
+
+      const tokIn = document.getElementById("setSyncTokenInput");
+      if (tokIn) tokIn.value = sheets().getToken ? sheets().getToken() : "";
+      document.getElementById("setSaveTokenBtn")?.addEventListener("click", () => {
+        const val = (document.getElementById("setSyncTokenInput")?.value || "").trim();
+        sheets().setToken?.(val);
+        JobPrep.components.showToast(val ? "Sync token saved locally (never committed to Git)." : "Sync token cleared.", "success");
       });
 
       this.renderLog();
@@ -440,6 +572,9 @@
           if (Array.isArray(res.mags) && res.mags.length > 0 && (storage.getJSON(STORAGE_KEYS.magazines, []) || []).length === 0) {
             storage.setJSON(STORAGE_KEYS.magazines, res.mags);
           }
+          if (Array.isArray(res.videos) && res.videos.length > 0 && (storage.getJSON(STORAGE_KEYS.courseVideos, []) || []).length === 0) {
+            storage.setJSON(STORAGE_KEYS.courseVideos, res.videos);
+          }
           if (res.appstate && typeof res.appstate === "object") {
             const keyMap = {
               srs: STORAGE_KEYS.srs,
@@ -448,6 +583,10 @@
               exams: STORAGE_KEYS.exams,
               links: STORAGE_KEYS.links,
               mockLinks: STORAGE_KEYS.mockLinks,
+              digitalNotes: STORAGE_KEYS.digitalNotes,
+              dailyGoals: STORAGE_KEYS.dailyGoals,
+              srsConfig: STORAGE_KEYS.srsConfig,
+              personalization: STORAGE_KEYS.personalization,
             };
             Object.entries(keyMap).forEach(([remoteK, localK]) => {
               const localVal = storage.getJSON(localK, null);
@@ -457,7 +596,7 @@
               }
             });
           }
-          this.addLog("ok", "Startup hydration complete (Sheets v7)");
+          this.addLog("ok", `Startup hydration complete (Sheets v${res.version})`);
           JobPrep.refreshAll();
         }
       } catch {
