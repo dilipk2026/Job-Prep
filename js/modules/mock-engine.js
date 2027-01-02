@@ -622,6 +622,30 @@
         });
         if (ok) this.submit(false);
       });
+
+      // Prevent accidental tab close / refresh while a mock session is active
+      window.addEventListener("beforeunload", (e) => {
+        if (!state) return;
+        saveInProgress();
+        e.preventDefault();
+        e.returnValue = "";
+      });
+
+      // Accessible CBT keyboard navigation inside active fullscreen exam mode
+      document.addEventListener("keydown", (e) => {
+        if (!state) return;
+        const tag = (document.activeElement?.tagName || "").toUpperCase();
+        if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+        const overlay = document.getElementById("mockFsOverlay");
+        if (!overlay || overlay.classList.contains("hidden")) return;
+        if (e.key === "ArrowRight") {
+          document.getElementById("mockFsNextBtn")?.click();
+        } else if (e.key === "ArrowLeft") {
+          document.getElementById("mockFsPrevBtn")?.click();
+        } else if (e.key.toLowerCase() === "m") {
+          document.getElementById("mockFsReviewBtn")?.click();
+        }
+      });
     },
   };
 
