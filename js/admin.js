@@ -417,6 +417,96 @@
       </tr>`).join("");
   }
 
+  function computeLocalStorageKB() {
+    let bytes = 0;
+    try {
+      for (let i = 0; i < window.localStorage.length; i += 1) {
+        const k = window.localStorage.key(i) || "";
+        if (k.startsWith("examTracker_") || k.startsWith("jobPrep_")) {
+          bytes += (k.length + (window.localStorage.getItem(k) || "").length) * 2;
+        }
+      }
+    } catch { /* ignore */ }
+    return (bytes / 1024).toFixed(1);
+  }
+
+  function renderAnalytics() {
+    const hGrid = document.getElementById("cmsHealthGrid");
+    const tb = document.getElementById("cmsAnalyticsTbody");
+    if (!hGrid || !tb) return;
+
+    const courses = readJSON(KEYS.courses, []) || [];
+    const pyqs = readJSON(KEYS.pyqs, []) || [];
+    const ca = readJSON(KEYS.ca, []) || [];
+    const jobs = readJSON(KEYS.jobs, []) || [];
+    const stories = readJSON(KEYS.stories, []) || [];
+    const reports = readJSON(KEYS.reports, []) || [];
+    const doubts = readJSON(KEYS.doubts, []) || [];
+    const audit = readJSON(KEYS.audit, []) || [];
+    const swActive = Boolean(navigator.serviceWorker && navigator.serviceWorker.controller);
+
+    const healthCards = [
+      ["Network Status", navigator.onLine ? "Online" : "Offline", "navigator.onLine"],
+      ["Service Worker", swActive ? "Active" : "Not Controlling", "Offline shell cache"],
+      ["Browser Storage", `${computeLocalStorageKB()} KB`, "examTracker_* UTF-16 estimate"],
+      ["Backend Token", getSessionToken() ? "Set (Session)" : "Not Set", "Code.gs v8 sessionStorage"],
+    ];
+    hGrid.innerHTML = healthCards.map(([l, v, h]) => `
+      <article class="glass-card kpi-card">
+        <span class="kpi-label">${esc(l)}</span>
+        <div class="kpi-value" style="font-size:1.15rem;">${esc(v)}</div>
+        <div class="kpi-hint">${esc(h)}</div>
+      </article>`).join("");
+
+    const cPub = courses.filter((c) => c && (c.editorialStatus || "Published") === "Published").length;
+    const cVer = courses.filter((c) => c && c.verifyStatus === "Verified").length;
+    const cBrk = courses.filter((c) => c && c.verifyStatus === "Broken").length;
+    const caDraft = ca.filter((a) => a && a.editorialStatus === "Draft").length;
+    const jOpen = jobs.filter((j) => j && j.lastDate && j.lastDate >= todayIso()).length;
+    const stSub = stories.filter((s) => s && (s.status === "Submitted" || s.status === "Under Review")).length;
+    const repOpen = reports.filter((r) => r && r.status === "open").length;
+
+    const rows = [
+      ["Courses & Playlists", courses.length, `${cPub} published • ${cVer} verified • ${cBrk} broken`, "Local / Code.gs"],
+      ["PYQ Bank", pyqs.length, `${pyqs.filter((q) => q && q.lastAttempt).length} attempted locally`, "Local"],
+      ["Current Affairs", ca.length, `${caDraft} draft • ${ca.length - caDraft} active`, "Local / RSS"],
+      ["Recruitment Notices", jobs.length, `${jOpen} open closing date(s)`, "Local (shared w/ Student App)"],
+      ["Success Stories", stories.length, `${stSub} awaiting review • ${stories.filter((s) => s && s.status === "Published").length} published`, "Local"],
+      ["Community Doubt Drafts", doubts.length, `${doubts.filter((d) => d && d.hidden).length} hidden • ${repOpen} open flag(s)`, "Local"],
+      ["Audit Log Events", audit.length, "Mutations & exports logged (no secrets)", "Local"],
+      ["DAU / Registered Users / AI Spend", "N/A", "Requires connected Supabase + AI proxy", "Backend Required"],
+    ];
+    tb.innerHTML = rows.map(([name, total, brk, scope]) => `
+      <tr><td><strong>${esc(name)}</strong></td><td>${esc(total)}</td><td>${esc(brk)}</td><td><span class="badge badge-slate">${esc(scope)}</span></td></tr>`).join("");
+  }
+
+  function renderGlobalSearch() {
+    const inp = document.getElementById("cmsGlobalSearch");
+    const out = document.getElementById("cmsGlobalSearchResults");
+    if (!inp || !out) return;
+    const q = inp.value.trim().toLowerCase();
+    if (!q) { out.innerHTML = ""; return; }
+    const hits = [];
+    (readJSON(KEYS.courses, []) || []).forEach((c) => {
+      if (c && `${c.title} ${c.subject} ${c.exam}`.toLowerCase().includes(q)) hits.push({ label: c.title, type: "Course", view: "courses" });
+    });
+    (readJSON(KEYS.pyqs, []) || []).forEach((p) => {
+      if (p && `${p.question} ${p.exam} ${p.subject}`.toLowerCase().includes(q)) hits.push({ label: String(p.question).slice(0, 70), type: "PYQ", view: "pyqs" });
+    });
+    (readJSON(KEYS.ca, []) || []).forEach((a) => {
+      if (a && `${a.headline} ${a.category}`.toLowerCase().includes(q)) hits.push({ label: a.headline, type: "CA", view: "ca" });
+    });
+    (readJSON(KEYS.jobs, []) || []).forEach((j) => {
+      if (j && `${j.title} ${j.category}`.toLowerCase().includes(q)) hits.push({ label: j.title, type: "Recruitment", view: "jobs" });
+    });
+    (readJSON(KEYS.stories, []) || []).forEach((s) => {
+      if (s && `${s.title} ${s.exam}`.toLowerCase().includes(q)) hits.push({ label: s.title, type: "Story", view: "stories" });
+    });
+    out.innerHTML = hits.length
+      ? hits.slice(0, 12).map((h) => `<button type="button" class="btn btn-ghost btn-sm" style="margin:2px 4px 2px 0;" data-cms-jump="${esc(h.view)}">[${esc(h.type)}] ${esc(h.label)}</button>`).join("")
+      : `<span class="field-hint">No matches in local CMS stores for "${esc(q)}".</span>`;
+  }
+
   function renderQuality() {
     const tb = document.getElementById("cmsQualityTbody");
     const sum = document.getElementById("cmsQualitySummary");
@@ -465,6 +555,7 @@
     renderStories();
     renderModeration();
     renderQuality();
+    renderAnalytics();
     renderAudit();
     const authEl = document.getElementById("cmsAuthStatus");
     if (authEl) {
@@ -939,6 +1030,33 @@
         logAudit("dismiss_report", "Moderation", repId);
         renderAll();
       }
+    });
+
+    // Global CMS Search & Analytics Export
+    document.getElementById("cmsGlobalSearch")?.addEventListener("input", () => renderGlobalSearch());
+    document.getElementById("cmsGlobalSearchResults")?.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-cms-jump]");
+      if (!btn) return;
+      const v = btn.dataset.cmsJump;
+      document.querySelectorAll("[data-cms-view]").forEach((b) => b.classList.toggle("is-active", b.dataset.cmsView === v));
+      document.querySelectorAll(".cms-view").forEach((sec) => sec.classList.toggle("is-active", sec.id === `cms-${v}`));
+    });
+    document.getElementById("cmsExportAnalyticsCsvBtn")?.addEventListener("click", () => {
+      const rows = [
+        ["Courses", (readJSON(KEYS.courses, []) || []).length],
+        ["PYQs", (readJSON(KEYS.pyqs, []) || []).length],
+        ["CurrentAffairs", (readJSON(KEYS.ca, []) || []).length],
+        ["RecruitmentNotices", (readJSON(KEYS.jobs, []) || []).length],
+        ["SuccessStories", (readJSON(KEYS.stories, []) || []).length],
+        ["DoubtDrafts", (readJSON(KEYS.doubts, []) || []).length],
+        ["ModerationReports", (readJSON(KEYS.reports, []) || []).length],
+        ["AuditEvents", (readJSON(KEYS.audit, []) || []).length],
+        ["LocalStorageKB", computeLocalStorageKB()],
+      ];
+      const csv = ["Metric,Value", ...rows.map((r) => r.map(csvEscape).join(","))].join("\n");
+      if (utils.downloadFile) utils.downloadFile("job-prep-cms-summary.csv", csv, "text/csv;charset=utf-8");
+      logAudit("export_summary_csv", "Analytics", "all");
+      renderAudit();
     });
 
     // Quality Checker

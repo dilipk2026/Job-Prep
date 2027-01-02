@@ -50,6 +50,7 @@
         <div style="font-size:0.72rem;color:#94a3b8;">Owner Content Studio</div>
       </div>
       <button type="button" class="cms-nav-btn is-active" data-cms-view="overview">Overview</button>
+      <button type="button" class="cms-nav-btn" data-cms-view="analytics">Analytics &amp; Health</button>
       <button type="button" class="cms-nav-btn" data-cms-view="courses">Courses &amp; Playlists</button>
       <button type="button" class="cms-nav-btn" data-cms-view="pyqs">Question Bank</button>
       <button type="button" class="cms-nav-btn" data-cms-view="ca">Current Affairs</button>
@@ -66,6 +67,11 @@
     <main class="cms-main">
       <div class="cms-notice">
         <strong>Security Architecture Notice:</strong> This static GitHub Pages CMS performs <strong>zero fake frontend authentication</strong>, stores zero hardcoded passwords, and shows zero fabricated user analytics. It manages your real browser stores and optionally authenticates writes to your <code>Code.gs</code> v8 backend using a <strong>session-only</strong> <code>SHARED_SECRET</code> token (cleared when the tab closes). For true server-enforced multi-role RBAC (<code>super_admin</code>, <code>content_admin</code>, <code>recruitment_admin</code>, <code>moderator</code>, <code>analyst</code>), deploy <code>supabase/admin_cms_schema.sql</code> alongside <code>docs/ADMIN_BACKEND_ARCHITECTURE.md</code>.
+      </div>
+
+      <div class="cms-card" style="padding:12px 14px;margin-bottom:16px;">
+        <input type="search" id="cmsGlobalSearch" class="input" placeholder="Global CMS Search: courses, PYQs, current affairs, notices, stories, audit..." aria-label="Global CMS Search" />
+        <div id="cmsGlobalSearchResults" style="margin-top:8px;"></div>
       </div>
 
       <section class="cms-view is-active" id="cms-overview">
@@ -336,6 +342,28 @@
               <tbody id="cmsQualityTbody"></tbody>
             </table>
           </div>
+        </div>
+      </section>
+
+      <section class="cms-view" id="cms-analytics">
+        <div class="cms-toolbar">
+          <div>
+            <h1 style="font-size:1.5rem;margin-bottom:2px;">Platform Analytics &amp; System Health</h1>
+            <p class="card-subtitle">Real local store metrics &amp; browser diagnostics. Zero fake DAU, revenue, billing, or server uptime figures.</p>
+          </div>
+          <button type="button" class="btn btn-secondary btn-sm" id="cmsExportAnalyticsCsvBtn">Export Summary CSV</button>
+        </div>
+        <div class="grid-4" id="cmsHealthGrid" style="margin-bottom:16px;"></div>
+        <div class="cms-card table-wrap">
+          <h2 class="card-title" style="margin-bottom:8px;">Content &amp; Workflow Breakdown</h2>
+          <table class="cms-table">
+            <thead><tr><th>Dataset</th><th>Total</th><th>Breakdown (Real Local Data)</th><th>Scope</th></tr></thead>
+            <tbody id="cmsAnalyticsTbody"></tbody>
+          </table>
+        </div>
+        <div class="cms-card">
+          <h2 class="card-title" style="margin-bottom:6px;">Subscription / Revenue Analytics</h2>
+          <p class="card-subtitle"><strong>Disabled:</strong> Job-Prep is currently a free platform with zero payment processing or subscriptions configured. Revenue metrics are intentionally omitted rather than invented.</p>
         </div>
       </section>
 
