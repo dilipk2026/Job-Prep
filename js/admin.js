@@ -22,6 +22,8 @@
     ca: "examTracker_currentAffairs_v4",
     jobs: "examTracker_jobTracker_v21",
     stories: "examTracker_successStories_v22",
+    doubts: "examTracker_doubtDrafts_v23",
+    reports: "examTracker_communityReports_v23",
     mocks: "examTracker_mocks_v3",
     srs: "examTracker_srs_v3",
     notes: "examTracker_notesLib_v15",
@@ -392,6 +394,29 @@
       </tr>`).join("");
   }
 
+  function renderModeration() {
+    const tb = document.getElementById("cmsModerationTbody");
+    if (!tb) return;
+    const reports = readJSON(KEYS.reports, []) || [];
+    if (!reports.length) {
+      tb.innerHTML = `<tr><td colspan="5" class="text-muted">No flagged items in the moderation queue.</td></tr>`;
+      return;
+    }
+    tb.innerHTML = reports.map((r) => `
+      <tr>
+        <td>${esc(r.createdAt || "")}</td>
+        <td><code>${esc(r.targetType)}:${esc(r.targetId)}</code></td>
+        <td>${esc(r.reason || "")}</td>
+        <td><span class="badge ${r.status === "open" ? "badge-amber" : "badge-slate"}">${esc(r.status || "open")}</span></td>
+        <td>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-secondary btn-sm" data-cms-mod-hide="${esc(r.id)}" data-cms-mod-target="${esc(r.targetId)}">Hide Doubt</button>
+            <button type="button" class="btn btn-ghost btn-sm" data-cms-mod-dismiss="${esc(r.id)}">Dismiss</button>
+          </div>
+        </td>
+      </tr>`).join("");
+  }
+
   function renderQuality() {
     const tb = document.getElementById("cmsQualityTbody");
     const sum = document.getElementById("cmsQualitySummary");
@@ -438,6 +463,7 @@
     renderCa();
     renderJobs();
     renderStories();
+    renderModeration();
     renderQuality();
     renderAudit();
     const authEl = document.getElementById("cmsAuthStatus");
@@ -885,6 +911,32 @@
         s.adminNotes = inp.value.trim();
         writeJSON(KEYS.stories, list);
         logAudit("reviewer_note", "SuccessStory", id);
+        renderAll();
+      }
+    });
+
+    document.getElementById("cmsModerationTbody")?.addEventListener("click", (e) => {
+      const hideBtn = e.target.closest("[data-cms-mod-hide]");
+      if (hideBtn) {
+        const repId = hideBtn.dataset.cmsModHide;
+        const targetId = hideBtn.dataset.cmsModTarget;
+        const doubts = readJSON(KEYS.doubts, []) || [];
+        const d = doubts.find((x) => x.id === targetId);
+        if (d) { d.hidden = true; writeJSON(KEYS.doubts, doubts); }
+        const reps = readJSON(KEYS.reports, []) || [];
+        const r = reps.find((x) => x.id === repId);
+        if (r) { r.status = "actioned"; writeJSON(KEYS.reports, reps); }
+        logAudit("hide_doubt", "Moderation", targetId);
+        renderAll();
+        return;
+      }
+      const disBtn = e.target.closest("[data-cms-mod-dismiss]");
+      if (disBtn) {
+        const repId = disBtn.dataset.cmsModDismiss;
+        const reps = readJSON(KEYS.reports, []) || [];
+        const r = reps.find((x) => x.id === repId);
+        if (r) { r.status = "dismissed"; writeJSON(KEYS.reports, reps); }
+        logAudit("dismiss_report", "Moderation", repId);
         renderAll();
       }
     });

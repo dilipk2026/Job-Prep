@@ -295,6 +295,15 @@
             </svg>
             <span class="nav-label">AI Study Mentor</span>
           </button>
+          <button type="button" class="nav-item" data-view="community">
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+              <circle cx="9" cy="7" r="4" />
+              <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
+              <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+            </svg>
+            <span class="nav-label">Community</span>
+          </button>
           <button type="button" class="nav-item" data-view="videos">
             <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <rect x="2" y="5" width="15" height="14" rx="2" />
@@ -3142,6 +3151,119 @@
           </div>
         </section>
 
+        <!-- ==================== COMMUNITY & DOUBT WORKBENCH ==================== -->
+        <section class="view-section" data-section="community" id="section-community">
+          <div class="section-header" style="flex-wrap:wrap;gap:12px;">
+            <div>
+              <div class="section-eyebrow">Peer Learning &amp; Forums</div>
+              <h1 class="section-title">Community &amp; Doubt Workbench</h1>
+              <p class="section-subtitle">25 exam forums, 13 subject doubt networks, draft workbench, study group blueprints &amp; focus rooms (zero fake posts or live counts)</p>
+            </div>
+          </div>
+
+          <div class="exam-cat-tabs" role="tablist" aria-label="Community tabs" style="margin-bottom:14px;">
+            <button type="button" class="btn btn-secondary btn-sm is-active" data-com-tab="forums">Forums Directory</button>
+            <button type="button" class="btn btn-secondary btn-sm" data-com-tab="doubts">Doubt Workbench</button>
+            <button type="button" class="btn btn-secondary btn-sm" data-com-tab="groups">Study Groups</button>
+            <button type="button" class="btn btn-secondary btn-sm" data-com-tab="rooms">Study Rooms</button>
+            <button type="button" class="btn btn-secondary btn-sm" data-com-tab="mentors">Mentors &amp; Events</button>
+          </div>
+
+          <div class="com-panel" id="com-panel-forums">
+            <div class="grid-3" id="comForumsGrid" style="margin-bottom:16px;"></div>
+            <article class="glass-card card-pad">
+              <h2 class="card-title" style="margin-bottom:8px;">Subject-Wise Doubt Categories</h2>
+              <div id="comSubjectsStrip" style="display:flex;flex-wrap:wrap;gap:6px;"></div>
+            </article>
+          </div>
+
+          <div class="com-panel hidden" id="com-panel-doubts">
+            <article class="glass-card card-pad" style="margin-bottom:14px;">
+              <h2 class="card-title" style="margin-bottom:6px;">Draft a Doubt (Local First)</h2>
+              <p class="card-subtitle" style="margin-bottom:10px;">Live multi-user posting, image OCR &amp; upvotes require connecting Supabase (<code>supabase/community_schema.sql</code> + <code>community_ext_schema.sql</code>). Never share phone/roll/ID numbers.</p>
+              <div id="comPiiWarn" class="badge badge-rose hidden" style="display:block;white-space:normal;padding:10px;margin-bottom:10px;"></div>
+              <form id="comDoubtForm" class="form-grid-3">
+                <input type="text" id="comDoubtTitle" class="input" placeholder="Short question title" required />
+                <select id="comDoubtExam" class="select" aria-label="Examination"></select>
+                <select id="comDoubtSubj" class="select" aria-label="Subject"></select>
+                <input type="text" id="comDoubtTopic" class="input" placeholder="Topic (e.g. Percentage, Polity)" />
+                <select id="comDoubtLang" class="select" aria-label="Language">
+                  <option value="English">English</option>
+                  <option value="Hindi">Hindi</option>
+                  <option value="Hinglish">Hinglish</option>
+                </select>
+                <select id="comDoubtVis" class="select" aria-label="Visibility">
+                  <option value="private">Private Draft</option>
+                  <option value="public_draft">Public Draft (pre-sync)</option>
+                </select>
+                <input type="text" id="comDoubtTags" class="input" style="grid-column:1 / -1;" placeholder="Tags (comma-separated, e.g. tier-1, short-trick)" />
+                <textarea id="comDoubtBody" class="input" style="grid-column:1 / -1;min-height:80px;" placeholder="Describe the question, formula, or where you got stuck..."></textarea>
+                <div style="grid-column:1 / -1;">
+                  <button type="submit" class="btn btn-primary btn-sm">+ Save Doubt Draft</button>
+                </div>
+              </form>
+            </article>
+            <article class="glass-card card-pad">
+              <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px;">
+                <input type="search" id="comSearchInput" class="input" style="max-width:240px;" placeholder="Search doubts (EN/Hindi/Hinglish)..." />
+                <select id="comFilterForum" class="select" style="width:auto;min-height:34px;font-size:0.8rem;" aria-label="Filter exam"></select>
+                <select id="comFilterSubj" class="select" style="width:auto;min-height:34px;font-size:0.8rem;" aria-label="Filter subject"></select>
+                <select id="comFilterLang" class="select" style="width:auto;min-height:34px;font-size:0.8rem;" aria-label="Filter language">
+                  <option value="all">All Languages</option>
+                  <option>English</option>
+                  <option>Hindi</option>
+                  <option>Hinglish</option>
+                </select>
+                <label style="display:inline-flex;align-items:center;gap:5px;font-size:0.8rem;"><input type="checkbox" id="comFilterBm" /> Saved only</label>
+              </div>
+              <div id="comDoubtsList"></div>
+            </article>
+          </div>
+
+          <div class="com-panel hidden" id="com-panel-groups">
+            <article class="glass-card card-pad" style="margin-bottom:14px;">
+              <h2 class="card-title" style="margin-bottom:8px;">Create Study Group Blueprint</h2>
+              <form id="comGroupForm" class="form-grid-3">
+                <input type="text" id="comGroupName" class="input" placeholder="Group name (e.g. SSC CGL 2027)" required />
+                <select id="comGroupExam" class="select" aria-label="Target exam"></select>
+                <select id="comGroupPrivacy" class="select" aria-label="Privacy">
+                  <option value="Public Blueprint">Public Blueprint</option>
+                  <option value="Private Blueprint">Private Blueprint</option>
+                </select>
+                <input type="text" id="comGroupGoal" class="input" placeholder="Shared study goal" />
+                <input type="text" id="comGroupRules" class="input" placeholder="Group rules" />
+                <button type="submit" class="btn btn-primary btn-sm">+ Save Group Blueprint</button>
+              </form>
+            </article>
+            <div id="comGroupsList"></div>
+          </div>
+
+          <div class="com-panel hidden" id="com-panel-rooms">
+            <article class="glass-card card-pad accent-cyan">
+              <h2 class="card-title" style="margin-bottom:6px;">Study Room Focus Launcher</h2>
+              <p class="card-subtitle" style="margin-bottom:12px;">Launches your real Focus Studio countdown timer. <strong>0 remote participants connected</strong> (real-time multi-user rooms require Supabase Realtime / WebSockets).</p>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+                <input type="text" id="comRoomGoal" class="input" style="max-width:300px;" placeholder="Session goal (e.g. 50 Quant PYQs)" />
+                <input type="number" id="comRoomMins" class="input" style="width:110px;" min="10" max="180" value="50" aria-label="Duration minutes" />
+                <button type="button" class="btn btn-primary btn-sm" id="comLaunchRoomBtn">Launch Focus Room →</button>
+              </div>
+            </article>
+          </div>
+
+          <div class="com-panel hidden" id="com-panel-mentors">
+            <div class="grid-2">
+              <article class="glass-card card-pad">
+                <h2 class="card-title" style="margin-bottom:6px;">Peer Mentors &amp; Verified Educators</h2>
+                <p class="card-subtitle">Zero fabricated mentors or fake verified educator badges are shown on static hosting. Schema ready at <code>supabase/community_ext_schema.sql</code> (<code>is_verified_educator</code> defaults to <code>false</code>).</p>
+              </article>
+              <article class="glass-card card-pad">
+                <h2 class="card-title" style="margin-bottom:6px;">Community Events &amp; Challenges</h2>
+                <p class="card-subtitle">Daily Math/Reasoning/UP GK challenges activate with genuine participation tracking once Supabase is connected. Meanwhile, track your real daily challenges inside <strong>Success Journey</strong> &amp; <strong>Analytics</strong>.</p>
+              </article>
+            </div>
+          </div>
+        </section>
+
         <!-- ==================== 11. FREE COURSES & VIDEOS ==================== -->
         <section class="view-section" data-section="videos" id="section-videos">
           <div class="section-header">
@@ -4247,6 +4369,7 @@
   <script src="./js/modules/study-vault.js"></script>
   <script src="./js/modules/study-extras.js"></script>
   <script src="./js/modules/study-mentor.js"></script>
+  <script src="./js/modules/community.js"></script>
   <script src="./js/modules/notification-center.js"></script>
   <script src="./js/modules/practice-arena.js"></script>
   <script src="./js/modules/dashboard-customizer.js"></script>

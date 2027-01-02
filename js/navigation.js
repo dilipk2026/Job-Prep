@@ -20,6 +20,9 @@
     "student-success": "success",
     journey: "success",
     stories: "success",
+    forum: "community",
+    doubts: "community",
+    groups: "community",
     pyq: "practice",
   };
 
@@ -41,6 +44,7 @@
     { id: "revision", label: "Revision Hub" },
     { id: "vault", label: "Knowledge Vault" },
     { id: "mentor", label: "AI Study Mentor" },
+    { id: "community", label: "Community" },
     { id: "videos", label: "Free Courses" },
     { id: "resources", label: "Resources" },
     { id: "settings", label: "Settings" },
@@ -150,6 +154,7 @@
       }
       if (target === "exams") JobPrep.modules.myExams?.render();
       if (target === "success") JobPrep.modules.studentSuccess?.render();
+      if (target === "community") JobPrep.modules.community?.render();
       if (target === "speed-math") JobPrep.modules.speedMath?.renderStats();
       if (target === "practice") JobPrep.modules.practiceArena?.render();
       if (target === "vault") {
@@ -321,6 +326,12 @@
         (JobPrep.i18n?.getGlossary?.() || []).forEach((gl) => {
           if (gl && matches(`${gl.en} ${gl.hi} ${gl.hinglish} ${gl.cat}`)) {
             results.push({ title: `${gl.en} / ${gl.hi}`, meta: "Glossary", view: "resources" });
+          }
+        });
+
+        (storage.getJSON("examTracker_doubtDrafts_v23", []) || []).forEach((d) => {
+          if (d && !d.hidden && matches(`${d.title} ${d.body || ""} ${d.exam || ""} ${d.subject || ""}`)) {
+            results.push({ title: d.title, meta: "Doubt Draft", view: "community" });
           }
         });
 

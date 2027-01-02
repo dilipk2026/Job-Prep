@@ -55,6 +55,7 @@
       <button type="button" class="cms-nav-btn" data-cms-view="ca">Current Affairs</button>
       <button type="button" class="cms-nav-btn" data-cms-view="jobs">Recruitment Notices</button>
       <button type="button" class="cms-nav-btn" data-cms-view="stories">Success Stories</button>
+      <button type="button" class="cms-nav-btn" data-cms-view="moderation">Moderation Queue</button>
       <button type="button" class="cms-nav-btn" data-cms-view="import">Bulk Import / Export</button>
       <button type="button" class="cms-nav-btn" data-cms-view="quality">Quality Checker <span class="cms-nav-pill" id="cmsNavQualityCount">0</span></button>
       <button type="button" class="cms-nav-btn" data-cms-view="audit">Audit Log</button>
@@ -277,6 +278,17 @@
         </div>
       </section>
 
+      <section class="cms-view" id="cms-moderation">
+        <h1 style="font-size:1.5rem;margin-bottom:4px;">Community Moderation Queue</h1>
+        <p class="card-subtitle" style="margin-bottom:12px;">Reviews flagged local doubt drafts (<code>examTracker_communityReports_v23</code>). Zero automated suspensions based on unverified AI scores; multi-user moderation uses <code>supabase/community_schema.sql</code> + <code>community_ext_schema.sql</code>.</p>
+        <div class="cms-card table-wrap">
+          <table class="cms-table">
+            <thead><tr><th>Created</th><th>Target</th><th>Reason</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody id="cmsModerationTbody"></tbody>
+          </table>
+        </div>
+      </section>
+
       <section class="cms-view" id="cms-import">
         <h1 style="font-size:1.5rem;margin-bottom:4px;">Bulk Import &amp; Export (Dry-Run Safe)</h1>
         <p class="card-subtitle" style="margin-bottom:12px;">Preview new, duplicate, and invalid records before committing. Existing records are never silently overwritten.</p>
@@ -338,6 +350,7 @@
               <option value="CurrentAffairs">CurrentAffairs</option>
               <option value="Recruitment">Recruitment</option>
               <option value="SuccessStory">SuccessStory</option>
+              <option value="Moderation">Moderation</option>
               <option value="BulkImport">BulkImport</option>
               <option value="Auth">Auth</option>
             </select>

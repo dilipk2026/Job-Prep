@@ -26,6 +26,7 @@
     { label: "Go to Revision Hub (1–3–7–21)", tag: "Nav", run: () => JobPrep.navigation.switchView("revision") },
     { label: "Go to Knowledge Vault", tag: "Nav", run: () => JobPrep.navigation.switchView("vault") },
     { label: "Go to AI Study Mentor", tag: "Nav", run: () => JobPrep.navigation.switchView("mentor") },
+    { label: "Go to Community & Doubt Forums", tag: "Nav", run: () => JobPrep.navigation.switchView("community") },
     { label: "Go to Free Courses & YouTube Library", tag: "Nav", run: () => JobPrep.navigation.switchView("videos") },
     { label: "Go to Resources & Magazines", tag: "Nav", run: () => JobPrep.navigation.switchView("resources") },
     { label: "Go to Settings", tag: "Nav", run: () => JobPrep.navigation.switchView("settings") },
