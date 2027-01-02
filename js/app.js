@@ -103,6 +103,7 @@
     JobPrep.modules.notesWorkspace?.renderList();
     JobPrep.modules.pdfLibrary?.render();
     JobPrep.modules.analyticsReports?.render();
+    JobPrep.modules.reportCard?.render();
     JobPrep.navigation?.updateBadges();
     JobPrep.notifications?.updateUI();
   };
@@ -413,6 +414,7 @@
     JobPrep.modules.notesWorkspace?.init();
     JobPrep.modules.pdfLibrary?.init();
     JobPrep.modules.analyticsReports?.init();
+    JobPrep.modules.reportCard?.init();
     document.getElementById("printWeeklyBtn")?.addEventListener("click", () => window.print());
 
     JobPrep.notifications?.init();

@@ -2991,6 +2991,21 @@
                 Sheet</button>
             </div>
           </article>
+
+          <article class="glass-card card-pad accent-purple" style="margin-top:18px;" id="studentReportCard">
+            <div class="card-head" style="flex-wrap:wrap;gap:8px;">
+              <div>
+                <h2 class="card-title">Downloadable Student Preparation Report Card</h2>
+                <p class="card-subtitle">Real consolidated snapshot from Readiness, Consistency, Achievements &amp; Concept Mastery (zero fabricated metrics).</p>
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <button type="button" class="btn btn-secondary btn-sm" id="rcExportCsvBtn">Export CSV</button>
+                <button type="button" class="btn btn-secondary btn-sm" id="rcExportJsonBtn">Export JSON</button>
+                <button type="button" class="btn btn-primary btn-sm" id="rcPrintPdfBtn">Print / Save PDF</button>
+              </div>
+            </div>
+            <div id="studentReportCardBody"></div>
+          </article>
         </section>
 
         <!-- ==================== MY EXAMS HUB (17 EXAMS) ==================== -->
@@ -4659,6 +4674,7 @@
   <script src="./js/modules/notes-workspace.js"></script>
   <script src="./js/modules/pdf-library.js"></script>
   <script src="./js/modules/analytics-reports.js"></script>
+  <script src="./js/modules/report-card.js"></script>
   <script src="./js/app.js"></script>
 </body>
 

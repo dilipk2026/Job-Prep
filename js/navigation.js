@@ -144,7 +144,10 @@
       window.scrollTo({ top: 0, behavior: "smooth" });
 
       // Refresh view-specific dynamic elements
-      if (target === "analytics" && JobPrep.modules.analytics) JobPrep.modules.analytics.render();
+      if (target === "analytics") {
+        JobPrep.modules.analytics?.render();
+        JobPrep.modules.reportCard?.render();
+      }
       if (target === "intelligence") {
         JobPrep.modules.weakAreas?.render();
         JobPrep.modules.performanceAnalysis?.render();
