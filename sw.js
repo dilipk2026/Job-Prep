@@ -1,7 +1,8 @@
-const CACHE_NAME = "job-prep-v71";
+const CACHE_NAME = "job-prep-v72";
 const ASSETS = [
   "./",
   "./index.html",
+  "./offline.html",
   "./admin.html",
   "./manifest.json",
   "./css/reset.css",
@@ -136,7 +137,7 @@ self.addEventListener("fetch", (event) => {
           return res;
         })
         .catch(() =>
-          caches.match(req).then((cached) => cached || (req.mode === "navigate" ? caches.match("./index.html") : undefined))
+          caches.match(req).then((cached) => cached || (req.mode === "navigate" ? caches.match("./index.html").then((idx) => idx || caches.match("./offline.html")) : undefined))
         )
     );
     return;

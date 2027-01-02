@@ -432,6 +432,14 @@
       this.syncDrawerAria();
       this.initSearch();
       this.updateBadges();
+
+      // Deep-link support for PWA home-screen shortcuts (e.g. #videos, #mocks, #practice, #planner)
+      const applyHash = () => {
+        const raw = String(window.location.hash || "").replace(/^#/, "").trim().toLowerCase();
+        if (raw) this.switchView(raw);
+      };
+      applyHash();
+      window.addEventListener("hashchange", applyHash);
     },
   };
 

@@ -630,3 +630,42 @@ body.mobile-drawer-open {
     transform: none !important;
   }
 }
+
+/* ===================== MOBILE-FIRST POLISH (PWA & SAFE AREAS) ===================== */
+.mobile-bottom-nav {
+  padding-bottom: max(6px, env(safe-area-inset-bottom, 0px));
+}
+
+@media (max-width: 640px) {
+  .exam-cat-tabs {
+    flex-wrap: nowrap !important;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding-bottom: 4px;
+  }
+  .exam-cat-tabs::-webkit-scrollbar {
+    display: none;
+  }
+  .exam-cat-tabs > .btn,
+  .exam-cat-tabs > button {
+    flex: 0 0 auto;
+    white-space: nowrap;
+  }
+  #topbarLangSelect {
+    min-height: 36px;
+    padding: 4px 6px;
+    font-size: 0.74rem;
+    max-width: 78px;
+  }
+  .topbar-right {
+    gap: 5px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
