@@ -348,6 +348,47 @@
         renderHistory();
       });
 
+      document.getElementById("ivExportHistBtn")?.addEventListener("click", () => {
+        const hist = loadArr(HIST_KEY);
+        if (!hist.length) {
+          JobPrep.components?.showToast?.("No saved interview transcripts to export.", "warn");
+          return;
+        }
+        const txt = hist.map((h) => `[${h.at}] (${h.mode}, ${h.words} words)\nQ: ${h.question}\nA: ${h.answer}`).join("\n\n---\n\n");
+        utils.downloadFile("job-prep-interview-transcripts.txt", txt, "text/plain;charset=utf-8");
+        JobPrep.components?.showToast?.(`Exported ${hist.length} transcript(s)!`, "success");
+      });
+
+      let introTimer = null;
+      let introSec = 60;
+      document.getElementById("ivIntroTimerBtn")?.addEventListener("click", () => {
+        const btn = document.getElementById("ivIntroTimerBtn");
+        const disp = document.getElementById("ivIntroTimerDisplay");
+        if (introTimer) {
+          window.clearInterval(introTimer);
+          introTimer = null;
+          introSec = 60;
+          if (btn) btn.textContent = "Start 60s Speaking Timer";
+          if (disp) disp.textContent = "60s ready";
+          return;
+        }
+        introSec = 60;
+        if (btn) btn.textContent = "Stop Timer";
+        if (disp) disp.textContent = "60s left";
+        introTimer = window.setInterval(() => {
+          introSec -= 1;
+          if (introSec <= 0) {
+            window.clearInterval(introTimer);
+            introTimer = null;
+            if (btn) btn.textContent = "Start 60s Speaking Timer";
+            if (disp) disp.textContent = "Done! (60s)";
+            JobPrep.components?.showToast?.("60-second introduction timer complete!", "success");
+            return;
+          }
+          if (disp) disp.textContent = `${introSec}s left`;
+        }, 1000);
+      });
+
       this.render();
     },
   };

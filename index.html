@@ -3538,6 +3538,10 @@
               <div class="glass-sub" style="padding:12px;margin-top:12px;">
                 <div class="field-label">Organized Draft</div>
                 <p id="ivIntroPreview" style="font-size:0.9rem;margin-top:4px;"></p>
+                <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px;">
+                  <button type="button" class="btn btn-secondary btn-sm" id="ivIntroTimerBtn">Start 60s Speaking Timer</button>
+                  <span class="badge badge-cyan" id="ivIntroTimerDisplay">60s ready</span>
+                </div>
               </div>
             </article>
           </div>
@@ -3546,7 +3550,10 @@
             <article class="glass-card card-pad">
               <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;gap:8px;flex-wrap:wrap;">
                 <h2 class="card-title">Private Session Transcripts</h2>
-                <button type="button" class="btn btn-ghost btn-sm" id="ivClearHistBtn">Delete All Transcripts</button>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                  <button type="button" class="btn btn-secondary btn-sm" id="ivExportHistBtn">Export .txt</button>
+                  <button type="button" class="btn btn-ghost btn-sm" id="ivClearHistBtn">Delete All Transcripts</button>
+                </div>
               </div>
               <div id="ivHistoryList"></div>
             </article>
