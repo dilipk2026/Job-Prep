@@ -61,6 +61,9 @@ jobs:
             console.log(`Validation OK: ${ids.length} unique IDs, ${refs.length} HTML refs, ${swRefs.length} sw.js assets.`);
           '
 
+      - name: Run automated QA & unit test suite
+        run: node tests/qa-check.mjs
+
       - name: Stage production static site
         run: |
           mkdir -p _site
