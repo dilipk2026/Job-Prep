@@ -9,7 +9,33 @@
   const { storage, STORAGE_KEYS, utils } = JobPrep;
   const esc = utils.escapeHtml;
 
+  const PREFS_KEY = "examTracker_notifPrefs_v20";
+  let activeCat = "all";
+
+  function loadPrefs() {
+    const raw = storage.getJSON(PREFS_KEY, null);
+    return raw && typeof raw === "object"
+      ? { quietEnabled: Boolean(raw.quietEnabled), quietStart: raw.quietStart || "22:00", quietEnd: raw.quietEnd || "07:00", lang: raw.lang || "English" }
+      : { quietEnabled: true, quietStart: "22:00", quietEnd: "07:00", lang: "English" };
+  }
+
+  function isQuietHoursNow(prefs) {
+    if (!prefs || !prefs.quietEnabled) return false;
+    const now = new Date();
+    const cur = now.getHours() * 60 + now.getMinutes();
+    const parseHM = (s, fb) => {
+      const m = String(s || fb).match(/^(\d{1,2}):(\d{2})$/);
+      return m ? Number(m[1]) * 60 + Number(m[2]) : 0;
+    };
+    const start = parseHM(prefs.quietStart, "22:00");
+    const end = parseHM(prefs.quietEnd, "07:00");
+    return start > end ? (cur >= start || cur < end) : (cur >= start && cur < end);
+  }
+
   const notificationCenter = {
+    getPrefs: loadPrefs,
+    isQuietNow: () => isQuietHoursNow(loadPrefs()),
+
     getDismissed() {
       const list = storage.getJSON(STORAGE_KEYS.notifDismissedList, []);
       return Array.isArray(list) ? list : [];
@@ -21,12 +47,29 @@
 
       const due = JobPrep.modules.revision ? JobPrep.modules.revision.getDueCount() : 0;
       if (due > 0) {
-        alerts.push({ id: `srs_${due}`, level: "high", title: `${due} SRS Card(s) Due`, meta: "1–3–7–21 Revision Hub", view: "revision" });
+        const lang = loadPrefs().lang;
+        const t = lang === "Hindi"
+          ? `${due} रिविज़न कार्ड बाकी हैं`
+          : (lang === "Hinglish" ? `Aaj ${due} SRS revision cards pending hain!` : `${due} SRS Card(s) Due`);
+        alerts.push({ id: `srs_${due}`, cat: "revision", level: "high", title: t, meta: "1–3–7–21 Revision Hub", view: "revision" });
       }
 
       const overdue = JobPrep.modules.tasks ? JobPrep.modules.tasks.getOverdueCount() : 0;
       if (overdue > 0) {
-        alerts.push({ id: `tasks_${overdue}`, level: "warn", title: `${overdue} Overdue Task(s)`, meta: "Review in Tasks", view: "tasks" });
+        alerts.push({ id: `tasks_${overdue}`, cat: "tasks", level: "warn", title: `${overdue} Overdue Task(s)`, meta: "Review in Tasks", view: "tasks" });
+      }
+
+      // Real Course in-progress reminder
+      const watching = (storage.getJSON(STORAGE_KEYS.courseVideos, []) || []).filter((v) => v && v.status === "Watching").length;
+      if (watching > 0) {
+        alerts.push({ id: `course_watch_${watching}`, cat: "courses", level: "info", title: `${watching} Course(s) In Progress`, meta: "Continue in Free Courses", view: "videos" });
+      }
+
+      // Real weekly mock reminder (only when 0 mocks logged in last 7 days)
+      const weekAgo = utils.date.offsetDateISO(-7);
+      const recentMocks = (storage.getJSON(STORAGE_KEYS.mocks, []) || []).filter((m) => m && m.date >= weekAgo).length;
+      if (recentMocks === 0) {
+        alerts.push({ id: `mock_weekly_${utils.date.formatDateISO(new Date())}`, cat: "exams", level: "info", title: "Weekly Mock Test Reminder", meta: "No mocks logged in last 7 days", view: "mocks" });
       }
 
       (JobPrep.modules.dashboard?.getExams() || []).forEach((ex) => {
@@ -34,6 +77,7 @@
         if (d >= 0 && d <= 30) {
           alerts.push({
             id: `exam_${ex.id}_${d}`,
+            cat: "exams",
             level: d <= 7 ? "high" : "warn",
             title: `${ex.name}: ${d === 0 ? "TODAY" : `${d}d left`}`,
             meta: `Target date ${ex.date}`,
@@ -49,25 +93,25 @@
         if (rec.appDeadline) {
           const dd = utils.date.daysUntil(rec.appDeadline);
           if (dd >= 0 && dd <= 14) {
-            alerts.push({ id: `deadline_${examName}_${dd}`, level: dd <= 3 ? "high" : "warn", title: `${examName} Deadline: ${dd === 0 ? "TODAY" : `${dd}d left`}`, meta: `Application closes ${rec.appDeadline}`, view: "intelligence" });
+            alerts.push({ id: `deadline_${examName}_${dd}`, cat: "exams", level: dd <= 3 ? "high" : "warn", title: `${examName} Deadline: ${dd === 0 ? "TODAY" : `${dd}d left`}`, meta: `Application closes ${rec.appDeadline}`, view: "intelligence" });
           }
         }
         if (rec.admitDate) {
           const ad = utils.date.daysUntil(rec.admitDate);
           if (ad >= 0 && ad <= 14) {
-            alerts.push({ id: `admit_${examName}_${ad}`, level: "info", title: `${examName} Admit Card: ${ad === 0 ? "TODAY" : `in ${ad}d`}`, meta: `Expected ${rec.admitDate}`, view: "intelligence" });
+            alerts.push({ id: `admit_${examName}_${ad}`, cat: "exams", level: "info", title: `${examName} Admit Card: ${ad === 0 ? "TODAY" : `in ${ad}d`}`, meta: `Expected ${rec.admitDate}`, view: "intelligence" });
           }
         }
       });
 
       const alarm = JobPrep.notifications?.getAlarm?.();
       if (alarm && alarm.enabled) {
-        alerts.push({ id: `alarm_${alarm.time}`, level: "info", title: `Daily Alarm Active`, meta: `Scheduled at ${alarm.time}`, view: "settings" });
+        alerts.push({ id: `alarm_${alarm.time}`, cat: "tasks", level: "info", title: `Daily Alarm Active`, meta: `Scheduled at ${alarm.time}`, view: "settings" });
       }
 
       const unreadCA = (storage.getJSON(STORAGE_KEYS.currentAffairs, []) || []).filter((c) => c && !c.read).length;
       if (unreadCA > 0) {
-        alerts.push({ id: `ca_${unreadCA}`, level: "info", title: `${unreadCA} Unread Current Affairs`, meta: "Daily Digest", view: "current-affairs" });
+        alerts.push({ id: `ca_${unreadCA}`, cat: "courses", level: "info", title: `${unreadCA} Unread Current Affairs`, meta: "Daily Digest", view: "current-affairs" });
       }
 
       return alerts.filter((a) => !dismissed.has(a.id));
@@ -77,18 +121,30 @@
       const listEl = document.getElementById("notifPopoverList");
       const dot = document.getElementById("topbarNotifDot");
       const countEl = document.getElementById("notifCountBadge");
-      const alerts = this.collectAlerts();
+      const allAlerts = this.collectAlerts();
+      const prefs = loadPrefs();
+      const quiet = isQuietHoursNow(prefs);
 
-      if (dot) dot.classList.toggle("hidden", alerts.length === 0);
-      if (countEl) countEl.textContent = String(alerts.length);
+      if (dot) dot.classList.toggle("hidden", allAlerts.length === 0 || quiet);
+      if (countEl) countEl.textContent = String(allAlerts.length);
 
       if (!listEl) return;
-      if (alerts.length === 0) {
-        listEl.innerHTML = `<div class="empty-state" style="padding:18px;">You're all caught up — no pending alerts!</div>`;
+      const shown = activeCat === "all" ? allAlerts : allAlerts.filter((a) => a.cat === activeCat);
+      const barHtml = `
+        <div style="display:flex;gap:5px;flex-wrap:wrap;padding:6px 4px 10px;border-bottom:1px solid var(--border-subtle);margin-bottom:8px;">
+          ${["all", "revision", "tasks", "exams", "courses"].map((c) => `<button type="button" class="chip ${activeCat === c ? "is-active" : ""}" style="padding:3px 9px;font-size:0.7rem;" data-notif-cat="${c}">${c === "all" ? "All" : c.charAt(0).toUpperCase() + c.slice(1)}</button>`).join("")}
+          <select id="notifLangSelect" class="select" style="width:auto;min-height:24px;padding:2px 6px;font-size:0.7rem;margin-left:auto;" aria-label="Notification language">
+            ${["English", "Hindi", "Hinglish"].map((l) => `<option value="${l}" ${prefs.lang === l ? "selected" : ""}>${l}</option>`).join("")}
+          </select>
+        </div>
+        ${quiet ? `<div class="field-hint" style="padding:0 4px 8px;">🌙 Quiet hours active (${esc(prefs.quietStart)}–${esc(prefs.quietEnd)}) — non-critical badges muted.</div>` : ""}`;
+
+      if (shown.length === 0) {
+        listEl.innerHTML = `${barHtml}<div class="empty-state" style="padding:18px;">You're all caught up — no pending alerts!</div>`;
         return;
       }
 
-      listEl.innerHTML = alerts
+      listEl.innerHTML = barHtml + shown
         .map(
           (a) => `
           <div class="notif-item is-${a.level}">
@@ -127,7 +183,21 @@
         this.render();
       });
 
+      document.getElementById("notifPopoverList")?.addEventListener("change", (e) => {
+        if (e.target.id === "notifLangSelect") {
+          const cur = loadPrefs();
+          storage.setJSON(PREFS_KEY, { ...cur, lang: e.target.value || "English" });
+          this.render();
+        }
+      });
+
       document.getElementById("notifPopoverList")?.addEventListener("click", (e) => {
+        const catBtn = e.target.closest("[data-notif-cat]");
+        if (catBtn) {
+          activeCat = catBtn.dataset.notifCat;
+          this.render();
+          return;
+        }
         const dis = e.target.closest("[data-notif-dismiss]");
         if (dis) {
           const list = this.getDismissed();
