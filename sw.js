@@ -1,4 +1,4 @@
-const CACHE_NAME = "job-prep-v50";
+const CACHE_NAME = "job-prep-v52";
 const ASSETS = [
   "./",
   "./index.html",
