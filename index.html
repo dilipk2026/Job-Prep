@@ -1881,6 +1881,20 @@
             </article>
 
           </div>
+
+          <article class="glass-card card-pad accent-emerald" style="margin-top:18px;" id="conceptMasteryCard">
+            <div class="card-head" style="flex-wrap:wrap;gap:8px;">
+              <div>
+                <h2 class="card-title">Concept Mastery &amp; Explainable Weakness Profile</h2>
+                <p class="card-subtitle">Aggregates PYQ Bank, CBT Mock Engine &amp; Wrong-Answer Notebook. Enforces a <strong>≥3 question</strong> minimum threshold — never labels you weak from a single mistake.</p>
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+                <span class="badge badge-cyan" id="cmSummaryBadge">0 rated</span>
+                <button type="button" class="btn btn-secondary btn-sm" id="cmExportReportBtn">Export Mastery JSON</button>
+              </div>
+            </div>
+            <div class="stack-sm" id="cmTopicList"></div>
+          </article>
         </section>
 
         <!-- ==================== PROMOTED: STUDY PLANNER ==================== -->
@@ -4615,6 +4629,7 @@
   <script src="./js/modules/dashboard.js"></script>
   <script src="./js/modules/consistency-engine.js"></script>
   <script src="./js/modules/performance-analysis.js"></script>
+  <script src="./js/modules/concept-mastery.js"></script>
   <script src="./js/modules/revision-intelligence.js"></script>
   <script src="./js/modules/readiness-engine.js"></script>
   <script src="./js/modules/recommendation-engine.js"></script>

@@ -81,6 +81,7 @@
     JobPrep.modules.dashboard?.render();
     JobPrep.modules.consistencyEngine?.render();
     JobPrep.modules.performanceAnalysis?.render();
+    JobPrep.modules.conceptMastery?.render();
     JobPrep.modules.revisionIntelligence?.render();
     JobPrep.modules.readinessEngine?.render();
     JobPrep.modules.recommendationEngine?.render();
@@ -382,6 +383,7 @@
     JobPrep.modules.dashboard?.init();
     JobPrep.modules.consistencyEngine?.init();
     JobPrep.modules.performanceAnalysis?.init();
+    JobPrep.modules.conceptMastery?.init();
     JobPrep.modules.revisionIntelligence?.init();
     JobPrep.modules.readinessEngine?.init();
     JobPrep.modules.recommendationEngine?.init();

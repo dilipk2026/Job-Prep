@@ -148,6 +148,7 @@
       if (target === "intelligence") {
         JobPrep.modules.weakAreas?.render();
         JobPrep.modules.performanceAnalysis?.render();
+        JobPrep.modules.conceptMastery?.render();
         JobPrep.modules.examCommandCenter?.render();
         JobPrep.modules.errorLog?.render();
       }
