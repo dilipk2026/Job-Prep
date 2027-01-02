@@ -24,6 +24,7 @@
     stories: "examTracker_successStories_v22",
     doubts: "examTracker_doubtDrafts_v23",
     reports: "examTracker_communityReports_v23",
+    tickets: "examTracker_supportTickets_v28",
     mocks: "examTracker_mocks_v3",
     srs: "examTracker_srs_v3",
     notes: "examTracker_notesLib_v15",
@@ -507,6 +508,34 @@
       : `<span class="field-hint">No matches in local CMS stores for "${esc(q)}".</span>`;
   }
 
+  function renderTickets() {
+    const tb = document.getElementById("cmsTicketsTbody");
+    if (!tb) return;
+    const list = readJSON(KEYS.tickets, []) || [];
+    if (!list.length) {
+      tb.innerHTML = `<tr><td colspan="5" class="text-muted">No support tickets queued locally.</td></tr>`;
+      return;
+    }
+    const statuses = ["Open", "Assigned", "In Progress", "Waiting for Student", "Escalated", "Resolved", "Closed"];
+    tb.innerHTML = list.map((t) => `
+      <tr>
+        <td><code>${esc(t.ticketNo)}</code></td>
+        <td><strong>${esc(t.subject)}</strong><div class="field-hint">${esc(t.category)} • ${esc(t.description || "")}</div></td>
+        <td><span class="badge ${t.priority === "Urgent" || t.priority === "High" ? "badge-rose" : "badge-slate"}">${esc(t.priority)}</span></td>
+        <td>
+          <select class="select" style="width:auto;min-height:30px;padding:3px 8px;font-size:0.75rem;" data-cms-tkt-status="${esc(t.id)}" aria-label="Ticket status">
+            ${statuses.map((s) => `<option value="${esc(s)}" ${(t.status || "Open") === s ? "selected" : ""}>${esc(s)}</option>`).join("")}
+          </select>
+        </td>
+        <td>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+            <input type="text" class="input" style="max-width:160px;min-height:30px;padding:3px 8px;font-size:0.75rem;" value="${esc(t.reply || "")}" placeholder="Public reply..." data-cms-tkt-reply="${esc(t.id)}" />
+            <button type="button" class="btn btn-ghost btn-sm" data-cms-tkt-save="${esc(t.id)}">Save</button>
+          </div>
+        </td>
+      </tr>`).join("");
+  }
+
   function renderQuality() {
     const tb = document.getElementById("cmsQualityTbody");
     const sum = document.getElementById("cmsQualitySummary");
@@ -554,6 +583,7 @@
     renderJobs();
     renderStories();
     renderModeration();
+    renderTickets();
     renderQuality();
     renderAnalytics();
     renderAudit();
@@ -1057,6 +1087,31 @@
       if (utils.downloadFile) utils.downloadFile("job-prep-cms-summary.csv", csv, "text/csv;charset=utf-8");
       logAudit("export_summary_csv", "Analytics", "all");
       renderAudit();
+    });
+
+    document.getElementById("cmsTicketsTbody")?.addEventListener("change", (e) => {
+      const sel = e.target.closest("[data-cms-tkt-status]");
+      if (!sel) return;
+      const list = readJSON(KEYS.tickets, []) || [];
+      const t = list.find((x) => x.id === sel.dataset.cmsTktStatus);
+      if (!t) return;
+      t.status = sel.value;
+      writeJSON(KEYS.tickets, list);
+      logAudit(`status:${sel.value}`, "SupportTicket", t.ticketNo || t.id);
+      renderAll();
+    });
+    document.getElementById("cmsTicketsTbody")?.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-cms-tkt-save]");
+      if (!btn) return;
+      const id = btn.dataset.cmsTktSave;
+      const inp = Array.from(document.querySelectorAll("[data-cms-tkt-reply]")).find((el) => el.dataset.cmsTktReply === id);
+      const list = readJSON(KEYS.tickets, []) || [];
+      const t = list.find((x) => x.id === id);
+      if (!t || !inp) return;
+      t.reply = inp.value.trim();
+      writeJSON(KEYS.tickets, list);
+      logAudit("reply", "SupportTicket", t.ticketNo || t.id);
+      renderAll();
     });
 
     // Quality Checker

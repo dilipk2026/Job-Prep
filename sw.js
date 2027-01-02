@@ -1,4 +1,4 @@
-const CACHE_NAME = "job-prep-v85";
+const CACHE_NAME = "job-prep-v86";
 const ASSETS = [
   "./",
   "./index.html",
@@ -93,6 +93,7 @@ const ASSETS = [
   "./js/modules/pdf-library.js",
   "./js/modules/analytics-reports.js",
   "./js/modules/report-card.js",
+  "./js/modules/helpdesk.js",
   "./js/app.js",
   "./js/admin.js",
   "./assets/icon.svg",

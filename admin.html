@@ -57,6 +57,7 @@
       <button type="button" class="cms-nav-btn" data-cms-view="jobs">Recruitment Notices</button>
       <button type="button" class="cms-nav-btn" data-cms-view="stories">Success Stories</button>
       <button type="button" class="cms-nav-btn" data-cms-view="moderation">Moderation Queue</button>
+      <button type="button" class="cms-nav-btn" data-cms-view="tickets">Support Tickets</button>
       <button type="button" class="cms-nav-btn" data-cms-view="import">Bulk Import / Export</button>
       <button type="button" class="cms-nav-btn" data-cms-view="quality">Quality Checker <span class="cms-nav-pill" id="cmsNavQualityCount">0</span></button>
       <button type="button" class="cms-nav-btn" data-cms-view="audit">Audit Log</button>
@@ -291,6 +292,17 @@
           <table class="cms-table">
             <thead><tr><th>Created</th><th>Target</th><th>Reason</th><th>Status</th><th>Actions</th></tr></thead>
             <tbody id="cmsModerationTbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="cms-view" id="cms-tickets">
+        <h1 style="font-size:1.5rem;margin-bottom:4px;">Support Tickets Queue</h1>
+        <p class="card-subtitle" style="margin-bottom:12px;">Shares <code>examTracker_supportTickets_v28</code> with the Student App. Internal notes stay strictly in <code>internalNote</code> and are NEVER shown to students.</p>
+        <div class="cms-card table-wrap">
+          <table class="cms-table">
+            <thead><tr><th>Ticket #</th><th>Subject / Category</th><th>Priority</th><th>Status</th><th>Student Reply</th></tr></thead>
+            <tbody id="cmsTicketsTbody"></tbody>
           </table>
         </div>
       </section>
