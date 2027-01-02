@@ -95,6 +95,7 @@
     JobPrep.modules.speedMath?.renderStats();
     JobPrep.modules.errorLog?.render();
     JobPrep.modules.studyVault?.render();
+    JobPrep.modules.formulaBank?.render();
     JobPrep.modules.studyExtras?.render();
     JobPrep.modules.notificationCenter?.render();
     JobPrep.modules.practiceArena?.render();
@@ -400,6 +401,7 @@
     JobPrep.modules.cbtQuiz?.init();
     JobPrep.modules.commandPalette?.init();
     JobPrep.modules.studyVault?.init();
+    JobPrep.modules.formulaBank?.init();
     JobPrep.modules.studyExtras?.init();
     JobPrep.modules.studyMentor?.init();
     JobPrep.modules.voiceTutor?.init();
