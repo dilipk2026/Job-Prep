@@ -3658,9 +3658,21 @@
               </select>
               <input type="date" id="gjLastDateInput" class="input" aria-label="Application closing date" />
               <input type="url" id="gjUrlInput" class="input" placeholder="Official notice URL (https://...)" />
+              <select id="gjDateTypeInput" class="select" aria-label="Date confirmation status">
+                <option value="Confirmed">Confirmed Date</option>
+                <option value="Tentative">Tentative Date</option>
+              </select>
               <input type="text" id="gjNotesInput" class="input" placeholder="Post / qualification note (optional)" />
               <button type="submit" class="btn btn-primary btn-sm">+ Track Deadline</button>
             </form>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px;">
+              <input type="search" id="gjSearchInput" class="input" style="max-width:260px;min-height:34px;font-size:0.8rem;" placeholder="Search notices (EN/Hindi/Hinglish)..." aria-label="Search tracked recruitments" />
+              <select id="gjSortSelect" class="select" style="width:auto;min-height:34px;font-size:0.8rem;" aria-label="Sort recruitments">
+                <option value="deadline">Deadline Soonest</option>
+                <option value="latest">Recently Added</option>
+              </select>
+            </div>
+            <div class="glass-sub hidden" id="gjCompareBox" style="padding:12px;margin-bottom:14px;"></div>
             <div class="stack-sm" id="gjTrackedList" style="margin-bottom:18px;"></div>
 
             <div class="glass-sub" style="padding:14px;">
