@@ -21,7 +21,80 @@
     return `${pad2(h)}:${pad2(m)}`;
   }
 
+  const DEFAULT_ROUTINE = [
+    { id: "rt_math", subject: "Mathematics", category: "Core Subject", minutes: 40 },
+    { id: "rt_reason", subject: "Reasoning", category: "Core Subject", minutes: 30 },
+    { id: "rt_lang", subject: "English / Hindi", category: "Core Subject", minutes: 25 },
+    { id: "rt_gk", subject: "GK / GS", category: "Current Affairs", minutes: 35 },
+    { id: "rt_state", subject: "State / UP GK", category: "Custom", minutes: 15 },
+    { id: "rt_mcq", subject: "MCQ Practice", category: "Mini-Quiz", minutes: 20 },
+  ];
+
   const studyPlanner = {
+    getRoutine() {
+      const saved = storage.getJSON("examTracker_plannerRoutine_v19", null);
+      return Array.isArray(saved) && saved.length ? saved : DEFAULT_ROUTINE.map((x) => ({ ...x }));
+    },
+
+    saveRoutine(list) {
+      storage.setJSON("examTracker_plannerRoutine_v19", list);
+    },
+
+    renderKpis() {
+      const routineMins = this.getRoutine().reduce((s, r) => s + (Math.max(0, Number(r.minutes) || 0)), 0);
+      const todayISO = utils.date.formatDateISO(new Date());
+      const focusMins = Math.max(0, Number(storage.get(`${STORAGE_KEYS.focusPrefix}${todayISO}`, "0")) || 0);
+      const rem = Math.max(0, routineMins - focusMins);
+      const tasks = storage.getJSON(`${STORAGE_KEYS.tasksPrefix}${todayISO}`, []) || [];
+      const done = Array.isArray(tasks) ? tasks.filter((t) => t && t.completed).length : 0;
+      const total = Array.isArray(tasks) ? tasks.length : 0;
+      const pct = total ? Math.round((done / total) * 100) : (routineMins ? Math.min(100, Math.round((focusMins / routineMins) * 100)) : 0);
+      const streak = JobPrep.modules.analytics ? JobPrep.modules.analytics.getStreak() : 0;
+      const dueRev = JobPrep.modules.revision ? JobPrep.modules.revision.getDueCount() : 0;
+      const sylMap = storage.getJSON(STORAGE_KEYS.examSyllabus, {}) || {};
+      let sylDone = 0;
+      Object.values(sylMap).forEach((entry) => {
+        if (entry && typeof entry === "object") sylDone += Object.keys(entry).filter((k) => entry[k]).length;
+      });
+      const exams = JobPrep.modules.myExams?.getExams?.() || [];
+      let sylTotal = 0;
+      exams.forEach((ex) => Object.values(ex.syllabus || {}).forEach((arr) => { sylTotal += arr.length; }));
+      const sylPct = sylTotal ? Math.round((sylDone / sylTotal) * 100) : 0;
+      const mocks = (storage.getJSON(STORAGE_KEYS.mocks, []) || []).length;
+
+      const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = String(v); };
+      set("plnKpiTime", `${focusMins}m / ${routineMins}m`);
+      set("plnKpiRemaining", rem > 0 ? `${rem}m remaining today` : "Daily time target reached!");
+      set("plnKpiPct", `${pct}%`);
+      set("plnKpiTasks", `${Math.max(0, total - done)} pending task(s)`);
+      set("plnKpiStreak", `${streak}d`);
+      set("plnKpiRev", `${dueRev} revision(s) due`);
+      set("plnKpiSyllabus", `${sylPct}%`);
+      set("plnKpiNextMock", mocks ? `${mocks} mock(s) logged` : "Log mocks to track");
+    },
+
+    renderRoutine() {
+      const box = document.getElementById("plannerRoutineInputs");
+      const totalEl = document.getElementById("plannerRoutineTotal");
+      if (!box) return;
+      const list = this.getRoutine();
+      const total = list.reduce((s, r) => s + Math.max(0, Number(r.minutes) || 0), 0);
+      if (totalEl) {
+        const hrs = Math.floor(total / 60);
+        const mins = total % 60;
+        totalEl.textContent = `Total daily study time: ${total} min (${hrs}h ${mins}m)`;
+      }
+      box.innerHTML = list
+        .map(
+          (r) => `
+          <div class="field">
+            <label class="field-label" for="${esc(r.id)}">${esc(r.subject)} (min)</label>
+            <input type="number" min="0" max="360" step="5" class="input" id="${esc(r.id)}" data-rt-id="${esc(r.id)}" value="${Math.max(0, Number(r.minutes) || 0)}" />
+          </div>`
+        )
+        .join("");
+    },
+
     getSavedPlan() {
       const p = storage.getJSON(STORAGE_KEYS.savedPlan, []);
       return Array.isArray(p) ? p : [];
@@ -32,10 +105,11 @@
       this.render();
     },
 
-    generatePlan({ hours = 3, startHour = 9, prioritySubject = "Quant", targetExam = "SSC CGL" }) {
+    generatePlan({ hours = 3, startHour = 9, prioritySubject = "Quant", targetExam = "SSC CGL", level = "Beginner" }) {
       let remaining = Math.max(30, Math.round(Number(hours) * 60));
       let cursor = Math.round(Number(startHour) * 60);
       const blocks = [];
+      const coreDur = level === "Advanced" ? 60 : (level === "Intermediate" ? 50 : 40);
 
       const rev = JobPrep.modules.revisionIntelligence?.computeStats() || { overdueCount: 0, dueTodayCount: 0 };
       const weakTopics = (JobPrep.modules.performanceAnalysis?.classifyTopics() || [])
@@ -50,7 +124,7 @@
       }
 
       // 2. Priority subject block
-      queue.push({ title: `${prioritySubject} Deep Practice (${targetExam})`, category: "Core Subject", durationMin: 50 });
+      queue.push({ title: `${prioritySubject} ${level === "Beginner" ? "Foundation" : "Deep Practice"} (${targetExam})`, category: "Core Subject", durationMin: coreDur });
 
       // 3. Weak subject block(s)
       weakTopics.filter((s) => s !== prioritySubject).slice(0, 2).forEach((subj) => {
@@ -98,6 +172,8 @@
     },
 
     render() {
+      this.renderKpis();
+      this.renderRoutine();
       const el = document.getElementById("plannerOutputList");
       const metaEl = document.getElementById("plannerSummaryMeta");
       const plan = this.getSavedPlan();
@@ -216,7 +292,49 @@
         this._calOffset += 1;
         this.renderMonthlyCalendar();
       });
-      JobPrep.on("data:changed", () => this.renderMonthlyCalendar());
+      JobPrep.on("data:changed", () => { this.renderMonthlyCalendar(); this.renderKpis(); });
+
+      document.getElementById("plannerRoutineInputs")?.addEventListener("input", utils.debounce((e) => {
+        const inp = e.target.closest("[data-rt-id]");
+        if (!inp) return;
+        const list = this.getRoutine();
+        const item = list.find((x) => x.id === inp.dataset.rtId);
+        if (!item) return;
+        item.minutes = Math.max(0, Math.min(360, Number(inp.value) || 0));
+        this.saveRoutine(list);
+        this.renderKpis();
+        const total = list.reduce((s, r) => s + Math.max(0, Number(r.minutes) || 0), 0);
+        const totalEl = document.getElementById("plannerRoutineTotal");
+        if (totalEl) totalEl.textContent = `Total daily study time: ${total} min (${Math.floor(total / 60)}h ${total % 60}m)`;
+      }, 150));
+
+      document.getElementById("plannerRoutineResetBtn")?.addEventListener("click", () => {
+        this.saveRoutine(DEFAULT_ROUTINE.map((x) => ({ ...x })));
+        this.renderRoutine();
+        this.renderKpis();
+        JobPrep.components.showToast("Reset to default beginner 165m routine.", "info");
+      });
+
+      document.getElementById("plannerRoutineGenerateBtn")?.addEventListener("click", () => {
+        const startHour = Number(document.getElementById("planStartHourInput")?.value) || 9;
+        let cursor = startHour * 60;
+        const blocks = [];
+        this.getRoutine().forEach((r) => {
+          const dur = Math.max(0, Number(r.minutes) || 0);
+          if (dur <= 0) return;
+          blocks.push({
+            id: utils.uid("plan"),
+            title: `${r.subject} Study Session`,
+            category: r.category || "Core Subject",
+            timeRange: `${formatMinClock(cursor)} – ${formatMinClock(cursor + dur)}`,
+            durationMin: dur,
+            isBreak: false,
+          });
+          cursor += dur;
+        });
+        this.savePlan(blocks);
+        JobPrep.components.showToast(`Built ${blocks.length}-block plan from your custom routine!`, "success");
+      });
 
       document.getElementById("plannerForm")?.addEventListener("submit", (e) => {
         e.preventDefault();
@@ -225,6 +343,7 @@
           startHour: document.getElementById("planStartHourInput").value,
           prioritySubject: document.getElementById("planPrioritySelect").value,
           targetExam: document.getElementById("planExamSelect").value,
+          level: document.getElementById("planLevelSelect")?.value || "Beginner",
         });
         this.savePlan(plan);
         JobPrep.components.showToast("Generated non-overlapping daily study plan!", "success");

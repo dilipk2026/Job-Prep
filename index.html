@@ -1802,13 +1802,38 @@
 
         <!-- ==================== PROMOTED: STUDY PLANNER ==================== -->
         <section class="view-section" data-section="planner" id="section-planner">
-          <div class="section-header">
+          <div class="section-header" style="flex-wrap:wrap;gap:10px;">
             <div>
               <div class="section-eyebrow">Smart Scheduling</div>
               <h1 class="section-title">Study Planner</h1>
               <p class="section-subtitle">Auto-balanced non-overlapping blocks prioritising overdue revision &amp; weak
                 subjects</p>
             </div>
+            <div class="chip-row">
+              <button type="button" class="btn btn-secondary btn-sm" data-view="timetable">Timetable</button>
+              <button type="button" class="btn btn-secondary btn-sm" data-view="tasks">Tasks</button>
+              <button type="button" class="btn btn-secondary btn-sm" data-view="focus">Focus Studio</button>
+              <button type="button" class="btn btn-secondary btn-sm" data-view="revision">Revision Hub</button>
+            </div>
+          </div>
+
+          <div class="grid-4" id="plannerKpiStrip" style="margin-bottom:18px;">
+            <article class="glass-card kpi-card accent-purple"><span class="kpi-label">Completed / Target</span>
+              <div class="kpi-value" id="plnKpiTime">0m / 165m</div>
+              <div class="kpi-hint" id="plnKpiRemaining">165m remaining today</div>
+            </article>
+            <article class="glass-card kpi-card accent-cyan"><span class="kpi-label">Daily Completion</span>
+              <div class="kpi-value" id="plnKpiPct">0%</div>
+              <div class="kpi-hint" id="plnKpiTasks">0 pending tasks</div>
+            </article>
+            <article class="glass-card kpi-card accent-amber"><span class="kpi-label">Streak &amp; Revisions</span>
+              <div class="kpi-value" id="plnKpiStreak">0d</div>
+              <div class="kpi-hint" id="plnKpiRev">0 revisions due</div>
+            </article>
+            <article class="glass-card kpi-card accent-emerald"><span class="kpi-label">Syllabus Completion</span>
+              <div class="kpi-value" id="plnKpiSyllabus">0%</div>
+              <div class="kpi-hint" id="plnKpiNextMock">Log mocks to track</div>
+            </article>
           </div>
           <!-- Stage 4: Personalised Daily Study Planner -->
           <article class="glass-card card-pad accent-violet" style="margin-top:18px;">
@@ -1838,8 +1863,36 @@
               <div class="field"><label class="field-label">Target Exam</label>
                 <select id="planExamSelect" class="select">
                   <option>SSC CGL</option>
-                  <option>Banking</option>
-                  <option>Railways</option>
+                  <option>SSC CHSL</option>
+                  <option>SSC MTS</option>
+                  <option>SSC GD</option>
+                  <option>RRB NTPC</option>
+                  <option>RRB Group D</option>
+                  <option>RRB ALP</option>
+                  <option>IBPS PO</option>
+                  <option>IBPS Clerk</option>
+                  <option>SBI PO</option>
+                  <option>SBI Clerk</option>
+                  <option>UPPSC</option>
+                  <option>UPSSSC PET</option>
+                  <option>UP Police</option>
+                  <option>UP Lekhpal</option>
+                  <option>UP RO/ARO</option>
+                  <option>UPSSSC Junior Assistant</option>
+                </select>
+              </div>
+              <div class="field"><label class="field-label">Preparation Level</label>
+                <select id="planLevelSelect" class="select">
+                  <option value="Beginner">Beginner (Gentle Pace)</option>
+                  <option value="Intermediate">Intermediate (Balanced)</option>
+                  <option value="Advanced">Advanced (Deep + Mock)</option>
+                </select>
+              </div>
+              <div class="field"><label class="field-label">Weekly Study Days</label>
+                <select id="planWeeklyDaysSelect" class="select">
+                  <option value="5">5 Days / Week</option>
+                  <option value="6" selected>6 Days / Week</option>
+                  <option value="7">7 Days / Week</option>
                 </select>
               </div>
               <div class="field" style="justify-content:flex-end;">
@@ -1847,6 +1900,20 @@
               </div>
             </form>
             <div class="stack-md" id="plannerOutputList"></div>
+          </article>
+
+          <article class="glass-card card-pad accent-emerald" style="margin-top:18px;" id="plannerRoutineCard">
+            <div class="card-head" style="flex-wrap:wrap;">
+              <div>
+                <h2 class="card-title">Editable Beginner Daily Routine (2–3 hrs)</h2>
+                <p class="card-subtitle" id="plannerRoutineTotal">Total daily study time: 165 min (2h 45m)</p>
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <button type="button" class="btn btn-secondary btn-sm" id="plannerRoutineResetBtn">Reset Default</button>
+                <button type="button" class="btn btn-primary btn-sm" id="plannerRoutineGenerateBtn">Build Plan From Routine</button>
+              </div>
+            </div>
+            <div class="form-grid-3" id="plannerRoutineInputs"></div>
           </article>
 
           <!-- v26: Interactive Monthly Study Calendar -->
