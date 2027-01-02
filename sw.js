@@ -1,4 +1,4 @@
-const CACHE_NAME = "job-prep-v41";
+const CACHE_NAME = "job-prep-v42";
 const ASSETS = [
   "./",
   "./index.html",
@@ -81,6 +81,7 @@ const ASSETS = [
   "./assets/icon.svg",
   "./assets/icon-192.png",
   "./assets/icon-512.png",
+  "./assets/data/verified-courses.json",
   "./assets/readme-hero.svg",
   "./readme-gui.html",
 ];

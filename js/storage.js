@@ -115,6 +115,7 @@
     examSyllabus: "examTracker_examSyllabus_v18",
     activeExams: "examTracker_activeExams_v18",
     roadmap180: "examTracker_roadmap180_v18",
+    learningPaths: "examTracker_learningPaths_v19",
   };
 
   /* ---------------- Lightweight Event Bus (Single-Source Reactivity) ---------------- */

@@ -2639,8 +2639,12 @@
                 <button type="button" class="btn btn-ghost btn-sm" id="pullVideosBtn">Pull Sheet</button>
                 <button type="button" class="btn btn-secondary btn-sm" id="pushVideosBtn">Push Sheet</button>
                 <button type="button" class="btn btn-ghost btn-sm" id="exportVideosCsvBtn">CSV</button>
+                <button type="button" class="btn btn-ghost btn-sm" id="exportVideosJsonBtn">JSON</button>
+                <label class="btn btn-ghost btn-sm" style="cursor:pointer;">Import<input type="file" id="importVideosJsonInput" accept="application/json" hidden /></label>
               </div>
             </div>
+
+            <div class="learning-paths-grid" id="courseLearningPaths"></div>
 
             <div class="video-toolbar">
               <div class="video-stats-row" id="courseVideosStats"></div>
@@ -2660,6 +2664,22 @@
                 placeholder="Search title, subject, topic, channel..." aria-label="Search free courses" />
               <select id="courseVideosSubjectFilter" class="select" style="flex:0 1 190px;"
                 aria-label="Filter by subject"></select>
+              <select id="courseVideosChannelFilter" class="select" style="flex:0 1 170px;"
+                aria-label="Filter by channel"></select>
+              <select id="courseVideosLevelFilter" class="select" style="flex:0 1 140px;"
+                aria-label="Filter by difficulty">
+                <option value="all">All Levels</option>
+                <option value="Beginner">Beginner</option>
+                <option value="Intermediate">Intermediate</option>
+                <option value="Advanced">Advanced</option>
+              </select>
+              <select id="courseVideosSortSelect" class="select" style="flex:0 1 155px;"
+                aria-label="Sort courses">
+                <option value="recent">Recently Active</option>
+                <option value="alpha">A → Z</option>
+                <option value="beginner">Beginner First</option>
+                <option value="completed">Completed First</option>
+              </select>
               <select id="courseVideosStatusFilter" class="select" style="flex:0 1 155px;"
                 aria-label="Filter by watch status">
                 <option value="all">All Statuses</option>
@@ -2705,11 +2725,12 @@
                 <option value="General Knowledge"></option>
                 <option value="General Science"></option>
                 <option value="Indian History"></option>
-                <option value="Geography"></option>
+                <option value="Indian Geography"></option>
                 <option value="Indian Polity"></option>
                 <option value="Indian Economy"></option>
                 <option value="Computer Knowledge"></option>
                 <option value="Current Affairs"></option>
+                <option value="Banking Awareness"></option>
                 <option value="Uttar Pradesh GK"></option>
               </datalist>
               <input type="text" id="vidTopic" class="input" placeholder="Topic (optional)" />
@@ -3380,6 +3401,17 @@
     <button type="button" class="mbnav-btn" id="mbnavMoreBtn" aria-label="Open navigation menu" aria-expanded="false"
       aria-controls="sidebar"><span>☰</span><span>More</span></button>
   </nav>
+
+  <!-- Course Detail & Learning Modal (v42) -->
+  <div class="modal-backdrop hidden" id="courseDetailModal" role="dialog" aria-modal="true" aria-label="Course details and learning view">
+    <div class="modal-card" style="max-width:960px;width:96%;max-height:92vh;overflow-y:auto;">
+      <div class="modal-head">
+        <h2 class="modal-title">Course Details &amp; Learning View</h2>
+        <button type="button" class="icon-btn" id="courseDetailCloseBtn" data-close-modal="courseDetailModal" aria-label="Close course details">✕</button>
+      </div>
+      <div id="courseDetailBody"></div>
+    </div>
+  </div>
 
   <!-- Custom Glass Video Player Modal (privacy-enhanced youtube-nocookie / archive.org embeds) -->
   <div class="modal-backdrop hidden" id="videoPlayerModal" role="dialog" aria-modal="true"

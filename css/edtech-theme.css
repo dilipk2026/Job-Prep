@@ -550,3 +550,39 @@
     pointer-events: none;
   }
 }
+
+/* ===================== LEARNING PATHS & COURSE DETAIL (v42) ===================== */
+.learning-paths-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.learning-path-card {
+  padding: 15px;
+  border-radius: var(--r-md);
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-sub);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.course-detail-layout {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr;
+  gap: 16px;
+}
+
+.course-related-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+@media (max-width: 900px) {
+  .course-detail-layout {
+    grid-template-columns: 1fr;
+  }
+}
