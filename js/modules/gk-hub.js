@@ -72,6 +72,28 @@
         { id: "up_econ", title: "UP Economy & Current Affairs", note: "Agriculture (wheat/sugarcane), expressways, industrial corridors, UP state budget, welfare schemes & sports/awards." },
       ],
     },
+    {
+      id: "schemes",
+      label: "Govt Schemes (Ref)",
+      items: [
+        { id: "sch_myscheme", title: "myScheme Official Portal (Central & State)", note: "Verify current scheme eligibility & benefits directly on myscheme.gov.in — zero fabricated amounts stored locally." },
+        { id: "sch_pmjdy", title: "Financial Inclusion Schemes", note: "Track PMJDY, PMJJBY, PMSBY, APY, Mudra & Stand-Up India official ministry updates." },
+        { id: "sch_agri", title: "Agriculture & Rural Development", note: "Track PM-KISAN, PMFBY, MGNREGA, PMGSY & Soil Health Card official guidelines." },
+        { id: "sch_health", title: "Health, Education & Skill Missions", note: "Track Ayushman Bharat (PM-JAY), NEP 2020 initiatives, PM SHRI & Skill India." },
+        { id: "sch_up", title: "Uttar Pradesh Flagship Schemes", note: "Verify latest UP schemes (ODOP, Kanya Sumangala, Mukhyamantri Abhyudaya, etc.) on up.gov.in." },
+      ],
+    },
+    {
+      id: "reports",
+      label: "Reports & Indices (Ref)",
+      items: [
+        { id: "rep_budget", title: "Union Budget & Economic Survey", note: "Always verify edition year on indiabudget.gov.in — never mix figures across financial years." },
+        { id: "rep_rbi", title: "RBI Financial Stability & Annual Report", note: "Track official macro/banking metrics on rbi.org.in." },
+        { id: "rep_mospi", title: "MoSPI CPI, GDP & Periodic Labour Survey", note: "Official national statistical releases on mospi.gov.in." },
+        { id: "rep_niti", title: "NITI Aayog SDG India & Health Indices", note: "Check state rankings and methodology directly on niti.gov.in." },
+        { id: "rep_global", title: "Global Indices (HDI, GII, Climate)", note: "Record publishing body, edition year, and India's exact rank from official releases (e.g. undp.org)." },
+      ],
+    },
   ];
 
   let activeTab = "static";
@@ -167,6 +189,20 @@
           difficulty: "Medium",
         });
         if (res && res.ok) JobPrep.components.showToast(`Added "${found.title}" to 1–3–7–21 SRS queue!`, "success");
+      });
+
+      document.getElementById("caExportDigestBtn")?.addEventListener("click", () => {
+        const all = storage.getJSON(STORAGE_KEYS.currentAffairs, []) || [];
+        const month = document.getElementById("caMonthFilter")?.value || "";
+        const filtered = month ? all.filter((a) => a && String(a.date || a.publishedDate || "").startsWith(month)) : all;
+        const payload = {
+          exportedAt: new Date().toISOString(),
+          monthFilter: month || "all",
+          count: filtered.length,
+          articles: filtered,
+        };
+        utils.downloadFile(`job-prep-ca-digest-${month || "all"}.json`, JSON.stringify(payload, null, 2), "application/json");
+        JobPrep.components?.showToast?.(`Exported ${filtered.length} current affairs item(s)!`, "success");
       });
     },
   };
