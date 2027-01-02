@@ -202,114 +202,125 @@
           box.classList.add("hidden");
           return;
         }
+        const tokens = JobPrep.i18n?.expandQueryTokens ? JobPrep.i18n.expandQueryTokens(q) : [q];
+        const matches = (txt) => {
+          const hay = String(txt || "").toLowerCase();
+          return tokens.some((tok) => hay.includes(tok));
+        };
         const results = [];
 
         SECTION_META.forEach((s) => {
-          if (s.label.toLowerCase().includes(q)) {
+          if (matches(s.label)) {
             results.push({ title: s.label, meta: "Section", view: s.id });
           }
         });
 
         const todayISO = JobPrep.utils.date.formatDateISO(new Date());
         (storage.getJSON(`${STORAGE_KEYS.tasksPrefix}${todayISO}`, []) || []).forEach((t) => {
-          if (t && String(t.text).toLowerCase().includes(q)) {
+          if (t && matches(t.text)) {
             results.push({ title: t.text, meta: "Task", view: "tasks" });
           }
         });
 
         (storage.getJSON(STORAGE_KEYS.mocks, []) || []).forEach((m) => {
-          if (m && `${m.exam} ${m.testName} ${m.weakSection}`.toLowerCase().includes(q)) {
+          if (m && matches(`${m.exam} ${m.testName} ${m.weakSection}`)) {
             results.push({ title: `${m.exam} — ${m.testName}`, meta: "Mock", view: "mocks" });
           }
         });
 
         (storage.getJSON(STORAGE_KEYS.currentAffairs, []) || []).forEach((c) => {
-          if (c && `${c.headline} ${c.category} ${c.keyFact}`.toLowerCase().includes(q)) {
+          if (c && matches(`${c.headline} ${c.category} ${c.keyFact}`)) {
             results.push({ title: c.headline, meta: "Current Affairs", view: "current-affairs" });
           }
         });
 
         (storage.getJSON(STORAGE_KEYS.srs, []) || []).forEach((s) => {
-          if (s && `${s.front} ${s.subject}`.toLowerCase().includes(q)) {
+          if (s && matches(`${s.front} ${s.subject}`)) {
             results.push({ title: s.front.slice(0, 64), meta: "Flashcard/SRS", view: "flashcards" });
           }
         });
 
         (storage.getJSON(STORAGE_KEYS.pyqBank, []) || []).forEach((p) => {
-          if (p && `${p.question} ${p.topic} ${p.subject} ${p.exam}`.toLowerCase().includes(q)) {
+          if (p && matches(`${p.question} ${p.topic} ${p.subject} ${p.exam}`)) {
             results.push({ title: String(p.question).slice(0, 64), meta: "PYQ Bank", view: "practice" });
           }
         });
 
         (storage.getJSON(STORAGE_KEYS.wrongNotebook, []) || []).forEach((w) => {
-          if (w && `${w.question} ${w.subject} ${w.errorType}`.toLowerCase().includes(q)) {
+          if (w && matches(`${w.question} ${w.subject} ${w.errorType}`)) {
             results.push({ title: String(w.question).slice(0, 64), meta: "Wrong Notebook", view: "practice" });
           }
         });
 
         (storage.getJSON(STORAGE_KEYS.cheatSheets, []) || []).forEach((cs) => {
-          if (cs && `${cs.title} ${cs.body} ${cs.category}`.toLowerCase().includes(q)) {
+          if (cs && matches(`${cs.title} ${cs.body} ${cs.category}`)) {
             results.push({ title: cs.title, meta: "Vault Note", view: "vault" });
           }
         });
 
         (storage.getJSON(STORAGE_KEYS.vocab, []) || []).forEach((v) => {
-          if (v && `${v.word} ${v.meaning} ${v.root || ""}`.toLowerCase().includes(q)) {
+          if (v && matches(`${v.word} ${v.meaning} ${v.root || ""}`)) {
             results.push({ title: `${v.word} — ${String(v.meaning).slice(0, 40)}`, meta: "Vocabulary", view: "vault" });
           }
         });
 
         (storage.getJSON(STORAGE_KEYS.digitalNotes, []) || []).forEach((n) => {
-          if (n && !n.archived && `${n.title} ${n.body} ${n.topic || ""} ${n.tags || ""}`.toLowerCase().includes(q)) {
+          if (n && !n.archived && matches(`${n.title} ${n.body} ${n.topic || ""} ${n.tags || ""}`)) {
             results.push({ title: n.title || "Untitled Note", meta: "Digital Note", view: "vault" });
           }
         });
 
         (storage.getJSON(STORAGE_KEYS.docMetaCache, []) || []).forEach((d) => {
-          if (d && `${d.name} ${d.description || ""} ${d.tags || ""} ${d.subject || ""}`.toLowerCase().includes(q)) {
+          if (d && matches(`${d.name} ${d.description || ""} ${d.tags || ""} ${d.subject || ""}`)) {
             results.push({ title: d.name, meta: "PDF / Document", view: "vault" });
           }
         });
 
         (storage.getJSON(STORAGE_KEYS.courseVideos, []) || []).forEach((v) => {
-          if (v && `${v.title} ${v.subject || ""} ${v.topic || ""} ${v.portal || ""} ${v.exam || ""}`.toLowerCase().includes(q)) {
+          if (v && matches(`${v.title} ${v.subject || ""} ${v.topic || ""} ${v.portal || ""} ${v.exam || ""}`)) {
             results.push({ title: v.title, meta: "Free Course", view: "videos" });
           }
         });
 
         (JobPrep.modules.myExams?.getExams?.() || []).forEach((ex) => {
-          if (ex && `${ex.name} ${ex.category} ${ex.body}`.toLowerCase().includes(q)) {
+          if (ex && matches(`${ex.name} ${ex.category} ${ex.body}`)) {
             results.push({ title: `${ex.name} (${ex.category})`, meta: "My Exams", view: "exams" });
           }
         });
 
         (storage.getJSON("examTracker_jobTracker_v21", []) || []).forEach((j) => {
-          if (j && `${j.title} ${j.category || ""} ${j.notes || ""}`.toLowerCase().includes(q)) {
+          if (j && matches(`${j.title} ${j.category || ""} ${j.notes || ""}`)) {
             results.push({ title: j.title, meta: "Recruitment Notice", view: "resources" });
           }
         });
 
         (storage.getJSON("examTracker_examAttempts_v22", []) || []).forEach((a) => {
-          if (a && `${a.exam} ${a.year || ""} ${a.stage || ""} ${a.notes || ""}`.toLowerCase().includes(q)) {
+          if (a && matches(`${a.exam} ${a.year || ""} ${a.stage || ""} ${a.notes || ""}`)) {
             results.push({ title: `${a.exam} (${a.year || ""})`, meta: "Exam Attempt", view: "success" });
           }
         });
 
         (storage.getJSON("examTracker_successPortfolio_v22", []) || []).forEach((p) => {
-          if (p && `${p.title} ${p.category || ""} ${p.exam || ""}`.toLowerCase().includes(q)) {
+          if (p && matches(`${p.title} ${p.category || ""} ${p.exam || ""}`)) {
             results.push({ title: p.title, meta: "Milestone", view: "success" });
           }
         });
 
         (storage.getJSON("examTracker_successGoals_v22", []) || []).forEach((g) => {
-          if (g && `${g.title} ${g.type || ""}`.toLowerCase().includes(q)) {
+          if (g && matches(`${g.title} ${g.type || ""}`)) {
             results.push({ title: g.title, meta: "Personal Goal", view: "success" });
           }
         });
 
         (storage.getJSON("examTracker_successStories_v22", []) || []).forEach((s) => {
-          if (s && `${s.title} ${s.exam || ""} ${s.strategy || ""}`.toLowerCase().includes(q)) {
+          if (s && matches(`${s.title} ${s.exam || ""} ${s.strategy || ""}`)) {
             results.push({ title: s.title, meta: "Story Draft", view: "success" });
+          }
+        });
+
+        (JobPrep.i18n?.getGlossary?.() || []).forEach((gl) => {
+          if (gl && matches(`${gl.en} ${gl.hi} ${gl.hinglish} ${gl.cat}`)) {
+            results.push({ title: `${gl.en} / ${gl.hi}`, meta: "Glossary", view: "resources" });
           }
         });
 

@@ -405,6 +405,7 @@
     JobPrep.notifications?.init();
     JobPrep.sync?.init();
     JobPrep.navigation?.init();
+    JobPrep.i18n?.init();
     initSettings();
     initShortcuts();
     initPWA();

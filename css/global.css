@@ -3,7 +3,7 @@
  */
 
 body {
-  font-family: var(--font-sans);
+  font-family: var(--font-sans), "Noto Sans Devanagari", "Nirmala UI", "Kohinoor Devanagari", sans-serif;
   color: var(--text-primary);
   background-color: var(--bg-midnight);
   background-image:
@@ -12,6 +12,12 @@ body {
     radial-gradient(ellipse 55% 42% at 52% 100%, var(--orb-3), transparent 64%);
   background-attachment: fixed;
   position: relative;
+}
+
+/* Comfortable Devanagari line height to prevent Hindi matra clipping */
+html[data-lang="hi"] body,
+[lang="hi"] {
+  line-height: 1.6;
 }
 
 /* Subtle decorative dot grid overlay for SaaS depth */

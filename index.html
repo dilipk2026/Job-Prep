@@ -419,6 +419,12 @@
             </div>
           </div>
 
+          <select id="topbarLangSelect" class="select" style="width:auto;min-height:34px;padding:4px 8px;font-size:0.78rem;" aria-label="Choose language (English, Hindi, Hinglish)" title="Switch language">
+            <option value="en">EN</option>
+            <option value="hi">हिंदी</option>
+            <option value="hinglish">Hinglish</option>
+          </select>
+
           <button type="button" class="topbar-icon-btn" id="topbarThemeBtn" aria-label="Cycle color theme"
             title="Switch theme">
             <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -3434,6 +3440,38 @@
               </article>
             </div>
           </article>
+
+          <article class="glass-card card-pad accent-cyan" style="margin-top:18px;" id="glossaryCard">
+            <div class="card-head" style="flex-wrap:wrap;gap:10px;">
+              <div>
+                <h2 class="card-title" id="glossaryTitle">Exam Terminology Glossary (EN • हिंदी • Hinglish)</h2>
+                <p class="card-subtitle" id="glossarySubtitle">Search official government exam terms in English, Hindi or Hinglish.</p>
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <input type="search" id="glossarySearchInput" class="input" style="max-width:220px;min-height:34px;font-size:0.8rem;" placeholder="Search term / शब्द..." aria-label="Search exam glossary" />
+                <select id="glossaryCatSelect" class="select" style="width:auto;min-height:34px;font-size:0.8rem;" aria-label="Filter glossary category">
+                  <option value="all">All Categories</option>
+                  <option>Recruitment</option>
+                  <option>Exam Pattern</option>
+                  <option>Results</option>
+                  <option>Subjects</option>
+                  <option>Practice</option>
+                  <option>Polity</option>
+                  <option>Banking</option>
+                  <option>Economy</option>
+                  <option>Maths</option>
+                </select>
+              </div>
+            </div>
+            <div class="table-wrap" style="overflow-x:auto;">
+              <table class="data-table">
+                <thead>
+                  <tr><th>English</th><th>हिंदी (Hindi)</th><th>Hinglish</th><th>Category</th></tr>
+                </thead>
+                <tbody id="glossaryTbody"></tbody>
+              </table>
+            </div>
+          </article>
         </section>
 
         <!-- ==================== 12. SETTINGS ==================== -->
@@ -4165,6 +4203,7 @@
 
   <!-- Core, Utilities, Integrations & Modules (Zero-build namespace for GitHub Pages + file://) -->
   <script src="./js/utils/helpers.js"></script>
+  <script src="./js/i18n.js"></script>
   <script src="./js/utils/date-utils.js"></script>
   <script src="./js/utils/chart-utils.js"></script>
   <script src="./js/utils/idb-store.js"></script>
