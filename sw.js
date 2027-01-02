@@ -1,4 +1,4 @@
-const CACHE_NAME = "job-prep-v91";
+const CACHE_NAME = "job-prep-v92";
 const ASSETS = [
   "./",
   "./index.html",
@@ -37,6 +37,7 @@ const ASSETS = [
   "./js/storage.js",
   "./js/components.js",
   "./integrations/google-sheets.js",
+  "./integrations/supabase-client.js",
   "./js/sync.js",
   "./js/notifications.js",
   "./js/navigation.js",
@@ -100,6 +101,7 @@ const ASSETS = [
   "./assets/icon-192.png",
   "./assets/icon-512.png",
   "./assets/data/verified-courses.json",
+  "./assets/data/starter-practice-pack.json",
   "./assets/readme-hero.svg",
   "./readme-gui.html",
 ];

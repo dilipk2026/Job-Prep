@@ -2150,6 +2150,7 @@
               <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
                 <span class="badge badge-cyan" id="pyqStatsBadge">0 shown • 0 total • 0 bookmarked</span>
                 <button type="button" class="btn btn-ghost btn-sm" id="pyqTemplateBtn">CSV Template</button>
+                <button type="button" class="btn btn-secondary btn-sm" id="pyqLoadStarterBtn">Load Starter Pack (8 Q)</button>
                 <button type="button" class="btn btn-secondary btn-sm" id="pyqExportBtn">Export JSON</button>
                 <button type="button" class="btn btn-secondary btn-sm" id="pyqExportCsvBtn">Export CSV</button>
                 <label class="btn btn-secondary btn-sm" style="cursor:pointer;">
@@ -4413,6 +4414,12 @@
       <div class="focus-controls-row">
         <button type="button" class="btn btn-primary btn-lg" id="zenStartPauseBtn">Start</button>
         <button type="button" class="btn btn-secondary btn-lg" id="zenResetBtn">Reset</button>
+        <button type="button" class="btn btn-ghost btn-sm" id="zenBreak5Btn">5m Break</button>
+      </div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center;">
+        <button type="button" class="chip" data-zen-ambient="rain">Rain</button>
+        <button type="button" class="chip" data-zen-ambient="brown">Brown Noise</button>
+        <button type="button" class="chip" data-zen-ambient="off">Mute Audio</button>
       </div>
     </div>
   </div>
@@ -4690,6 +4697,7 @@
   <script src="./js/storage.js"></script>
   <script src="./js/components.js"></script>
   <script src="./integrations/google-sheets.js"></script>
+  <script src="./integrations/supabase-client.js"></script>
   <script src="./js/sync.js"></script>
   <script src="./js/notifications.js"></script>
   <script src="./js/navigation.js"></script>

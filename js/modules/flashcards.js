@@ -169,6 +169,24 @@
         this.render();
       });
 
+      document.addEventListener("keydown", (e) => {
+        const sec = document.getElementById("section-flashcards");
+        if (!sec || !sec.classList.contains("is-active")) return;
+        const tag = (document.activeElement?.tagName || "").toUpperCase();
+        if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+        if (e.key === "ArrowRight") {
+          document.getElementById("fcNextBtn")?.click();
+        } else if (e.key === "ArrowLeft") {
+          document.getElementById("fcPrevBtn")?.click();
+        } else if (e.key === "1") {
+          document.getElementById("fcAgainBtn")?.click();
+        } else if (e.key === "2") {
+          document.getElementById("fcGoodBtn")?.click();
+        } else if (e.key.toLowerCase() === "f") {
+          document.getElementById("fcFlipBtn")?.click();
+        }
+      });
+
       document.getElementById("fcExportBtn")?.addEventListener("click", () => {
         const list = storage.getJSON(STORAGE_KEYS.srs, []) || [];
         if (!list.length) {

@@ -408,6 +408,33 @@
       });
 
       document.getElementById("pyqTemplateBtn")?.addEventListener("click", () => this.exportTemplateCsv());
+      document.getElementById("pyqLoadStarterBtn")?.addEventListener("click", async () => {
+        try {
+          const res = await fetch("./assets/data/starter-practice-pack.json");
+          if (!res.ok) throw new Error("fetch_failed");
+          const pack = JobPrep.utils.stripDangerousKeys(await res.json());
+          if (!Array.isArray(pack)) return;
+          const existing = loadAll();
+          const seen = new Set(existing.map((q) => String(q?.question || "").trim().toLowerCase()));
+          let added = 0;
+          pack.forEach((item) => {
+            if (!item || !item.question) return;
+            const k = String(item.question).trim().toLowerCase();
+            if (seen.has(k)) return;
+            seen.add(k);
+            existing.push(item);
+            added += 1;
+          });
+          saveAll(existing);
+          this.render();
+          JobPrep.components.showToast(
+            added ? `Loaded ${added} starter practice question(s)!` : "Starter practice questions are already in your bank.",
+            "success"
+          );
+        } catch {
+          JobPrep.components.showToast("Could not load starter pack offline.", "warn");
+        }
+      });
       document.getElementById("pyqExportBtn")?.addEventListener("click", () => this.exportBankJson());
       document.getElementById("pyqExportCsvBtn")?.addEventListener("click", () => this.exportBankCsv());
       document.getElementById("pyqImportInput")?.addEventListener("change", (e) => {

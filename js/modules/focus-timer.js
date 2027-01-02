@@ -423,6 +423,17 @@
       });
       document.getElementById("zenStartPauseBtn")?.addEventListener("click", () => this.toggle());
       document.getElementById("zenResetBtn")?.addEventListener("click", () => this.reset());
+      document.getElementById("zenBreak5Btn")?.addEventListener("click", () => {
+        this.setMode("short");
+        JobPrep.components?.showToast?.("Switched to 5m Short Break in Zen Room.", "info");
+      });
+      document.querySelectorAll("[data-zen-ambient]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const kind = btn.dataset.zenAmbient;
+          ambient.play(kind);
+          document.querySelectorAll("[data-zen-ambient]").forEach((b) => b.classList.toggle("is-active", b === btn));
+        });
+      });
     },
   };
 

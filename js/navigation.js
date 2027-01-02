@@ -440,13 +440,21 @@
       this.initSearch();
       this.updateBadges();
 
-      // Deep-link support for PWA home-screen shortcuts (e.g. #videos, #mocks, #practice, #planner)
+      // Deep-link support for PWA home-screen shortcuts & query hashes (e.g. #videos?subject=Mathematics)
+      this._hashParams = {};
       const applyHash = () => {
-        const raw = String(window.location.hash || "").replace(/^#/, "").trim().toLowerCase();
-        if (raw) this.switchView(raw);
+        const raw = String(window.location.hash || "").replace(/^#/, "").trim();
+        if (!raw) return;
+        const [viewPart, qsPart] = raw.split("?");
+        this._hashParams = qsPart ? Object.fromEntries(new URLSearchParams(qsPart).entries()) : {};
+        if (viewPart) this.switchView(viewPart.toLowerCase());
       };
       applyHash();
       window.addEventListener("hashchange", applyHash);
+    },
+
+    getHashParams() {
+      return { ...(this._hashParams || {}) };
     },
   };
 
