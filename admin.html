@@ -54,6 +54,7 @@
       <button type="button" class="cms-nav-btn" data-cms-view="pyqs">Question Bank</button>
       <button type="button" class="cms-nav-btn" data-cms-view="ca">Current Affairs</button>
       <button type="button" class="cms-nav-btn" data-cms-view="jobs">Recruitment Notices</button>
+      <button type="button" class="cms-nav-btn" data-cms-view="stories">Success Stories</button>
       <button type="button" class="cms-nav-btn" data-cms-view="import">Bulk Import / Export</button>
       <button type="button" class="cms-nav-btn" data-cms-view="quality">Quality Checker <span class="cms-nav-pill" id="cmsNavQualityCount">0</span></button>
       <button type="button" class="cms-nav-btn" data-cms-view="audit">Audit Log</button>
@@ -250,6 +251,32 @@
         </div>
       </section>
 
+      <section class="cms-view" id="cms-stories">
+        <h1 style="font-size:1.5rem;margin-bottom:4px;">Success Story Review Queue</h1>
+        <p class="card-subtitle" style="margin-bottom:12px;">Shares <code>examTracker_successStories_v22</code> with the Student App. Enforces explicit publication consent before marking <strong>Published</strong>. Never exposes private evidence documents; server-side multi-admin review uses <code>supabase/student_success_schema.sql</code>.</p>
+        <div class="cms-card">
+          <div class="cms-toolbar">
+            <select id="cmsStoryStatusFilter" class="select" style="max-width:200px;" aria-label="Filter stories by review status">
+              <option value="all">All Statuses</option>
+              <option>Draft</option>
+              <option>Submitted</option>
+              <option>Under Review</option>
+              <option>Verified</option>
+              <option>Changes Requested</option>
+              <option>Published</option>
+              <option>Rejected</option>
+            </select>
+            <button type="button" class="btn btn-secondary btn-sm" id="cmsExportStoriesBtn">Export Stories JSON</button>
+          </div>
+          <div class="table-wrap">
+            <table class="cms-table">
+              <thead><tr><th>Story</th><th>Exam / Year</th><th>Consent</th><th>Verification</th><th>Status</th><th>Reviewer Note / Action</th></tr></thead>
+              <tbody id="cmsStoriesTbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
       <section class="cms-view" id="cms-import">
         <h1 style="font-size:1.5rem;margin-bottom:4px;">Bulk Import &amp; Export (Dry-Run Safe)</h1>
         <p class="card-subtitle" style="margin-bottom:12px;">Preview new, duplicate, and invalid records before committing. Existing records are never silently overwritten.</p>
@@ -310,6 +337,7 @@
               <option value="PYQ">PYQ</option>
               <option value="CurrentAffairs">CurrentAffairs</option>
               <option value="Recruitment">Recruitment</option>
+              <option value="SuccessStory">SuccessStory</option>
               <option value="BulkImport">BulkImport</option>
               <option value="Auth">Auth</option>
             </select>

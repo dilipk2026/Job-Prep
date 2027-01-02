@@ -21,6 +21,7 @@
     pyqs: "examTracker_pyqBank_v13",
     ca: "examTracker_currentAffairs_v4",
     jobs: "examTracker_jobTracker_v21",
+    stories: "examTracker_successStories_v22",
     mocks: "examTracker_mocks_v3",
     srs: "examTracker_srs_v3",
     notes: "examTracker_notesLib_v15",
@@ -33,6 +34,7 @@
   const STAGES = ["Draft", "Pending Review", "Published"];
   const VERIFY_STATES = ["Needs Review", "Verified", "Broken"];
   const JOB_STATUSES = ["Interested", "Preparing", "Application Started", "Applied", "Not Interested"];
+  const STORY_STATUSES = ["Draft", "Submitted", "Under Review", "Verified", "Changes Requested", "Published", "Rejected"];
 
   let pendingImport = null; // { target, rows: [] }
 
@@ -361,6 +363,35 @@
       .join("");
   }
 
+  function renderStories() {
+    const tb = document.getElementById("cmsStoriesTbody");
+    if (!tb) return;
+    const filter = document.getElementById("cmsStoryStatusFilter")?.value || "all";
+    const list = (readJSON(KEYS.stories, []) || []).filter((s) => s && (filter === "all" || (s.status || "Draft") === filter));
+    if (!list.length) {
+      tb.innerHTML = `<tr><td colspan="6" class="text-muted">No student success stories in this queue yet. Zero fake testimonials are pre-loaded.</td></tr>`;
+      return;
+    }
+    tb.innerHTML = list.map((s) => `
+      <tr>
+        <td><strong>${esc(s.title)}</strong><div class="field-hint">${esc(String(s.strategy || "").slice(0, 120))}</div></td>
+        <td>${esc(s.exam || "—")} • ${esc(s.year || "")}</td>
+        <td><span class="badge ${s.consent ? "badge-emerald" : "badge-rose"}">${s.consent ? "Consented" : "No Consent"}</span></td>
+        <td><button type="button" class="btn btn-secondary btn-sm" data-cms-story-verify="${esc(s.id)}">${s.verified ? "Admin Verified" : "Self-Reported"}</button></td>
+        <td>
+          <select class="select" style="width:auto;min-height:30px;padding:3px 8px;font-size:0.75rem;" data-cms-story-status="${esc(s.id)}" aria-label="Story status">
+            ${STORY_STATUSES.map((st) => `<option value="${esc(st)}" ${(s.status || "Draft") === st ? "selected" : ""}>${esc(st)}</option>`).join("")}
+          </select>
+        </td>
+        <td>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+            <input type="text" class="input" style="max-width:150px;min-height:30px;padding:3px 8px;font-size:0.75rem;" value="${esc(s.adminNotes || "")}" placeholder="Reviewer note" data-cms-story-note="${esc(s.id)}" />
+            <button type="button" class="btn btn-ghost btn-sm" data-cms-story-save-note="${esc(s.id)}">Save</button>
+          </div>
+        </td>
+      </tr>`).join("");
+  }
+
   function renderQuality() {
     const tb = document.getElementById("cmsQualityTbody");
     const sum = document.getElementById("cmsQualitySummary");
@@ -406,6 +437,7 @@
     renderPyqs();
     renderCa();
     renderJobs();
+    renderStories();
     renderQuality();
     renderAudit();
     const authEl = document.getElementById("cmsAuthStatus");
@@ -806,6 +838,55 @@
       pendingImport = null;
       document.getElementById("cmsImportCommitBtn").disabled = true;
       renderAll();
+    });
+
+    // Success Stories Review Queue
+    document.getElementById("cmsStoryStatusFilter")?.addEventListener("change", () => renderStories());
+    document.getElementById("cmsExportStoriesBtn")?.addEventListener("click", () => {
+      downloadJson("job-prep-success-stories-export.json", readJSON(KEYS.stories, []));
+      logAudit("export", "SuccessStory", "all");
+      renderAudit();
+    });
+    document.getElementById("cmsStoriesTbody")?.addEventListener("change", (e) => {
+      const sel = e.target.closest("[data-cms-story-status]");
+      if (!sel) return;
+      const list = readJSON(KEYS.stories, []) || [];
+      const s = list.find((x) => x.id === sel.dataset.cmsStoryStatus);
+      if (!s) return;
+      if (sel.value === "Published" && !s.consent) {
+        setStatus("Blocked: cannot mark story Published without explicit student consent.");
+        renderStories();
+        return;
+      }
+      s.status = sel.value;
+      writeJSON(KEYS.stories, list);
+      logAudit(`status:${sel.value}`, "SuccessStory", s.id);
+      renderAll();
+    });
+    document.getElementById("cmsStoriesTbody")?.addEventListener("click", (e) => {
+      const ver = e.target.closest("[data-cms-story-verify]");
+      if (ver) {
+        const list = readJSON(KEYS.stories, []) || [];
+        const s = list.find((x) => x.id === ver.dataset.cmsStoryVerify);
+        if (!s) return;
+        s.verified = !s.verified;
+        writeJSON(KEYS.stories, list);
+        logAudit(`verify:${s.verified}`, "SuccessStory", s.id);
+        renderAll();
+        return;
+      }
+      const saveNote = e.target.closest("[data-cms-story-save-note]");
+      if (saveNote) {
+        const id = saveNote.dataset.cmsStorySaveNote;
+        const inp = Array.from(document.querySelectorAll("[data-cms-story-note]")).find((el) => el.dataset.cmsStoryNote === id);
+        const list = readJSON(KEYS.stories, []) || [];
+        const s = list.find((x) => x.id === id);
+        if (!s || !inp) return;
+        s.adminNotes = inp.value.trim();
+        writeJSON(KEYS.stories, list);
+        logAudit("reviewer_note", "SuccessStory", id);
+        renderAll();
+      }
     });
 
     // Quality Checker

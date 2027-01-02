@@ -162,6 +162,17 @@
             </svg>
             <span class="nav-label">My Exams</span>
           </button>
+          <button type="button" class="nav-item" data-view="success">
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6" />
+              <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18" />
+              <path d="M4 22h16" />
+              <path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22" />
+              <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22" />
+              <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z" />
+            </svg>
+            <span class="nav-label">Success Journey</span>
+          </button>
           <button type="button" class="nav-item" data-view="intelligence">
             <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <polygon points="12 2 2 7 12 12 22 7 12 2" />
@@ -2903,6 +2914,217 @@
           </article>
         </section>
 
+        <!-- ==================== STUDENT SUCCESS & SELECTION JOURNEY ==================== -->
+        <section class="view-section" data-section="success" id="section-success">
+          <div class="section-header" style="flex-wrap:wrap;gap:12px;">
+            <div>
+              <div class="section-eyebrow">Achievement Portfolio</div>
+              <h1 class="section-title">Student Success &amp; Selection Journey</h1>
+              <p class="section-subtitle">Track real milestones, 12-stage recruitment timelines, personal goals &amp; private-by-default success stories</p>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button type="button" class="btn btn-secondary btn-sm" id="ssExportBtn">Export Portfolio JSON</button>
+              <button type="button" class="btn btn-ghost btn-sm" id="ssDeleteAllBtn">Delete Local Success Data</button>
+            </div>
+          </div>
+
+          <div class="exam-cat-tabs" role="tablist" aria-label="Student Success tabs" style="margin-bottom:14px;">
+            <button type="button" class="btn btn-secondary btn-sm is-active" data-ss-tab="overview">Overview &amp; Timeline</button>
+            <button type="button" class="btn btn-secondary btn-sm" data-ss-tab="journey">Exam Attempts &amp; Journey</button>
+            <button type="button" class="btn btn-secondary btn-sm" data-ss-tab="portfolio">Portfolio &amp; Badges</button>
+            <button type="button" class="btn btn-secondary btn-sm" data-ss-tab="goals">Personal Goals</button>
+            <button type="button" class="btn btn-secondary btn-sm" data-ss-tab="history">Performance History</button>
+            <button type="button" class="btn btn-secondary btn-sm" data-ss-tab="stories">Success Stories</button>
+            <button type="button" class="btn btn-secondary btn-sm" data-ss-tab="privacy">Privacy &amp; Profile</button>
+          </div>
+
+          <div class="ss-panel" id="ss-panel-overview">
+            <div class="grid-3" id="ssKpiGrid" style="margin-bottom:16px;"></div>
+            <div class="grid-2">
+              <article class="glass-card card-pad accent-emerald">
+                <h2 class="card-title">Supportive Insights (Real Data)</h2>
+                <p class="card-subtitle" style="margin-bottom:10px;">Generated from your actual logs — zero guaranteed selection claims or unfair rankings.</p>
+                <div id="ssMotivationList"></div>
+              </article>
+              <article class="glass-card card-pad accent-cyan">
+                <h2 class="card-title">Milestone Timeline</h2>
+                <p class="card-subtitle" style="margin-bottom:10px;">Clearly separates <strong>Platform Verified</strong> badges from <strong>Self-Reported</strong> records.</p>
+                <div id="ssTimelineList"></div>
+              </article>
+            </div>
+          </div>
+
+          <div class="ss-panel hidden" id="ss-panel-journey">
+            <article class="glass-card card-pad" style="margin-bottom:14px;">
+              <h2 class="card-title" style="margin-bottom:6px;">Record Examination Attempt</h2>
+              <p class="card-subtitle" style="margin-bottom:12px;">Job-Prep does <strong>not</strong> submit applications or verify official results unless an authorized backend integration confirms it. All manual entries are marked <strong>Self-Reported</strong>.</p>
+              <form id="ssAttemptForm" class="form-grid-3">
+                <select id="ssAttExam" class="select" aria-label="Examination"></select>
+                <input type="text" id="ssAttYear" class="input" placeholder="Recruitment year (e.g. 2026)" required />
+                <input type="number" id="ssAttNo" class="input" min="1" value="1" placeholder="Attempt #" />
+                <select id="ssAttStage" class="select" aria-label="Current stage">
+                  <option>Notification / Planning</option>
+                  <option>Preliminary Examination</option>
+                  <option>Main Examination</option>
+                  <option>Interview / Skill Test</option>
+                  <option>Document Verification</option>
+                  <option>Final Result</option>
+                </select>
+                <input type="date" id="ssAttDate" class="input" aria-label="Examination date" />
+                <input type="text" id="ssAttScore" class="input" placeholder="Score (optional, e.g. 142/200)" />
+                <select id="ssAttStatus" class="select" aria-label="Qualification status">
+                  <option>In Progress</option>
+                  <option>Appeared</option>
+                  <option>Qualified</option>
+                  <option>Not Qualified</option>
+                  <option>Selected</option>
+                </select>
+                <input type="text" id="ssAttNotes" class="input" placeholder="Personal observations" />
+                <input type="text" id="ssAttNextGoal" class="input" placeholder="Next preparation goal" />
+                <div style="grid-column:1 / -1;">
+                  <div class="field-label" style="margin-bottom:6px;">Applicable Selection Journey Stages (uncheck stages not used by this exam)</div>
+                  <div id="ssApplicableStages" style="display:flex;flex-wrap:wrap;gap:6px;"></div>
+                </div>
+                <div style="grid-column:1 / -1;">
+                  <button type="submit" class="btn btn-primary btn-sm">+ Save Examination Attempt</button>
+                </div>
+              </form>
+            </article>
+            <div id="ssAttemptsList"></div>
+          </div>
+
+          <div class="ss-panel hidden" id="ss-panel-portfolio">
+            <div class="grid-2">
+              <article class="glass-card card-pad accent-emerald">
+                <h2 class="card-title">Platform Badges (Auto-Verified)</h2>
+                <p class="card-subtitle" style="margin-bottom:10px;">Reuses the existing gamification engine (<code>achievements.js</code>) — prevents duplicate XP rewards.</p>
+                <div id="ssAutoBadgesList"></div>
+              </article>
+              <article class="glass-card card-pad accent-purple">
+                <h2 class="card-title">Personal Milestones (Self-Reported)</h2>
+                <p class="card-subtitle" style="margin-bottom:10px;">Private by default. Manual milestones do <strong>not</strong> award duplicate XP.</p>
+                <form id="ssPortfolioForm" class="form-grid-2" style="margin-bottom:12px;">
+                  <input type="text" id="ssPortTitle" class="input" placeholder="Milestone title" required />
+                  <select id="ssPortCat" class="select" aria-label="Category"></select>
+                  <select id="ssPortExam" class="select" aria-label="Exam"></select>
+                  <input type="date" id="ssPortDate" class="input" aria-label="Date earned" />
+                  <input type="text" id="ssPortDesc" class="input" placeholder="Short description (no roll/ID numbers)" />
+                  <select id="ssPortVis" class="select" aria-label="Visibility">
+                    <option value="private">Private (default)</option>
+                    <option value="public">Public Draft</option>
+                  </select>
+                  <div style="grid-column:1 / -1;">
+                    <button type="submit" class="btn btn-primary btn-sm">+ Add Personal Milestone</button>
+                  </div>
+                </form>
+                <div id="ssManualPortfolioList"></div>
+              </article>
+            </div>
+          </div>
+
+          <div class="ss-panel hidden" id="ss-panel-goals">
+            <article class="glass-card card-pad" style="margin-bottom:14px;">
+              <h2 class="card-title" style="margin-bottom:6px;">Personal Study &amp; Exam Goals</h2>
+              <p class="card-subtitle" style="margin-bottom:12px;">Complements your daily study/task/revision targets in Study Planner.</p>
+              <form id="ssGoalForm" class="form-grid-3">
+                <input type="text" id="ssGoalTitle" class="input" placeholder="Goal title (e.g. Complete 10 SSC mocks)" required />
+                <select id="ssGoalType" class="select" aria-label="Goal type">
+                  <option>Weekly Study</option>
+                  <option>Monthly Target</option>
+                  <option>Mock Test</option>
+                  <option>Subject Completion</option>
+                  <option>Exam Milestone</option>
+                </select>
+                <input type="number" id="ssGoalTarget" class="input" min="1" value="5" placeholder="Target count" required />
+                <input type="date" id="ssGoalDeadline" class="input" aria-label="Deadline" />
+                <button type="submit" class="btn btn-primary btn-sm">+ Add Goal</button>
+              </form>
+            </article>
+            <div id="ssGoalsList"></div>
+          </div>
+
+          <div class="ss-panel hidden" id="ss-panel-history">
+            <article class="glass-card card-pad">
+              <h2 class="card-title" style="margin-bottom:6px;">Unified Performance History</h2>
+              <p class="card-subtitle" style="margin-bottom:12px;">Clearly distinguishes <strong>Platform Mock Tests</strong> from <strong>Self-Reported Exam Attempts</strong> (reuses existing mock logs).</p>
+              <div id="ssPerfHistoryList"></div>
+            </article>
+          </div>
+
+          <div class="ss-panel hidden" id="ss-panel-stories">
+            <article class="glass-card card-pad" style="margin-bottom:14px;">
+              <h2 class="card-title" style="margin-bottom:6px;">Share Your Success Story (Draft / Review Queue)</h2>
+              <p class="card-subtitle" style="margin-bottom:10px;">Never paste roll numbers, application numbers, addresses, phone numbers, or ID documents. Public community publishing and evidence verification require connecting <code>supabase/student_success_schema.sql</code>.</p>
+              <div id="ssStoryPiiWarning" class="badge badge-rose hidden" style="display:block;white-space:normal;padding:10px;margin-bottom:10px;"></div>
+              <form id="ssStoryForm" class="form-grid-3">
+                <input type="text" id="ssStoryTitle" class="input" placeholder="Story title (e.g. How I balanced job + SSC prep)" required />
+                <select id="ssStoryExam" class="select" aria-label="Target examination"></select>
+                <input type="text" id="ssStoryYear" class="input" placeholder="Year (e.g. 2026)" />
+                <input type="text" id="ssStoryDuration" class="input" placeholder="Study duration (e.g. 8 months)" />
+                <input type="text" id="ssStoryResources" class="input" placeholder="Key resources / books used" />
+                <input type="text" id="ssStoryChallenges" class="input" placeholder="Challenges faced" />
+                <textarea id="ssStoryStrategy" class="input" style="grid-column:1 / -1;min-height:80px;" placeholder="Preparation strategy & milestones (no sensitive identifiers)"></textarea>
+                <textarea id="ssStoryAdvice" class="input" style="grid-column:1 / -1;min-height:60px;" placeholder="Advice for beginners"></textarea>
+                <label style="grid-column:1 / -1;display:flex;align-items:flex-start;gap:8px;font-size:0.82rem;">
+                  <input type="checkbox" id="ssStoryConsent" />
+                  <span>I explicitly consent to submit this story for admin review before any public visibility (I confirm it contains no private roll/ID numbers).</span>
+                </label>
+                <div style="grid-column:1 / -1;">
+                  <button type="submit" class="btn btn-primary btn-sm">Save Story</button>
+                </div>
+              </form>
+            </article>
+            <article class="glass-card card-pad">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
+                <h2 class="card-title">My Story Drafts &amp; Status</h2>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                  <select id="ssStoryFilterExam" class="select" style="width:auto;min-height:34px;font-size:0.8rem;" aria-label="Filter stories by exam"></select>
+                  <select id="ssStoryFilterStatus" class="select" style="width:auto;min-height:34px;font-size:0.8rem;" aria-label="Filter stories by status">
+                    <option value="all">All Statuses</option>
+                    <option>Draft</option>
+                    <option>Submitted</option>
+                    <option>Under Review</option>
+                    <option>Verified</option>
+                    <option>Changes Requested</option>
+                    <option>Published</option>
+                    <option>Rejected</option>
+                  </select>
+                </div>
+              </div>
+              <div id="ssStoriesList"></div>
+            </article>
+          </div>
+
+          <div class="ss-panel hidden" id="ss-panel-privacy">
+            <div class="grid-2">
+              <article class="glass-card card-pad">
+                <h2 class="card-title" style="margin-bottom:10px;">Privacy &amp; Language Settings</h2>
+                <form id="ssPrivacyForm" style="display:flex;flex-direction:column;gap:10px;font-size:0.86rem;">
+                  <label style="display:flex;align-items:center;gap:8px;"><input type="checkbox" id="ssPrivPublic" /> Enable Public Profile Preview (off / Private by default)</label>
+                  <label style="display:flex;align-items:center;gap:8px;"><input type="checkbox" id="ssPrivTarget" /> Show target examination</label>
+                  <label style="display:flex;align-items:center;gap:8px;"><input type="checkbox" id="ssPrivBadges" /> Show platform-verified badges</label>
+                  <label style="display:flex;align-items:center;gap:8px;"><input type="checkbox" id="ssPrivMocks" /> Show mock test stats</label>
+                  <label style="display:flex;align-items:center;gap:8px;"><input type="checkbox" id="ssPrivResults" /> Show self-reported exam attempts</label>
+                  <label style="display:flex;align-items:center;gap:8px;"><input type="checkbox" id="ssPrivMilestones" /> Show public-draft milestones</label>
+                  <div>
+                    <label class="field-label" for="ssLangSelect">Insight Language</label>
+                    <select id="ssLangSelect" class="select">
+                      <option value="English">English</option>
+                      <option value="Hindi">Hindi</option>
+                      <option value="Hinglish">Hinglish</option>
+                    </select>
+                  </div>
+                  <div><button type="submit" class="btn btn-primary btn-sm">Save Privacy Preferences</button></div>
+                </form>
+              </article>
+              <article class="glass-card card-pad">
+                <h2 class="card-title" style="margin-bottom:10px;">Optional Public Profile Preview</h2>
+                <div id="ssPublicPreview"></div>
+              </article>
+            </div>
+          </div>
+        </section>
+
         <!-- ==================== 11. FREE COURSES & VIDEOS ==================== -->
         <section class="view-section" data-section="videos" id="section-videos">
           <div class="section-header">
@@ -3967,6 +4189,7 @@
   <script src="./js/modules/exam-command-center.js"></script>
   <script src="./js/modules/smart-insights.js"></script>
   <script src="./js/modules/achievements.js"></script>
+  <script src="./js/modules/student-success.js"></script>
   <script src="./js/modules/speed-math.js"></script>
   <script src="./js/modules/error-log.js"></script>
   <script src="./js/modules/cbt-quiz.js"></script>

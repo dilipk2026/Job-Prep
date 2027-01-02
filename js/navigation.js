@@ -17,12 +17,16 @@
     "free-courses": "videos",
     video: "videos",
     "my-exams": "exams",
+    "student-success": "success",
+    journey: "success",
+    stories: "success",
     pyq: "practice",
   };
 
   const SECTION_META = [
     { id: "dashboard", label: "Dashboard" },
     { id: "exams", label: "My Exams" },
+    { id: "success", label: "Success Journey" },
     { id: "intelligence", label: "Exam Intelligence" },
     { id: "analytics", label: "Analytics" },
     { id: "planner", label: "Study Planner" },
@@ -145,6 +149,7 @@
         JobPrep.modules.roadmap180?.render();
       }
       if (target === "exams") JobPrep.modules.myExams?.render();
+      if (target === "success") JobPrep.modules.studentSuccess?.render();
       if (target === "speed-math") JobPrep.modules.speedMath?.renderStats();
       if (target === "practice") JobPrep.modules.practiceArena?.render();
       if (target === "vault") {
