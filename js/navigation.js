@@ -14,11 +14,15 @@
     "weak-areas": "intelligence",
     "command-center": "intelligence",
     "course-videos": "videos",
+    "free-courses": "videos",
     video: "videos",
+    "my-exams": "exams",
+    pyq: "practice",
   };
 
   const SECTION_META = [
     { id: "dashboard", label: "Dashboard" },
+    { id: "exams", label: "My Exams" },
     { id: "intelligence", label: "Exam Intelligence" },
     { id: "analytics", label: "Analytics" },
     { id: "planner", label: "Study Planner" },
@@ -33,7 +37,7 @@
     { id: "revision", label: "Revision Hub" },
     { id: "vault", label: "Knowledge Vault" },
     { id: "mentor", label: "AI Study Mentor" },
-    { id: "videos", label: "Course Videos" },
+    { id: "videos", label: "Free Courses" },
     { id: "resources", label: "Resources" },
     { id: "settings", label: "Settings" },
   ];
@@ -136,7 +140,11 @@
         JobPrep.modules.examCommandCenter?.render();
         JobPrep.modules.errorLog?.render();
       }
-      if (target === "planner") JobPrep.modules.studyPlanner?.render();
+      if (target === "planner") {
+        JobPrep.modules.studyPlanner?.render();
+        JobPrep.modules.roadmap180?.render();
+      }
+      if (target === "exams") JobPrep.modules.myExams?.render();
       if (target === "speed-math") JobPrep.modules.speedMath?.renderStats();
       if (target === "practice") JobPrep.modules.practiceArena?.render();
       if (target === "vault") {
@@ -260,7 +268,13 @@
 
         (storage.getJSON(STORAGE_KEYS.courseVideos, []) || []).forEach((v) => {
           if (v && `${v.title} ${v.subject || ""} ${v.topic || ""} ${v.portal || ""} ${v.exam || ""}`.toLowerCase().includes(q)) {
-            results.push({ title: v.title, meta: "Course Video", view: "videos" });
+            results.push({ title: v.title, meta: "Free Course", view: "videos" });
+          }
+        });
+
+        (JobPrep.modules.myExams?.getExams?.() || []).forEach((ex) => {
+          if (ex && `${ex.name} ${ex.category} ${ex.body}`.toLowerCase().includes(q)) {
+            results.push({ title: `${ex.name} (${ex.category})`, meta: "My Exams", view: "exams" });
           }
         });
 

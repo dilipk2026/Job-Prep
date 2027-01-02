@@ -14,7 +14,7 @@
     amoled: "#000000",
     ocean: "#04121b",
     sunset: "#140d18",
-    light: "#eef2ff",
+    light: "#f8fafc",
   };
 
   JobPrep.applyPersonalization = function applyPersonalization(partial = null, persist = true) {
@@ -71,6 +71,8 @@
     JobPrep.modules.analytics?.render();
     JobPrep.modules.resources?.render();
     JobPrep.modules.courseVideos?.render();
+    JobPrep.modules.myExams?.render();
+    JobPrep.modules.roadmap180?.render();
     JobPrep.modules.dashboard?.render();
     JobPrep.modules.consistencyEngine?.render();
     JobPrep.modules.performanceAnalysis?.render();
@@ -342,7 +344,7 @@
 
     initErrorMonitoring();
     storage.migrateIfNeeded();
-    JobPrep.applyTheme(storage.get(STORAGE_KEYS.theme, "midnight"), false);
+    JobPrep.applyTheme(storage.get(STORAGE_KEYS.theme, "light"), false);
     JobPrep.applyPersonalization(null, false);
     JobPrep.components.initGlassSpotlight();
     JobPrep.components.initModalDismiss();
@@ -361,6 +363,8 @@
     JobPrep.modules.analytics?.init();
     JobPrep.modules.resources?.init();
     JobPrep.modules.courseVideos?.init();
+    JobPrep.modules.myExams?.init();
+    JobPrep.modules.roadmap180?.init();
     JobPrep.modules.dashboard?.init();
     JobPrep.modules.consistencyEngine?.init();
     JobPrep.modules.performanceAnalysis?.init();

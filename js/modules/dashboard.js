@@ -236,6 +236,48 @@
       }
 
       JobPrep.modules.analytics?.render();
+      this.renderEdtechWidgets();
+    },
+
+    renderEdtechWidgets() {
+      const clEl = document.getElementById("dashContinueLearningList");
+      if (clEl && JobPrep.modules.courseVideos?.getRecentCourses) {
+        const recent = JobPrep.modules.courseVideos.getRecentCourses(4);
+        clEl.innerHTML = recent.length
+          ? recent
+              .map(
+                (v) => `
+                <div class="dash-mini-item">
+                  <div class="dash-mini-copy">
+                    <div class="dash-mini-title">${esc(v.title)}</div>
+                    <div class="dash-mini-meta">${esc(v.subject)} • ${esc(v.portal || "Open Portal")} • ${esc(v.status || "Not Started")}</div>
+                  </div>
+                  <button type="button" class="btn btn-primary btn-sm" data-dash-nav="videos">${v.status === "Watching" ? "Continue" : "Open"}</button>
+                </div>`
+              )
+              .join("")
+          : `<div class="empty-state">All saved courses completed! Add more free playlists in Free Courses.</div>`;
+      }
+
+      const exEl = document.getElementById("dashMyExamsList");
+      if (exEl && JobPrep.modules.myExams?.getPinnedSummaries) {
+        const pinned = JobPrep.modules.myExams.getPinnedSummaries();
+        exEl.innerHTML = pinned.length
+          ? pinned
+              .map(
+                (item) => `
+                <div class="dash-mini-item" style="flex-direction:column;align-items:stretch;gap:6px;">
+                  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+                    <div class="dash-mini-title">${esc(item.exam.name)}</div>
+                    <span class="badge ${item.pct >= 70 ? "badge-emerald" : "badge-cyan"}">${item.pct}%</span>
+                  </div>
+                  <div class="exam-progress-track"><div class="exam-progress-fill" style="width:${item.pct}%;"></div></div>
+                  <div class="dash-mini-meta">${item.done}/${item.total} syllabus topics • ${esc(item.exam.category)}</div>
+                </div>`
+              )
+              .join("")
+          : `<div class="empty-state">Pin target exams inside My Exams to track progress here.</div>`;
+      }
     },
 
     renderExamManageList() {
@@ -265,6 +307,11 @@
         if (!btn) return;
         JobPrep.modules.focusTimer?.startWithMinutes(Number(btn.dataset.dashMin) || 25, btn.dataset.dashStart);
         JobPrep.navigation.switchView("focus");
+      });
+
+      document.getElementById("dashEdtechGrid")?.addEventListener("click", (e) => {
+        const nav = e.target.closest("[data-dash-nav]");
+        if (nav) JobPrep.navigation?.switchView(nav.dataset.dashNav);
       });
 
       document.getElementById("manageExamsBtn")?.addEventListener("click", () => {

@@ -110,6 +110,11 @@
 
     // Course Videos (no-login free portals + CourseVideos sheet sync)
     courseVideos: "examTracker_courseVideos_v17",
+
+    // EdTech Redesign (My Exams syllabus progress + 180-Day Roadmap)
+    examSyllabus: "examTracker_examSyllabus_v18",
+    activeExams: "examTracker_activeExams_v18",
+    roadmap180: "examTracker_roadmap180_v18",
   };
 
   /* ---------------- Lightweight Event Bus (Single-Source Reactivity) ---------------- */

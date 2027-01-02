@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="midnight">
+<html lang="en" data-theme="light">
 
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#080b18" />
+  <meta name="theme-color" content="#f8fafc" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
   <meta name="description"
     content="Job Prep — Premium Exam Preparation & Productivity Platform for SSC CGL, Banking & Railways with Pomodoro Focus Studio, Mock Analytics, Spaced Repetition & Google Sheets Sync." />
@@ -23,9 +23,9 @@
   <script>
     (function () {
       try {
-        var allowed = { midnight: "#080b18", light: "#eef2ff", ocean: "#04121b", sunset: "#140d18", aurora: "#080b18", amoled: "#000000" };
-        var saved = localStorage.getItem("examTracker_theme_v1") || "midnight";
-        var theme = allowed[saved] ? saved : "midnight";
+        var allowed = { midnight: "#080b18", light: "#f8fafc", ocean: "#04121b", sunset: "#140d18", aurora: "#080b18", amoled: "#000000" };
+        var saved = localStorage.getItem("examTracker_theme_v1") || "light";
+        var theme = allowed[saved] ? saved : "light";
         var root = document.documentElement;
         root.setAttribute("data-theme", theme);
         root.style.colorScheme = theme === "light" ? "light" : "dark";
@@ -73,6 +73,7 @@
   <link rel="stylesheet" href="./css/aurora-3d.css" />
   <link rel="stylesheet" href="./css/sections/aurora-extras.css" />
   <link rel="stylesheet" href="./css/sections/polish.css" />
+  <link rel="stylesheet" href="./css/edtech-theme.css" />
   <link rel="stylesheet" href="./css/print.css" />
 
   <!-- Consolidated Responsive Layer (loaded last so mobile rules always win) -->
@@ -112,7 +113,7 @@
         </div>
         <div class="brand-copy">
           <div class="brand-name">Job Prep</div>
-          <div class="brand-tag">SSC • Banking • Railways</div>
+          <div class="brand-tag">SSC • Railway • Banking • UP</div>
         </div>
         <button type="button" class="sidebar-close-btn" id="sidebarCloseBtn"
           aria-label="Close navigation menu">✕</button>
@@ -129,6 +130,13 @@
               <rect x="3" y="14" width="7" height="7" rx="1.5" />
             </svg>
             <span class="nav-label">Dashboard</span>
+          </button>
+          <button type="button" class="nav-item" data-view="exams">
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M22 10v6M2 10l10-5 10 5-10 5z" />
+              <path d="M6 12v5c3 3 9 3 12 0v-5" />
+            </svg>
+            <span class="nav-label">My Exams</span>
           </button>
           <button type="button" class="nav-item" data-view="intelligence">
             <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -257,7 +265,7 @@
               <rect x="2" y="5" width="15" height="14" rx="2" />
               <polygon points="17 9 22 6 22 18 17 15 17 9" />
             </svg>
-            <span class="nav-label">Course Videos</span>
+            <span class="nav-label">Free Courses</span>
             <span class="nav-badge" id="navBadgeVideos">0</span>
           </button>
           <button type="button" class="nav-item" data-view="resources">
@@ -753,6 +761,30 @@
                 </div>
               </div>
             </div>
+          </div>
+
+          <div class="dash-edu-grid" id="dashEdtechGrid">
+            <article class="glass-card card-pad accent-blue">
+              <div class="card-head">
+                <div>
+                  <h2 class="card-title">Continue Learning</h2>
+                  <p class="card-subtitle">Pick up your free YouTube &amp; portal courses</p>
+                </div>
+                <button type="button" class="btn btn-ghost btn-sm" data-dash-nav="videos">All Courses →</button>
+              </div>
+              <div class="stack-sm" id="dashContinueLearningList"></div>
+            </article>
+
+            <article class="glass-card card-pad accent-purple">
+              <div class="card-head">
+                <div>
+                  <h2 class="card-title">My Exams Progress</h2>
+                  <p class="card-subtitle">Real syllabus completion across pinned targets</p>
+                </div>
+                <button type="button" class="btn btn-ghost btn-sm" data-dash-nav="exams">My Exams →</button>
+              </div>
+              <div class="stack-sm" id="dashMyExamsList"></div>
+            </article>
           </div>
         </section>
 
@@ -1262,6 +1294,7 @@
                     <option>Important Days</option>
                     <option>Defence</option>
                     <option>Reports &amp; Indexes</option>
+                    <option>Uttar Pradesh Current Affairs</option>
                   </select>
                 </div>
                 <div class="field"><label class="field-label">Importance</label>
@@ -1302,6 +1335,7 @@
                 <option>Important Days</option>
                 <option>Defence</option>
                 <option>Reports &amp; Indexes</option>
+                <option>Uttar Pradesh Current Affairs</option>
               </select>
               <input type="date" id="caDateFilter" class="input" style="width:auto;min-width:0;max-width:100%;"
                 aria-label="Filter by date" />
@@ -1800,6 +1834,8 @@
             <div id="plannerMonthlyCal" style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;">
             </div>
           </article>
+
+          <article class="glass-card card-pad accent-purple" style="margin-top:18px;" id="roadmap180Container"></article>
         </section>
 
         <!-- ==================== PROMOTED: SPEED MATH ==================== -->
@@ -2539,14 +2575,29 @@
           </article>
         </section>
 
-        <!-- ==================== 11. COURSE VIDEOS ==================== -->
+        <!-- ==================== MY EXAMS HUB (17 EXAMS) ==================== -->
+        <section class="view-section" data-section="exams" id="section-exams">
+          <div class="section-header">
+            <div>
+              <div class="section-eyebrow">Target Exams</div>
+              <h1 class="section-title">My Exams</h1>
+              <p class="section-subtitle">SSC, Railway, Banking &amp; Uttar Pradesh Government Exams — syllabus
+                checklists, patterns &amp; free resources</p>
+            </div>
+          </div>
+          <div class="exam-cat-tabs" id="myExamsCategoryTabs"></div>
+          <div class="exam-grid" id="myExamsGrid"></div>
+          <div id="myExamsDetail"></div>
+        </section>
+
+        <!-- ==================== 11. FREE COURSES & VIDEOS ==================== -->
         <section class="view-section" data-section="videos" id="section-videos">
           <div class="section-header">
             <div>
-              <div class="section-eyebrow">Free Learning Hub</div>
-              <h1 class="section-title">Course Videos</h1>
-              <p class="section-subtitle">No-login free preparation portals — YouTube, NPTEL, Sansad TV, PIB, CEC, Khan
-                Academy &amp; Archive.org</p>
+              <div class="section-eyebrow">Free Learning Library</div>
+              <h1 class="section-title">Free Courses &amp; YouTube</h1>
+              <p class="section-subtitle">14 subjects organized for competitive exams — zero login required, synced with
+                Google Sheets</p>
             </div>
           </div>
 
@@ -2571,6 +2622,7 @@
                 <button type="button" class="chip" data-vid-exam="SSC CGL">SSC</button>
                 <button type="button" class="chip" data-vid-exam="Banking">Banking</button>
                 <button type="button" class="chip" data-vid-exam="Railways">Railways</button>
+                <button type="button" class="chip" data-vid-exam="UP Govt">UP Exams</button>
                 <button type="button" class="chip" data-vid-exam="UPSC / IAS">UPSC</button>
                 <button type="button" class="chip" data-vid-exam="State PSC">State PSC</button>
               </div>
@@ -2578,8 +2630,10 @@
 
             <div style="display:flex;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
               <input type="search" id="courseVideosSearch" class="input" style="flex:1.5 1 200px;min-width:0;"
-                placeholder="Search title, subject, topic, portal..." aria-label="Search course videos" />
-              <select id="courseVideosStatusFilter" class="select" style="flex:0 1 160px;"
+                placeholder="Search title, subject, topic, channel..." aria-label="Search free courses" />
+              <select id="courseVideosSubjectFilter" class="select" style="flex:0 1 190px;"
+                aria-label="Filter by subject"></select>
+              <select id="courseVideosStatusFilter" class="select" style="flex:0 1 155px;"
                 aria-label="Filter by watch status">
                 <option value="all">All Statuses</option>
                 <option value="Not Started">Not Started</option>
@@ -2591,24 +2645,60 @@
             </div>
 
             <form id="addCourseVideoForm" class="form-grid-3" style="margin-bottom:16px;">
-              <input type="text" id="vidTitle" class="input" placeholder="Video / playlist title" required />
+              <input type="text" id="vidTitle" class="input" placeholder="Course / playlist title" required />
               <input type="url" id="vidUrl" class="input" placeholder="YouTube / Archive / Khan Academy URL" required />
               <select id="vidExam" class="select" aria-label="Exam category">
                 <option>All Exams</option>
                 <option>SSC CGL</option>
-                <option>Banking</option>
-                <option>Railways</option>
-                <option>UPSC / IAS</option>
-                <option>State PSC</option>
+                <option>SSC CHSL</option>
+                <option>SSC MTS</option>
+                <option>SSC GD</option>
+                <option>RRB NTPC</option>
+                <option>RRB Group D</option>
+                <option>RRB ALP</option>
+                <option>IBPS PO</option>
+                <option>IBPS Clerk</option>
+                <option>SBI PO</option>
+                <option>SBI Clerk</option>
+                <option>UPPSC PCS</option>
+                <option>UPSSSC PET</option>
+                <option>UP Police</option>
+                <option>UP Lekhpal</option>
+                <option>UP RO / ARO</option>
+                <option>UPSSSC JA</option>
               </select>
-              <input type="text" id="vidSubject" class="input" placeholder="Subject (e.g., Quant, Polity)" />
+              <input type="text" id="vidSubject" class="input" list="vidSubjectList"
+                placeholder="Subject (14 presets available)" />
+              <datalist id="vidSubjectList">
+                <option value="Mathematics"></option>
+                <option value="Quantitative Aptitude"></option>
+                <option value="Reasoning"></option>
+                <option value="English Grammar"></option>
+                <option value="Hindi Grammar"></option>
+                <option value="General Knowledge"></option>
+                <option value="General Science"></option>
+                <option value="Indian History"></option>
+                <option value="Geography"></option>
+                <option value="Indian Polity"></option>
+                <option value="Indian Economy"></option>
+                <option value="Computer Knowledge"></option>
+                <option value="Current Affairs"></option>
+                <option value="Uttar Pradesh GK"></option>
+              </datalist>
               <input type="text" id="vidTopic" class="input" placeholder="Topic (optional)" />
-              <input type="text" id="vidPortal" class="input" placeholder="Portal (auto-detected if blank)" />
+              <input type="text" id="vidPortal" class="input" placeholder="Teacher / Channel (auto if blank)" />
               <select id="vidLang" class="select" aria-label="Video language">
                 <option>English</option>
                 <option>Hindi</option>
                 <option>Bilingual</option>
               </select>
+              <select id="vidLevel" class="select" aria-label="Difficulty level">
+                <option>Beginner</option>
+                <option>Intermediate</option>
+                <option>Advanced</option>
+              </select>
+              <input type="number" id="vidLessons" class="input" min="0" max="5000"
+                placeholder="Lessons (verified count, optional)" />
               <input type="number" id="vidDuration" class="input" min="0" max="1440"
                 placeholder="Duration (min, optional)" />
               <input type="text" id="vidNotes" class="input" placeholder="Notes / timestamp takeaway" />
@@ -3398,6 +3488,8 @@
   <script src="./js/modules/analytics.js"></script>
   <script src="./js/modules/resources.js"></script>
   <script src="./js/modules/course-videos.js"></script>
+  <script src="./js/modules/my-exams.js"></script>
+  <script src="./js/modules/roadmap-180.js"></script>
   <script src="./js/modules/dashboard.js"></script>
   <script src="./js/modules/consistency-engine.js"></script>
   <script src="./js/modules/performance-analysis.js"></script>

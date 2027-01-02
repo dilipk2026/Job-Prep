@@ -11,15 +11,35 @@
   const { storage, STORAGE_KEYS, utils } = JobPrep;
   const esc = utils.escapeHtml;
 
+  const SUBJECTS_14 = [
+    "All Subjects",
+    "Mathematics",
+    "Quantitative Aptitude",
+    "Reasoning",
+    "English Grammar",
+    "Hindi Grammar",
+    "General Knowledge",
+    "General Science",
+    "Indian History",
+    "Geography",
+    "Indian Polity",
+    "Indian Economy",
+    "Computer Knowledge",
+    "Current Affairs",
+    "Uttar Pradesh GK",
+  ];
+
   const DEFAULT_VIDEOS = [
     {
       id: "vid_def_nptel",
       title: "NPTEL / IIT Open Video Lectures (No Login)",
       exam: "All Exams",
-      subject: "Quant & Science",
+      subject: "Mathematics",
       topic: "Engineering, Maths & Core Fundamentals",
       portal: "NPTEL / YouTube",
       language: "English",
+      level: "Intermediate",
+      lessons: 0,
       durationMin: 0,
       url: "https://www.youtube.com/@iit",
       embedId: "",
@@ -31,16 +51,18 @@
       id: "vid_def_sansad",
       title: "Sansad TV — Polity, Budget & Current Affairs",
       exam: "UPSC / IAS",
-      subject: "Current Affairs",
+      subject: "Indian Polity",
       topic: "Parliament, Schemes & Policy Explainers",
       portal: "Sansad TV / YouTube",
       language: "Bilingual",
+      level: "Intermediate",
+      lessons: 0,
       durationMin: 0,
       url: "https://www.youtube.com/@SansadTV",
       embedId: "",
       status: "Not Started",
       bookmarked: true,
-      notes: "Official public broadcaster channel for UPSC, State PSC & SSC GS.",
+      notes: "Official public broadcaster channel for UPSC, UPPSC, State PSC & SSC GS.",
     },
     {
       id: "vid_def_pib",
@@ -50,6 +72,8 @@
       topic: "Government Schemes & Official Updates",
       portal: "PIB India / YouTube",
       language: "Bilingual",
+      level: "Beginner",
+      lessons: 0,
       durationMin: 0,
       url: "https://www.youtube.com/@PIBIndia",
       embedId: "",
@@ -65,6 +89,8 @@
       topic: "Daily News & Economy Highlights",
       portal: "DD News / YouTube",
       language: "Bilingual",
+      level: "Beginner",
+      lessons: 0,
       durationMin: 0,
       url: "https://www.youtube.com/@DDNews",
       embedId: "",
@@ -76,10 +102,12 @@
       id: "vid_def_cec",
       title: "CEC (UGC) Open University Lectures",
       exam: "UPSC / IAS",
-      subject: "GS / History & Polity",
-      topic: "Economics, Geography & Social Sciences",
+      subject: "Indian History",
+      topic: "History, Geography, Economy & Social Sciences",
       portal: "CEC / YouTube",
       language: "English",
+      level: "Advanced",
+      lessons: 0,
       durationMin: 0,
       url: "https://www.youtube.com/@cecedusat",
       embedId: "",
@@ -91,10 +119,12 @@
       id: "vid_def_khan",
       title: "Khan Academy — Arithmetic, Algebra & Geometry",
       exam: "SSC CGL",
-      subject: "Quant",
+      subject: "Quantitative Aptitude",
       topic: "Foundational Maths & Statistics",
       portal: "Khan Academy",
       language: "English",
+      level: "Beginner",
+      lessons: 0,
       durationMin: 0,
       url: "https://www.khanacademy.org/math",
       embedId: "",
@@ -106,10 +136,12 @@
       id: "vid_def_archive",
       title: "Internet Archive — Free Downloadable Lectures",
       exam: "All Exams",
-      subject: "General",
+      subject: "General Knowledge",
       topic: "Portable Offline Educational Videos",
       portal: "Archive.org",
       language: "English",
+      level: "Beginner",
+      lessons: 0,
       durationMin: 0,
       url: "https://archive.org/details/movies",
       embedId: "",
@@ -121,10 +153,39 @@
 
   const STATUS_ORDER = ["Not Started", "Watching", "Completed"];
   let examFilter = "all";
+  let subjectFilter = "All Subjects";
   let statusFilter = "all";
   let bookmarkedOnly = false;
   let searchQuery = "";
   let editingId = null;
+
+  function posterToneForSubject(subj) {
+    const s = String(subj || "").toLowerCase();
+    if (/math|quant|computer/.test(s)) return "";
+    if (/history|geography|polity|uttar/.test(s)) return "tone-emerald";
+    if (/current|economy|general knowledge/.test(s)) return "tone-cyan";
+    return "tone-amber";
+  }
+
+  function thumbHtml(v) {
+    const id = String(v.embedId || extractEmbedId(v.url) || "").trim();
+    if (/^[A-Za-z0-9_-]{11}$/.test(id)) {
+      return `
+        <div class="course-thumb-wrap">
+          <img class="course-thumb-img" src="https://i.ytimg.com/vi/${esc(id)}/hqdefault.jpg" alt="${esc(v.title)}" loading="lazy" />
+          <span class="course-level-pill">${esc(v.level || "Beginner")}</span>
+        </div>`;
+    }
+    const tone = posterToneForSubject(v.subject);
+    return `
+      <div class="course-thumb-wrap">
+        <div class="course-poster ${tone}">
+          <span class="course-poster-tag">${esc(v.portal || "Open Portal")}</span>
+          <span class="course-poster-title">${esc(v.subject || "Free Course")}</span>
+        </div>
+        <span class="course-level-pill">${esc(v.level || "Beginner")}</span>
+      </div>`;
+  }
 
   function extractEmbedId(rawUrl) {
     const u = String(rawUrl || "").trim();
@@ -175,16 +236,19 @@
       id: String((raw && raw.id) || utils.uid("vid")).trim(),
       title: String((raw && raw.title) || "").trim(),
       exam: String((raw && raw.exam) || "All Exams").trim(),
-      subject: String((raw && raw.subject) || "General").trim(),
+      subject: String((raw && raw.subject) || "General Knowledge").trim(),
       topic: String((raw && raw.topic) || "").trim(),
       portal: String((raw && raw.portal) || detectPortal(url)).trim(),
       language: String((raw && raw.language) || "English").trim(),
+      level: ["Beginner", "Intermediate", "Advanced"].includes(raw && raw.level) ? raw.level : "Beginner",
+      lessons: Math.max(0, Math.round(Number(raw && raw.lessons) || 0)),
       durationMin: Math.max(0, Math.round(Number(raw && raw.durationMin) || 0)),
       url,
       embedId: String((raw && raw.embedId) || extractEmbedId(url)).trim(),
       status: STATUS_ORDER.includes(raw && raw.status) ? raw.status : "Not Started",
       bookmarked: Boolean(raw && raw.bookmarked),
       notes: String((raw && raw.notes) || "").trim(),
+      lastWatchedAt: (raw && raw.lastWatchedAt) || "",
     };
   }
 
@@ -205,6 +269,28 @@
       if (Array.isArray(v)) return v;
       storage.setJSON(STORAGE_KEYS.courseVideos, DEFAULT_VIDEOS);
       return DEFAULT_VIDEOS;
+    },
+
+    getRecentCourses(limit = 4) {
+      const list = this.getVideos().filter((v) => v && v.status !== "Completed");
+      list.sort((a, b) => {
+        const ta = a.lastWatchedAt || "";
+        const tb = b.lastWatchedAt || "";
+        if (ta !== tb) return tb.localeCompare(ta);
+        if (a.status === "Watching" && b.status !== "Watching") return -1;
+        if (b.status === "Watching" && a.status !== "Watching") return 1;
+        return (b.bookmarked ? 1 : 0) - (a.bookmarked ? 1 : 0);
+      });
+      return list.slice(0, limit);
+    },
+
+    markOpened(videoId) {
+      const list = [...this.getVideos()];
+      const item = list.find((x) => x.id === videoId);
+      if (!item) return;
+      item.lastWatchedAt = new Date().toISOString();
+      if (item.status === "Not Started") item.status = "Watching";
+      this.saveVideos(list);
     },
 
     saveVideos(list) {
@@ -331,10 +417,18 @@
       const q = searchQuery.trim().toLowerCase();
       const filtered = all.filter((v) => {
         if (!v) return false;
-        if (examFilter !== "all" && v.exam !== examFilter && v.exam !== "All Exams") return false;
+        if (examFilter !== "all" && v.exam !== "All Exams") {
+          const ex = String(v.exam || "").toLowerCase();
+          if (examFilter === "SSC CGL" && !ex.includes("ssc")) return false;
+          else if (examFilter === "Banking" && !/(bank|ibps|sbi)/.test(ex)) return false;
+          else if (examFilter === "Railways" && !/(rail|rrb)/.test(ex)) return false;
+          else if (examFilter === "UP Govt" && !/(uppsc|upsssc|up police|up lekhpal|up ro|uttar)/.test(ex)) return false;
+          else if (!["SSC CGL", "Banking", "Railways", "UP Govt"].includes(examFilter) && v.exam !== examFilter) return false;
+        }
+        if (subjectFilter !== "All Subjects" && v.subject !== subjectFilter) return false;
         if (statusFilter !== "all" && v.status !== statusFilter) return false;
         if (bookmarkedOnly && !v.bookmarked) return false;
-        if (q && !`${v.title} ${v.subject} ${v.topic || ""} ${v.portal || ""} ${v.exam} ${v.language || ""} ${v.notes || ""}`.toLowerCase().includes(q)) return false;
+        if (q && !`${v.title} ${v.subject} ${v.topic || ""} ${v.portal || ""} ${v.exam} ${v.language || ""} ${v.level || ""} ${v.notes || ""}`.toLowerCase().includes(q)) return false;
         return true;
       });
 
@@ -348,30 +442,40 @@
           const safeHref = utils.safeUrl(v.url);
           const hasEmbed = Boolean(buildSafeEmbedUrl(v.embedId || extractEmbedId(v.url)));
           const nextStatus = STATUS_ORDER[(STATUS_ORDER.indexOf(v.status) + 1) % STATUS_ORDER.length];
+          const metaParts = [
+            v.portal,
+            v.language,
+            Number(v.lessons) > 0 ? `${v.lessons} lessons` : "",
+            Number(v.durationMin) > 0 ? `${v.durationMin} min` : "",
+            v.topic,
+          ].filter(Boolean);
           return `
-            <article class="resource-card video-card">
-              <div class="video-card-top">
-                <div class="video-badges">
-                  <span class="badge badge-purple">${esc(v.exam)}</span>
-                  <span class="badge badge-cyan">${esc(v.subject)}</span>
-                  <span class="badge ${statusBadgeClass(v.status)}">${esc(v.status)}</span>
+            <article class="resource-card video-card course-card">
+              ${thumbHtml(v)}
+              <div class="course-body">
+                <div class="video-card-top">
+                  <div class="video-badges">
+                    <span class="badge badge-purple">${esc(v.exam)}</span>
+                    <span class="badge badge-cyan">${esc(v.subject)}</span>
+                    <span class="badge ${statusBadgeClass(v.status)}">${esc(v.status)}</span>
+                  </div>
+                  <button type="button" class="icon-btn" data-vid-bm="${esc(v.id)}" aria-label="${v.bookmarked ? "Remove bookmark" : "Bookmark video"}" title="${v.bookmarked ? "Bookmarked" : "Bookmark"}">${v.bookmarked ? "★" : "☆"}</button>
                 </div>
-                <button type="button" class="icon-btn" data-vid-bm="${esc(v.id)}" aria-label="${v.bookmarked ? "Remove bookmark" : "Bookmark video"}" title="${v.bookmarked ? "Bookmarked" : "Bookmark"}">${v.bookmarked ? "★" : "☆"}</button>
-              </div>
-              <h3 class="resource-title">${esc(v.title)}</h3>
-              <p class="resource-note">${esc([v.portal, v.language, v.durationMin ? `${v.durationMin} min` : "", v.topic].filter(Boolean).join(" • "))}</p>
-              ${v.notes ? `<p class="video-notes">${esc(v.notes)}</p>` : ""}
-              <div class="resource-foot video-actions">
-                <div class="video-btn-group">
-                  ${hasEmbed ? `<button type="button" class="btn btn-primary btn-sm" data-vid-play="${esc(v.id)}">▶ Watch</button>` : ""}
-                  <a class="btn ${hasEmbed ? "btn-ghost" : "btn-primary"} btn-sm" href="${esc(safeHref || "#")}" target="_blank" rel="noopener noreferrer">Open ↗</a>
-                </div>
-                <div class="video-btn-group">
-                  <button type="button" class="btn btn-secondary btn-sm" data-vid-status="${esc(v.id)}" title="Switch to ${esc(nextStatus)}">${v.status === "Completed" ? "✓ Done" : (v.status === "Watching" ? "Finish" : "Start")}</button>
-                  <button type="button" class="icon-btn" data-vid-edit="${esc(v.id)}" title="Edit video">✎</button>
-                  <button type="button" class="icon-btn" data-vid-note="${esc(v.id)}" title="Save to Digital Notes">📝</button>
-                  <button type="button" class="icon-btn" data-vid-srs="${esc(v.id)}" title="Add to SRS Revision">🔁</button>
-                  <button type="button" class="icon-btn danger" data-vid-del="${esc(v.id)}" title="Delete video">✕</button>
+                <h3 class="resource-title">${esc(v.title)}</h3>
+                <p class="resource-note">${esc(metaParts.join(" • "))}</p>
+                ${v.notes ? `<p class="video-notes">${esc(v.notes)}</p>` : ""}
+                <div class="resource-foot video-actions">
+                  <div class="video-btn-group">
+                    ${hasEmbed ? `<button type="button" class="btn btn-primary btn-sm" data-vid-play="${esc(v.id)}">▶ ${v.status === "Watching" ? "Continue" : "Watch"}</button>` : ""}
+                    <a class="btn ${hasEmbed ? "btn-ghost" : "btn-primary"} btn-sm" data-vid-open="${esc(v.id)}" href="${esc(safeHref || "#")}" target="_blank" rel="noopener noreferrer">${v.status === "Watching" && !hasEmbed ? "Continue ↗" : "Open ↗"}</a>
+                  </div>
+                  <div class="video-btn-group">
+                    <button type="button" class="btn btn-secondary btn-sm" data-vid-status="${esc(v.id)}" title="Switch to ${esc(nextStatus)}">${v.status === "Completed" ? "✓ Done" : (v.status === "Watching" ? "Finish" : "Start")}</button>
+                    <button type="button" class="icon-btn" data-vid-edit="${esc(v.id)}" title="Edit video">✎</button>
+                    <button type="button" class="icon-btn" data-vid-note="${esc(v.id)}" title="Save to Digital Notes">📝</button>
+                    <button type="button" class="icon-btn" data-vid-srs="${esc(v.id)}" title="Add to SRS Revision">🔁</button>
+                    <button type="button" class="icon-btn danger" data-vid-del="${esc(v.id)}" title="Delete video">✕</button>
+                  </div>
                 </div>
               </div>
             </article>`;
@@ -398,6 +502,8 @@
       setVal("vidTopic", video.topic || "");
       setVal("vidPortal", video.portal || "");
       setVal("vidLang", video.language || "English");
+      setVal("vidLevel", video.level || "Beginner");
+      setVal("vidLessons", video.lessons || "");
       setVal("vidDuration", video.durationMin || "");
       setVal("vidNotes", video.notes || "");
       const submitBtn = document.getElementById("vidSubmitBtn");
@@ -435,6 +541,15 @@
         });
       });
 
+      const subjSel = document.getElementById("courseVideosSubjectFilter");
+      if (subjSel && subjSel.options.length === 0) {
+        subjSel.innerHTML = SUBJECTS_14.map((s) => `<option value="${esc(s)}">${esc(s)}</option>`).join("");
+      }
+      subjSel?.addEventListener("change", (e) => {
+        subjectFilter = e.target.value || "All Subjects";
+        this.render();
+      });
+
       document.getElementById("courseVideosStatusFilter")?.addEventListener("change", (e) => {
         statusFilter = e.target.value || "all";
         this.render();
@@ -469,6 +584,8 @@
           topic: document.getElementById("vidTopic").value.trim(),
           portal: document.getElementById("vidPortal").value.trim() || detectPortal(safeHref),
           language: document.getElementById("vidLang").value,
+          level: document.getElementById("vidLevel")?.value || "Beginner",
+          lessons: document.getElementById("vidLessons")?.value || 0,
           durationMin: document.getElementById("vidDuration").value,
           embedId: extractEmbedId(safeHref),
           status: existing ? existing.status : "Not Started",
@@ -544,7 +661,16 @@
         const playBtn = e.target.closest("[data-vid-play]");
         if (playBtn) {
           const v = list.find((item) => item.id === playBtn.dataset.vidPlay);
-          if (v) this.openPlayer(v);
+          if (v) {
+            this.markOpened(v.id);
+            this.openPlayer(v);
+            this.render();
+          }
+          return;
+        }
+        const openLink = e.target.closest("[data-vid-open]");
+        if (openLink) {
+          this.markOpened(openLink.dataset.vidOpen);
           return;
         }
         const bmBtn = e.target.closest("[data-vid-bm]");

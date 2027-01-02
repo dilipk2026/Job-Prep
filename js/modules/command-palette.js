@@ -10,6 +10,7 @@
 
   const COMMANDS = [
     { label: "Go to Dashboard", tag: "Nav", run: () => JobPrep.navigation.switchView("dashboard") },
+    { label: "Go to My Exams (SSC / Railway / Banking / UP)", tag: "Nav", run: () => JobPrep.navigation.switchView("exams") },
     { label: "Go to Exam Intelligence", tag: "Nav", run: () => JobPrep.navigation.switchView("intelligence") },
     { label: "Go to Analytics", tag: "Nav", run: () => JobPrep.navigation.switchView("analytics") },
     { label: "Go to Study Planner", tag: "Nav", run: () => JobPrep.navigation.switchView("planner") },
@@ -24,7 +25,7 @@
     { label: "Go to Revision Hub (1–3–7–21)", tag: "Nav", run: () => JobPrep.navigation.switchView("revision") },
     { label: "Go to Knowledge Vault", tag: "Nav", run: () => JobPrep.navigation.switchView("vault") },
     { label: "Go to AI Study Mentor", tag: "Nav", run: () => JobPrep.navigation.switchView("mentor") },
-    { label: "Go to Course Videos (No-Login)", tag: "Nav", run: () => JobPrep.navigation.switchView("videos") },
+    { label: "Go to Free Courses & YouTube Library", tag: "Nav", run: () => JobPrep.navigation.switchView("videos") },
     { label: "Go to Resources & Magazines", tag: "Nav", run: () => JobPrep.navigation.switchView("resources") },
     { label: "Go to Settings", tag: "Nav", run: () => JobPrep.navigation.switchView("settings") },
     { label: "Start 25m Focus Timer", tag: "Action", run: () => { JobPrep.modules.focusTimer?.startWithMinutes(25, "Quick 25m Focus"); JobPrep.navigation.switchView("focus"); } },
